@@ -7,7 +7,7 @@ markets:
   DE_MDAX: EXS3.XETRA
 
 market:
-  min_score: 2          # von 3: Index über SMA200, über SMA50, 20-Tage-Rendite positiv
+  min_score: 0          # von 3: Index über SMA200, über SMA50, 20-Tage-Rendite positiv
 
 sector:
   lookback_days: 60     # Branchen-ETF muss in diesem Zeitraum besser laufen als der Markt
