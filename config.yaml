@@ -14,11 +14,11 @@ sector:
 
 stock:
   lookback_days: 60     # Aktie muss besser laufen als ihre Branche (oder den Markt, falls keine Branche)
-  min_signals: 2        # mindestens so viele technische Signale gleichzeitig
+  min_signals: 0        # mindestens so viele technische Signale gleichzeitig
 
 macro:
   required: true        # ohne Makrodaten kein Alert
-  min_score: 3          # von 4 Makro-Kriterien
+  min_score: 0          # von 4 Makro-Kriterien
 
 fundamentals:
   enabled: false        # EODHD-Fundamentaldaten: Gewinn- und Umsatzwachstum positiv
