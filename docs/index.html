@@ -40,7 +40,7 @@ let D,BT=null,R=0,view='home';
 try{R=+localStorage.getItem('ta_region')||0}catch(e){}
 Promise.all([fetch('data.json?'+Date.now()).then(r=>r.json()),fetch('backtest.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)])
  .then(([d,b])=>{D=d;BT=b;if(R>=D.regionen.length)R=0;home()}).catch(e=>$('#app').textContent='Noch keine Daten vorhanden ('+e+')');
-function tabs(){return `<div class="tabs">${D.regionen.map((r,i)=>`<button class="${i==R?'on':''}" onclick="setR(${i})">${r.region}</button>`).join('')}<button class="${view=='journal'?'on':''}" onclick="journal()">Journal</button></div>`}
+function tabs(){return `<div class="tabs">${D.regionen.map((r,i)=>`<button class="${i==R&&view!='journal'?'on':''}" onclick="setR(${i})">${r.region}</button>`).join('')}<button class="${view=='journal'?'on':''}" onclick="journal()">Journal</button></div>`}
 function setR(i){R=i;try{localStorage.setItem('ta_region',i)}catch(e){}home()}
 function home(){
  view='home';const r=D.regionen[R];if(!r){$('#app').innerHTML='<h1>Trading-Agent</h1><p class="mut">Keine Regionen</p>';return}
@@ -65,12 +65,13 @@ function show(i){
  ${w.chart?'<div class="card"><canvas id="cv"></canvas><div class="mut">Kerzen mit Bollinger-Bändern, SMA50 (orange), SMA200 (violett), Ichimoku-Wolke; darunter Volumen, RSI, MACD, Stochastik. Alles in Euro.</div></div>':'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}`;
  scrollTo(0,0);if(w.chart)chart(w.chart,p);
 }
-function stat(list){return list&&list.length?`<table><tr><th>Gruppe</th><th>n</th><th>Treffer</th><th>Ø R</th><th>Σ R</th></tr>${list.map(s=>`<tr><td>${esc(s.gruppe)}</td><td>${s.n}</td><td>${nf(100*s.treffer,0)} %</td><td class="${s.r_schnitt>0?'up':'dn'}">${nf(s.r_schnitt)}</td><td>${nf(s.r_summe,1)}</td></tr>`).join('')}</table>`:'<div class="mut">Noch keine abgeschlossenen Trades.</div>'}
+function stat(list){return list&&list.length?`<table><tr><th>Gruppe</th><th>n</th><th>Treffer</th><th>Ø R</th><th>${list[0].eur!=null?'Σ €':'Σ R'}</th></tr>${list.map(s=>`<tr><td>${esc(s.gruppe)}</td><td>${s.n}</td><td>${nf(100*s.treffer,0)} %</td><td class="${s.r_schnitt>0?'up':'dn'}">${nf(s.r_schnitt)}</td><td>${s.eur!=null?nf(s.eur,0):nf(s.r_summe,1)}</td></tr>`).join('')}</table>`:'<div class="mut">Noch keine abgeschlossenen Trades.</div>'}
 function journal(){
  view='journal';const j=D.journal||{stats:[],letzte:[]};
- $('#app').innerHTML=`<h1>Trading-Agent</h1>${tabs()}<h2>Journal · ausgewertet in R</h2><div class="card">${stat(j.stats)}</div>
- <h2>Letzte Alerts</h2><div class="card">${j.letzte.length?`<table><tr><th>Wert</th><th>Datum</th><th>Status</th><th>R</th></tr>${j.letzte.map(t=>`<tr><td>${esc(t.name)}<div class="mut">${esc(t.setup)} + ${esc(t.ausloeser)}</div></td><td>${esc(t.datum)}</td><td>${esc(t.status)}</td><td class="${t.r>0?'up':t.r<0?'dn':''}">${t.r===''?'–':nf(+t.r)}</td></tr>`).join('')}</table>`:'<div class="mut">Noch keine Alerts.</div>'}</div>
- ${BT&&BT.pruefung?`<h2>Backtest · Prüfzeitraum ab ${esc(BT.grenze)}</h2><div class="card">${stat(BT.pruefung)}<div class="mut" style="margin-top:6px">Entwicklungszeitraum zum Vergleich:</div>${stat(BT.entwicklung)}<div class="mut" style="margin-top:6px">${esc(BT.hinweis)}</div></div>`:'<h2>Backtest</h2><div class="card mut">Noch kein Backtest gelaufen.</div>'}`;
+ const pp=j.papier;
+ $('#app').innerHTML=`<h1>Trading-Agent</h1>${tabs()}${pp?`<h2>Papierdepot · ohne echtes Geld</h2><div class="card"><div class="row"><div><div class="mut">Stand nach Kosten</div><div class="big">${eur(pp.stand)}</div></div><div style="text-align:right"><b class="${pp.stand>=pp.start?'up':'dn'}">${pc(pp.stand/pp.start-1)}</b><div class="mut">Start ${eur(pp.start)}</div></div></div><table><tr><td>Realisiert (${pp.trades_zu} Trades)</td><td class="${pp.realisiert>=0?'up':'dn'}">${eur(pp.realisiert)}</td></tr><tr><td>Offen (${pp.trades_offen} Positionen)</td><td class="${pp.offen>=0?'up':'dn'}">${eur(pp.offen)}</td></tr><tr><td>Investiert</td><td>${eur(pp.investiert)}</td></tr></table></div>`:''}<h2>Ergebnis je Kombination</h2><div class="card">${stat(j.stats)}</div>
+ <h2>Letzte Alerts</h2><div class="card">${j.letzte.length?`<table><tr><th>Wert</th><th>Status</th><th>R</th><th>€</th></tr>${j.letzte.map(t=>{const e=t.status==='offen'?t.offen_eur:t.gewinn_eur;return `<tr><td>${esc(t.name)}<div class="mut">${esc(t.datum)} · ${esc(t.setup)} + ${esc(t.ausloeser)}</div></td><td>${esc(t.status)}</td><td class="${t.r>0?'up':t.r<0?'dn':''}">${t.r===''?'–':nf(+t.r)}</td><td class="${e>0?'up':e<0?'dn':''}">${e===''||e==null?'–':nf(+e,0)}</td></tr>`}).join('')}</table>`:'<div class="mut">Noch keine Alerts.</div>'}</div>
+ ${BT&&BT.pruefung?`<h2>Backtest · Prüfzeitraum ab ${esc(BT.grenze)}</h2><div class="card">${stat(BT.pruefung)}${BT.atr_pruefung?`<div class="mut" style="margin-top:6px">Stop-Abstand im Vergleich (Prüfung):</div>${stat(BT.atr_pruefung)}`:''}<div class="mut" style="margin-top:6px">Entwicklungszeitraum zum Vergleich:</div>${stat(BT.entwicklung)}<div class="mut" style="margin-top:6px">${esc(BT.hinweis)}</div></div>`:'<h2>Backtest</h2><div class="card mut">Noch kein Backtest gelaufen.</div>'}`;
  scrollTo(0,0);
 }
 function chart(c,plan){
