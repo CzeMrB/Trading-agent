@@ -1,21 +1,33 @@
-# Trading-Agent (Cloud, läuft über GitHub Actions)
+# Trading-Agent
 
-Ablauf bei jedem Lauf: Markt-Momentum der Indizes, Branchen-ETFs gegen Markt, Einzelaktien mit Turnaround/Ausbruch/Ichimoku/Stochastik, Gegenprüfung mit Makrodaten (FRED), optional Fundamentaldaten, dann Telegram-Alert.
+Arbeitet wie ein Profi von oben nach unten, alle Beträge in Euro:
 
-## Einrichtung
-1. Neues privates GitHub-Repository anlegen und diese Dateien hochladen.
-2. Unter Settings > Secrets and variables > Actions drei Secrets anlegen: EODHD_KEY, TELEGRAM_TOKEN, TELEGRAM_CHAT_ID.
-3. Telegram: Bot über @BotFather anlegen (liefert den Token), dem Bot eine Nachricht schreiben, die Chat-ID über @userinfobot herausfinden.
-4. Unter Actions den Workflow "scan" einmal manuell starten (Run workflow) und das Log prüfen.
+1. **Regime** (0–100) aus Trend des Markt-ETF, Marktbreite, Volatilität, Kreditaufschlägen und Zinskurve, getrennt für Deutschland und die USA. Das Regime bestimmt den Risiko-Faktor (stark 1,0 · neutral 0,5 · schwach 0,25 nur Note A · risk-off keine Alerts).
+2. **Relative Stärke**: Sektoren und Aktien werden gerankt, nur die Spitze geht weiter. Turnarounds brauchen nur eine steigende RS-Linie.
+3. **Universum und Watchlist**: Indexmitglieder von DAX, MDAX, SDAX, S&P 500, Nasdaq-100 und Dow, bereinigt nach Kurs, Umsatz und Datenqualität. Fundamentaldaten (0–10 Punkte) sortieren schwache Werte aus.
+4. **Setup und Auslöser**: Setups (Trendfortsetzung, Basis nahe Hoch, Turnaround) halten einen Wert auf der Watchlist. Ein Alert kommt nur bei passendem Auslöser (Ausbruch, SMA50-Rückeroberung, Ichimoku-Durchbruch, Stochastik-Wende), außerhalb der Sperrfrist vor Quartalszahlen.
+5. **Handelsplan**: Einstieg, Stop (ATR oder Swing-Tief), Ziel bei 2,5R, Stückzahl nach Depotgröße und Risiko.
+6. **Journal**: jeder Alert wird automatisch bis Stop, Ziel oder 30 Tage verfolgt und in R ausgewertet. Freitags kommt eine Wochenbilanz.
 
-## Anpassen
-- config.yaml: Schwellen für Markt, Branche, Signale, Makro, Fundamentaldaten.
-- universe.csv: Aktienliste mit Markt und Branchen-ETF. Ohne Branchen-ETF wird gegen den Markt verglichen.
-- Symbole in config.yaml (EXS1.XETRA, EXS3.XETRA) und universe.csv vor dem ersten Lauf bei EODHD prüfen.
+## Datenquellen (kostenlos)
+- Kurse und Fundamentaldaten: Yahoo Finance über die Bibliothek yfinance (inoffiziell, für den privaten Gebrauch, kann zeitweise gedrosselt werden)
+- Indexlisten: Wikipedia, wöchentlich
+- Makrodaten: FRED
+- Optional: `data: provider: eodhd` in config.yaml nutzt stattdessen einen bezahlten EODHD-Plan.
 
-## Lokaler Test
-    pip install -r requirements.txt
-    EODHD_KEY=... python -m agent.scan
+## Einmalig einrichten
+- `config.yaml`: Depotgröße (`size_eur`) und Risiko je Trade (`risk_pct`) auf deine Werte setzen.
+- Secrets: `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` (`EODHD_KEY` nur bei EODHD).
 
-## Noch nicht geprüft
-Abruf von EODHD, FRED und Telegram ist nur offline mit Probedaten getestet. Die Makrodaten sind US-lastig, für DAX-Werte ist das nur ein grober Filter. Die Fundamentaldaten-Feldnamen bitte einmal gegen echte Antworten prüfen.
+## Workflow „scan“ von Hand starten (Actions → scan → Run workflow)
+- `check`: zeigt für einzelne Werte, was die Datenquelle liefert und wie der Agent es liest.
+- `universe`: lädt die Indexlisten neu (sonst automatisch wöchentlich).
+- `scan`: der tägliche Lauf (automatisch werktags 17:30 UTC Deutschland, 22:30 UTC USA).
+- `backtest`: testet die Regeln auf Kursen ab 2005, Ergebnis per Telegram und auf der Handy-Seite.
+
+## Dateien
+- `data/journal.csv` Journal aller Alerts, `data/state.json` Sperrfristen
+- `docs/index.html` Handy-Seite, `docs/data.json` und `docs/backtest.json` ihre Daten
+
+## Grenzen
+Fundamental- und Makrofilter sind im Backtest nicht enthalten, und das Universum enthält nur heutige Indexmitglieder, was Backtest-Ergebnisse schönt. Alle Signale sind Filter und Pläne, keine Anlageberatung.

@@ -1,13 +1,13 @@
-symbol,name,market,sector_etf
-AAPL.US,Apple,US_NASDAQ,XLK
-MSFT.US,Microsoft,US_NASDAQ,XLK
-NVDA.US,Nvidia,US_NASDAQ,XLK
-JPM.US,JPMorgan,US_SP500,XLF
-XOM.US,Exxon Mobil,US_SP500,XLE
-JNJ.US,Johnson & Johnson,US_SP500,XLV
-AMZN.US,Amazon,US_NASDAQ,XLY
-PG.US,Procter & Gamble,US_SP500,XLP
-CAT.US,Caterpillar,US_DOW,XLI
-SAP.XETRA,SAP,DE_DAX,
-SIE.XETRA,Siemens,DE_DAX,
-ALV.XETRA,Allianz,DE_DAX,
+symbol,name,region,sector,index
+SAP.XETRA,SAP,DE,Technology,DAX
+SIE.XETRA,Siemens,DE,Industrials,DAX
+ALV.XETRA,Allianz,DE,Financial Services,DAX
+AAPL.US,Apple,US,Technology,Nasdaq-100
+MSFT.US,Microsoft,US,Technology,Nasdaq-100
+NVDA.US,Nvidia,US,Technology,Nasdaq-100
+JPM.US,JPMorgan,US,Financial Services,S&P 500
+XOM.US,Exxon Mobil,US,Energy,S&P 500
+JNJ.US,Johnson & Johnson,US,Healthcare,S&P 500
+AMZN.US,Amazon,US,Consumer Cyclical,Nasdaq-100
+PG.US,Procter & Gamble,US,Consumer Defensive,S&P 500
+CAT.US,Caterpillar,US,Industrials,Dow Jones

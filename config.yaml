@@ -1,28 +1,74 @@
-# Marktindizes als ETF-Stellvertreter (Symbole bitte bei EODHD prüfen)
-markets:
-  US_SP500: SPY.US
-  US_NASDAQ: QQQ.US
-  US_DOW: DIA.US
-  DE_DAX: EXS1.XETRA
-  DE_MDAX: EXS3.XETRA
+# Trading-Agent – alle Beträge in Euro. Erst Depotgröße und Risiko anpassen.
+data:
+  provider: yahoo          # yahoo = kostenlos, eodhd = bezahlter Plan nötig
 
-market:
-  min_score: 0          # von 3: Index über SMA200, über SMA50, 20-Tage-Rendite positiv
+account:
+  size_eur: 10000          # Depotgröße für die Positionsgröße – bitte auf deinen Wert setzen
+  risk_pct: 1.0            # Verlust je Trade bei Stop in % des Depots (bei vollem Regime)
+  max_position_pct: 20     # eine Position höchstens so viel % des Depots
 
-sector:
-  lookback_days: 60     # Branchen-ETF muss in diesem Zeitraum besser laufen als der Markt
+regions:
+  DE:
+    benchmark: EXS1.XETRA   # DAX-ETF als Marktmaß
+    indices: {GDAXI.INDX: DAX, MDAXI.INDX: MDAX, SDAXI.INDX: SDAX}
+    exchange: XETRA
+    min_turnover_eur: 1000000
+    sector_etfs: {}         # ohne Eintrag wird der Sektor aus seinen Aktien berechnet
+  US:
+    benchmark: SPY.US
+    indices: {GSPC.INDX: S&P 500, NDX.INDX: Nasdaq-100, DJI.INDX: Dow Jones}
+    exchange: US
+    min_turnover_eur: 20000000
+    sector_etfs:
+      Technology: XLK.US
+      Financial Services: XLF.US
+      Healthcare: XLV.US
+      Energy: XLE.US
+      Industrials: XLI.US
+      Consumer Cyclical: XLY.US
+      Consumer Defensive: XLP.US
+      Utilities: XLU.US
+      Basic Materials: XLB.US
+      Real Estate: XLRE.US
+      Communication Services: XLC.US
 
-stock:
-  lookback_days: 60     # Aktie muss besser laufen als ihre Branche (oder den Markt, falls keine Branche)
-  min_signals: 0        # mindestens so viele technische Signale gleichzeitig
+regime:
+  # ab Punktzahl -> Risiko-Faktor, Bezeichnung
+  levels: [[70, 1.0, stark], [50, 0.5, neutral], [30, 0.25, schwach], [0, 0.0, risk-off]]
+  weak_min_grade: A         # im schwachen Regime nur Note A
 
-macro:
-  required: true        # ohne Makrodaten kein Alert
-  min_score: 0          # von 4 Makro-Kriterien
+universe:
+  min_price_eur: 5
+  min_history_days: 260
+  refresh_days: 7           # Indexlisten wöchentlich neu laden
+
+relative_strength:
+  min_percentile: 70        # Aktie muss zu den stärksten 30 % ihrer Region gehören
+  sector_top_pct: 50        # Sektor muss in der oberen Hälfte liegen
+  turnaround_exempt: true   # Turnarounds brauchen nur steigende RS-Linie
 
 fundamentals:
-  enabled: false        # EODHD-Fundamentaldaten: Gewinn- und Umsatzwachstum positiv
+  enabled: true
+  refresh_days: 7
+  min_score: 4              # von 10, sonst nicht auf die Watchlist
+  require: false            # true = ohne Fundamentaldaten kein Alert
 
-alert:
-  max_per_run: 8
-  repeat_after_days: 5  # gleiche Aktie nicht öfter melden
+grades:
+  A: 75
+  B: 60
+
+plan:
+  atr_mult: 2.0
+  target_r: 2.5
+  earnings_blackout_days: 5
+
+alerts:
+  repeat_after_days: 5
+  max_per_run: 6
+
+journal:
+  max_hold_days: 30
+
+digest:
+  daily: true
+  top_n: 5
