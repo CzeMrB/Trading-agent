@@ -219,11 +219,14 @@ def punkte(m, sektor_kgv=None):
          if (m["fcf"] or 0) > 0 else "Free Cashflow negativ")
     if m["sektor"] == "Financial Services":
         krit("Verschuldung", None, "Verschuldung bei Finanzwerten nicht bewertet")
-    elif m["netto_schuld"] is not None and m["ebitda"]:
-        quote = m["netto_schuld"] / m["ebitda"]
-        krit("Verschuldung", quote < 3, f"Nettoverschuldung {fmt.zahl(quote, 1)}x EBITDA")
     elif m["netto_schuld"] is not None and m["netto_schuld"] <= 0:
-        krit("Verschuldung", True, "Nettokasse")
+        krit("Verschuldung", True, "Nettokasse (mehr Geld als Schulden)")
+    elif m["netto_schuld"] is not None and m["ebitda"] is not None:
+        if m["ebitda"] <= 0:
+            krit("Verschuldung", False, "Nettoverschuldung bei negativem EBITDA")
+        else:
+            quote = m["netto_schuld"] / m["ebitda"]
+            krit("Verschuldung", quote < 3, f"Nettoverschuldung {fmt.zahl(quote, 1)}x EBITDA")
     krit("Gewinnwachstum", None if m["eps_wachstum"] is None else m["eps_wachstum"] > 0,
          f"Gewinn {fmt.pct(m['eps_wachstum'], 0)} zum Vorjahresquartal")
     krit("Umsatzwachstum", None if m["umsatz_wachstum"] is None else m["umsatz_wachstum"] > 0,
