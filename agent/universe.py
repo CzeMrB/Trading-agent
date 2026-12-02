@@ -61,6 +61,13 @@ def _spalte(df, namen):
 RECHTSFORM = r"\b(AG|SE|KGAA|KGAA\.?|GMBH|CO\.?|& CO\.?|N\.V\.|S\.A\.|PLC|INC\.?|HOLDING|GROUP|GRUPPE)\b"
 
 
+UMLAUT = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss"})
+
+# Namen, die die Yahoo-Suche erfahrungsgemäß nicht findet (Teil des Namens -> Xetra-Kürzel)
+BEKANNT = {"drägerwerk": "DRW3", "dürr": "DUE", "eckert & ziegler": "EUZ", "klöckner & co": "KCO",
+           "mlp": "MLP", "südzucker": "SZU", "wüstenrot": "WUW"}
+
+
 def _such_cache():
     pfad = os.path.join(data.CACHE, "suche.json")
     try:
@@ -84,10 +91,15 @@ def _suche_zu_code(begriffe, art):
     pfad, cache = _such_cache()
     fehlt = []
     for b in begriffe:
-        if b in cache:
+        if cache.get(b):
             continue
-        code = None
-        versuche = [b] if art == "isin" else [b, re.sub(r"\s+", " ", re.sub(RECHTSFORM, " ", b.upper())).strip()]
+        code = next((v for k, v in BEKANNT.items() if art == "name" and b.lower().startswith(k)), None)
+        if code:
+            cache[b] = code
+            continue
+        kurz = re.sub(r"\s+", " ", re.sub(RECHTSFORM, " ", b.upper())).strip()
+        versuche = [b] if art == "isin" else [b, kurz, b.translate(UMLAUT), kurz.translate(UMLAUT),
+                                               kurz.split("&")[0].strip().translate(UMLAUT)]
         for v in dict.fromkeys(versuche):
             if not v:
                 continue
