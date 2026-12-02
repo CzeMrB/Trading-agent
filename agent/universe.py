@@ -6,7 +6,10 @@ Wird wöchentlich erneuert. Liefert eine Quelle nichts, bleiben die bisherigen W
 import csv
 import datetime as dt
 import io
+import json
+import os
 import re
+import time
 
 import pandas as pd
 import requests
@@ -32,7 +35,7 @@ GICS = {"Information Technology": "Technology", "Financials": "Financial Service
         "Materials": "Basic Materials", "Communication Services": "Communication Services",
         "Industrials": "Industrials", "Energy": "Energy", "Utilities": "Utilities", "Real Estate": "Real Estate"}
 
-TICKER_SPALTEN = ("symbol", "ticker", "ticker symbol", "kürzel", "börsenkürzel")
+TICKER_SPALTEN = ("symbol", "ticker", "kürzel", "börsenkürzel", "handelssymbol")
 NAME_SPALTEN = ("security", "company", "name", "unternehmen")
 SEKTOR_SPALTEN = ("gics sector", "sector", "industry", "prime standard sector", "branche", "sektor")
 
@@ -41,11 +44,50 @@ def laden(pfad="universe.csv"):
     return list(csv.DictReader(open(pfad, encoding="utf-8")))
 
 
+def _kopf(c):
+    """Spaltenkopf ohne Fußnoten wie [12] und ohne Zusatzzeichen, klein geschrieben."""
+    c = re.sub(r"\[.*?\]", "", str(c))
+    return re.sub(r"\s+", " ", c).strip().lower()
+
+
 def _spalte(df, namen):
     for c in df.columns:
-        if str(c).strip().lower() in namen:
+        k = _kopf(c)
+        if k in namen or any(k.startswith(n) for n in namen):
             return c
     return None
+
+
+def _isin_cache():
+    pfad = f"{data.CACHE}/isin.json"
+    try:
+        return pfad, json.load(open(pfad))
+    except Exception:
+        return pfad, {}
+
+
+def _isin_zu_code(isins):
+    """Übersetzt ISINs über die Yahoo-Suche in Xetra-Kürzel (zwischengespeichert)."""
+    import yfinance as yf
+    pfad, cache = _isin_cache()
+    for isin in isins:
+        if isin in cache:
+            continue
+        code = None
+        try:
+            quotes = yf.Search(isin, max_results=8).quotes or []
+            for q in quotes:
+                sym = q.get("symbol", "")
+                if sym.endswith(".DE"):
+                    code = sym[:-3]
+                    break
+        except Exception as e:
+            print(f"    ISIN {isin}: {e.__class__.__name__}")
+        cache[isin] = code
+        time.sleep(0.3)
+    os.makedirs(os.path.dirname(pfad), exist_ok=True)
+    json.dump(cache, open(pfad, "w"))
+    return cache
 
 
 def _wiki(idx, region):
@@ -57,24 +99,39 @@ def _wiki(idx, region):
         except Exception as e:
             print(f"    {url}: {e.__class__.__name__}")
             continue
-        beste = None
+        beste, groesste = None, None
         for t in tabellen:
             if isinstance(t.columns, pd.MultiIndex):
                 t.columns = [c[-1] for c in t.columns]
+            if groesste is None or len(t) > len(groesste):
+                groesste = t
             tc = _spalte(t, TICKER_SPALTEN)
-            if tc is None:
+            art = "ticker"
+            if tc is None and region == "DE":
+                tc, art = _spalte(t, ("isin",)), "isin"
+            if tc is None or len(t) < MINDEST[idx]:
                 continue
             if beste is None or len(t) > len(beste[0]):
-                beste = (t, tc)
-        if beste is None or len(beste[0]) < MINDEST[idx]:
-            print(f"    {url}: keine passende Tabelle ({0 if beste is None else len(beste[0])} Zeilen)")
+                beste = (t, tc, art)
+        if beste is None:
+            kopf = [] if groesste is None else [_kopf(c) for c in groesste.columns]
+            print(f"    {url}: keine passende Tabelle (größte Tabelle {0 if groesste is None else len(groesste)} "
+                  f"Zeilen, Spalten {kopf})")
             continue
-        t, tc = beste
+        t, tc, art = beste
         nc, sc = _spalte(t, NAME_SPALTEN), _spalte(t, SEKTOR_SPALTEN)
+        uebersetzt = {}
+        if art == "isin":
+            isins = [str(x).strip().upper() for x in t[tc] if re.fullmatch(r"[A-Z]{2}[A-Z0-9]{10}", str(x).strip().upper())]
+            print(f"    {url}: {len(isins)} ISINs, Kürzel werden über Yahoo gesucht")
+            uebersetzt = _isin_zu_code(isins)
         out = []
         for _, z in t.iterrows():
-            code = str(z[tc]).strip().upper()
-            code = re.sub(r"^(XETRA|FWB|NYSE|NASDAQ)\s*:\s*", "", code)
+            roh = str(z[tc]).strip().upper()
+            code = uebersetzt.get(roh) if art == "isin" else roh
+            if not code:
+                continue
+            code = re.sub(r"^(XETRA|FWB|NYSE|NASDAQ|NASDAQGS)\s*:\s*", "", code)
             if region == "DE":
                 code = re.sub(r"\.(DE|F|XETRA)$", "", code)
             if not re.fullmatch(r"[A-Z0-9][A-Z0-9.\-]{0,9}", code):
@@ -82,6 +139,9 @@ def _wiki(idx, region):
             sektor = str(z[sc]).strip() if sc is not None and pd.notna(z[sc]) else ""
             out.append({"code": code, "name": str(z[nc]).strip() if nc is not None else code,
                         "sector": GICS.get(sektor, sektor)})
+        if len(out) < 0.8 * MINDEST[idx]:
+            print(f"    {url}: nur {len(out)} gültige Kürzel")
+            continue
         return out
     return None
 
