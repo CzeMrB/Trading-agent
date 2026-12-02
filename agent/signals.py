@@ -1,30 +1,67 @@
-"""Technische Signale auf Tagesbasis. Rückgabe: {schluessel: Text}."""
-import numpy as np
+"""Setups (Zustand, hält einen Wert auf der Watchlist) und Auslöser (Ereignis heute).
+
+Ein Alert entsteht nur aus einem passenden Paar Setup + Auslöser.
+"""
+import pandas as pd
+
+SETUP_TEXT = {
+    "Trendfortsetzung": "Rücksetzer im intakten Aufwärtstrend (über steigender SMA200, Test von SMA20/50)",
+    "Basis nahe Hoch": "Enge Konsolidierung nahe 52-Wochen-Hoch (Bollinger-Squeeze)",
+    "Turnaround": "Wende nach längerer Schwäche: über steigender SMA50, MACD dreht nach oben",
+}
+TRIGGER_TEXT = {
+    "Ausbruch": "Schluss über 20-Tage-Hoch mit mind. 1,5-fachem Volumen",
+    "SMA50-Rückeroberung": "Schluss zurück über SMA50 mit erhöhtem Volumen",
+    "Ichimoku-Durchbruch": "Schluss bricht nach oben durch die Ichimoku-Wolke",
+    "Stochastik-Wende": "Stochastik dreht aus überverkauft, Schluss über Vortageshoch",
+}
+PAARE = {
+    "Trendfortsetzung": ["Stochastik-Wende", "Ausbruch"],
+    "Basis nahe Hoch": ["Ausbruch"],
+    "Turnaround": ["SMA50-Rückeroberung", "Ichimoku-Durchbruch", "Ausbruch"],
+}
 
 
-def _kürzlich(bedingung, n):
-    return bool(bedingung.iloc[-n:].fillna(False).any())
-
-
-def erkennen(d):
+def setups(d):
     c = d["close"]
-    aus = {}
+    tief5 = d["low"].rolling(5).min()
+    s = pd.DataFrame(index=d.index)
+    s["Trendfortsetzung"] = ((c > d["sma200"]) & (d["sma50"] > d["sma200"]) & (d["sma200_stg"] > 0)
+                             & ((tief5 <= d["sma20"] * 1.01) | (tief5 <= d["sma50"] * 1.02))
+                             & (c >= d["sma50"] * 0.98) & d["rsi"].between(40, 62))
+    s["Basis nahe Hoch"] = ((c >= 0.9 * d["hoch252"]) & (c > d["sma50"])
+                            & (d["bw_rank"].rolling(10).min() <= 0.25))
+    s["Turnaround"] = ((d["unter200"] >= 60) & (c > d["sma50"]) & (d["sma50_stg"] > 0)
+                       & (d["macd_hist"] > d["macd_hist"].shift(3)))
+    return s.fillna(False).astype(bool)
 
-    ueber50 = (c > d["sma50"]) & (c.shift() <= d["sma50"].shift())
-    rsi = d["rsi"].iloc[-1]
-    if _kürzlich(ueber50, 5) and d["macd"].iloc[-1] > d["macd_sig"].iloc[-1] and 45 <= rsi <= 70:
-        aus["turnaround"] = f"Turnaround: Kurs über SMA50, MACD positiv, RSI {rsi:.0f}"
 
-    bb = (c > d["bb_up"]) & (c.shift() <= d["bb_up"].shift()) & (d["volume"] > 1.5 * d["vol20"])
-    if _kürzlich(bb, 3) and c.iloc[-1] > d["sma200"].iloc[-1]:
-        aus["ausbruch"] = "Bollinger-Ausbruch mit Volumen im Aufwärtstrend (über SMA200)"
+def ausloeser(d):
+    c, v = d["close"], d["volume"]
+    k, kd = d["stoch_k"], d["stoch_d"]
+    t = pd.DataFrame(index=d.index)
+    t["Ausbruch"] = (c > d["hoch20"]) & (v >= 1.5 * d["vol20"])
+    t["SMA50-Rückeroberung"] = (c > d["sma50"]) & (c.shift() <= d["sma50"].shift()) & (v >= 1.2 * d["vol20"])
+    t["Ichimoku-Durchbruch"] = (c > d["cloud_top"]) & (c.shift() <= d["cloud_top"].shift())
+    t["Stochastik-Wende"] = ((k > kd) & (k.shift() <= kd.shift()) & (k.rolling(5).min() < 30)
+                             & (c > d["high"].shift()))
+    return t.fillna(False).astype(bool)
 
-    wolke = (c > d["cloud_top"]) & (c.shift() <= d["cloud_top"].shift())
-    if _kürzlich(wolke, 5):
-        aus["ichimoku"] = "Ichimoku: Kurs durchbricht die Wolke nach oben"
 
-    k, dd = d["stoch_k"], d["stoch_d"]
-    stoch = (k > dd) & (k.shift() <= dd.shift()) & (np.minimum(k, dd).rolling(5).min() < 30)
-    if _kürzlich(stoch, 3):
-        aus["stochastik"] = "Stochastik dreht aus dem überverkauften Bereich nach oben"
-    return aus
+def paare(d):
+    s, t = setups(d), ausloeser(d)
+    s2 = s | s.shift(1, fill_value=False)
+    p = pd.DataFrame(index=d.index)
+    for su, trs in PAARE.items():
+        for tr in trs:
+            p[f"{su}|{tr}"] = s2[su] & t[tr]
+    return s, t, p
+
+
+def aktuell(d):
+    """(aktive Setups, heutige Auslöser, passende Paare) am letzten Handelstag."""
+    s, t, p = paare(d)
+    aktiv = [x for x in s.columns if s[x].iloc[-1]]
+    trig = [x for x in t.columns if t[x].iloc[-1]]
+    treffer = [tuple(x.split("|")) for x in p.columns if p[x].iloc[-1]]
+    return aktiv, trig, treffer

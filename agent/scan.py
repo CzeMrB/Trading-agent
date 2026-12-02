@@ -1,132 +1,215 @@
-"""Ablauf: Markt-Momentum -> Branchen-ETFs gegen Markt -> Einzelaktien -> Makro -> Alert."""
+"""Täglicher Ablauf wie bei einem professionellen Trader:
+
+1. Regime: wie viel Risiko verdient der Markt (Trend, Marktbreite, Volatilität, Kredit, Zinskurve)
+2. Relative Stärke: Sektoren und Aktien gegeneinander ranken, nur die Spitze weiter
+3. Universum und Watchlist: liquide Werte mit aktivem Setup und solider Fundamentalbasis
+4. Setup + Auslöser: Alert nur bei passendem Paar und erlaubter Note
+5. Risiko: jeder Alert kommt als Handelsplan in Euro mit Stop, Ziel und Stückzahl
+6. Journal: jeder Alert wird automatisch nachverfolgt und in R ausgewertet
+"""
 import argparse
-import csv
 import datetime as dt
 import json
 import os
 
+import numpy as np
+import pandas as pd
 import yaml
 
-from . import alert, data, fundamentals, indicators as ind, macro, signals, web
+from . import (alert, data, fundamentals, indicators as ind, journal, macro, markt, plan, regime,
+               signals, texte, universe, web)
 
-STATE = os.path.join(data.CACHE, "state.json")
+STATE = "data/state.json"
 
 
-def _lade(symbol):
-    df = data.laden(symbol)
-    if df is None or len(df) < 120:
-        print(f"  übersprungen (zu wenig Daten): {symbol}")
+def _state():
+    try:
+        return json.load(open(STATE))
+    except Exception:
+        return {}
+
+
+def note(score, cfg):
+    g = cfg["grades"]
+    return "A" if score >= g["A"] else "B" if score >= g["B"] else "C"
+
+
+def region_scan(cfg, region, uni, state):
+    print(f"\n=== Region {region} ===")
+    bench_d, etfs, frames, raus = markt.laden(cfg, region, uni)
+    if bench_d is None:
+        print("  Markt-ETF ohne ausreichende Daten, Region übersprungen")
         return None
-    return ind.berechnen(df)
+    print(f"  Universum: {len(frames)} Werte geprüft, {sum(raus.values())} aussortiert {dict(raus)}")
+    if not frames:
+        return None
 
+    # 1) Regime
+    b50 = float(np.mean([d["close"].iloc[-1] > d["sma50"].iloc[-1] for _, d in frames.values()]))
+    b200 = float(np.mean([d["close"].iloc[-1] > d["sma200"].iloc[-1] for _, d in frames.values()]))
+    reg = regime.bewerten(bench_d, b50, b200, macro.bausteine(region, bench_d), cfg)
+    print(f"  Regime {reg['score']}/100 {reg['stufe']} (Risiko-Faktor {reg['faktor']})")
+    for k, v in reg["teile"].items():
+        print(f"    {k}: {v['wert']} – {v['text']}")
 
-def marktlage(cfg):
-    lage = {}
-    for name, sym in cfg["markets"].items():
-        d = _lade(sym)
-        if d is None:
+    # 2) Relative Stärke
+    bc = bench_d["close"]
+    rs = pd.Series({s: ind.rs_roh(d["close"], bc).iloc[-1] for s, (u, d) in frames.items()}).dropna()
+    rs_perz = rs.rank(pct=True) * 99
+    rs_up = {s: bool(ind.rs_steigt(d["close"], bc).iloc[-1]) for s, (u, d) in frames.items()}
+
+    sektoren = {}
+    for s, (u, d) in frames.items():
+        sektoren.setdefault(u.get("sector") or "", []).append(s)
+    sek_wert = {}
+    for name, mitglieder in sektoren.items():
+        if not name:
             continue
-        c = d["close"].iloc[-1]
-        punkte = int(c > d["sma200"].iloc[-1]) + int(c > d["sma50"].iloc[-1]) + int(ind.rendite(d, 20) > 0)
-        lage[name] = {"score": punkte, "ret60": ind.rendite(d, cfg["sector"]["lookback_days"])}
-    return lage
-
-
-def lauf(cfg_pfad="config.yaml", universe_pfad="universe.csv"):
-    cfg = yaml.safe_load(open(cfg_pfad, encoding="utf-8"))
-    uni = list(csv.DictReader(open(universe_pfad, encoding="utf-8")))
-    print("1) Markt-Momentum")
-    lage = marktlage(cfg)
-    for n, v in lage.items():
-        print(f"  {n}: {v['score']}/3, {100 * v['ret60']:+.1f} % in {cfg['sector']['lookback_days']} Tagen")
-
-    print("2) Branchen-ETFs gegen Markt")
-    branchen = {}
-    for sym in sorted({u["sector_etf"] for u in uni if u["sector_etf"]}):
-        d = _lade(sym + ".US")
-        if d is not None:
-            branchen[sym] = ind.rendite(d, cfg["sector"]["lookback_days"])
-
-    print("3) Einzelaktien")
-    kandidaten, ueber50, gesamt, alle = [], {}, {}, []
-    for u in uni:
-        d = _lade(u["symbol"])
-        if d is None:
-            continue
-        m = u["market"]
-        gesamt[m] = gesamt.get(m, 0) + 1
-        ueber50[m] = ueber50.get(m, 0) + int(d["close"].iloc[-1] > d["sma50"].iloc[-1])
-        s = signals.erkennen(d)
-        r_aktie = ind.rendite(d, cfg["stock"]["lookback_days"])
-        etf = u["sector_etf"]
-        markt_ret = lage[m]["ret60"] if m in lage else float("nan")
-        if etf and etf in branchen:
-            referenz, ref_name, branche_ok = branchen[etf], f"Branche {etf}", branchen[etf] > markt_ret
+        if name in etfs:
+            sym, ed = etfs[name]
+            wert, quelle = ind.rs_roh(ed["close"], bc).iloc[-1], sym
         else:
-            referenz, ref_name, branche_ok = markt_ret, "Markt", True
-        k = {"u": u, "signale": s, "r": r_aktie, "ref": referenz, "ref_name": ref_name, "d": d}
-        alle.append(k)
-        if (m in lage and lage[m]["score"] >= cfg["market"]["min_score"] and branche_ok
-                and len(s) >= cfg["stock"]["min_signals"] and r_aktie > referenz):
-            kandidaten.append(k)
+            wert, quelle = rs.reindex(mitglieder).median(), f"{len(mitglieder)} Aktien"
+        if wert == wert:
+            sek_wert[name] = (float(wert), quelle, len(mitglieder))
+    sek_rang = pd.Series({k: v[0] for k, v in sek_wert.items()}).rank(pct=True) * 100 if sek_wert else pd.Series(dtype=float)
+    sek_liste = sorted(({"name": k, "perz": float(sek_rang[k]), "quelle": v[1], "n": v[2], "rs": v[0]}
+                        for k, v in sek_wert.items()), key=lambda x: -x["perz"])
 
-    print("4) Makro")
-    mk = macro.score()
-    if mk is None:
-        print("  Makrodaten nicht abrufbar")
-        if cfg["macro"]["required"]:
-            kandidaten = []
-    else:
-        for z in mk["details"]:
-            print("  " + z)
-        if mk["score"] < cfg["macro"]["min_score"]:
-            print(f"  Makro {mk['score']}/{mk['max']} unter Schwelle {cfg['macro']['min_score']}, kein Alert")
-            kandidaten = []
+    # 3) Kandidaten mit aktivem Setup
+    rc = cfg["relative_strength"]
+    kand = []
+    for s, (u, d) in frames.items():
+        if s not in rs_perz:
+            continue
+        aktiv, trig, treffer = signals.aktuell(d)
+        if not aktiv:
+            continue
+        turn = "Turnaround" in aktiv and rc["turnaround_exempt"] and rs_up[s]
+        if rs_perz[s] < rc["min_percentile"] and not turn:
+            continue
+        sp = float(sek_rang.get(u.get("sector") or "", 50.0))
+        if sp < 100 - rc["sector_top_pct"] and not turn:
+            continue
+        kand.append({"symbol": s, "u": u, "d": d, "setups": aktiv, "ausloeser": trig, "paare": treffer,
+                     "rs": float(rs_perz[s]), "rs_steigt": rs_up[s], "sektor_perz": sp})
+    print(f"  {len(kand)} Werte mit aktivem Setup und ausreichender relativer Stärke")
 
-    if cfg["fundamentals"]["enabled"]:
-        gefiltert = []
-        for k in kandidaten:
-            ok, text = fundamentals.pruefen(k["u"]["symbol"])
-            k["fund"] = text
-            if ok is not False:
-                gefiltert.append(k)
-        kandidaten = gefiltert
+    # Fundamentaldaten nur für Kandidaten
+    fc = cfg["fundamentals"]
+    if fc["enabled"]:
+        for k in kand:
+            js = fundamentals.laden(k["symbol"], fc["refresh_days"])
+            k["m"] = fundamentals.kennzahlen(js) if js else None
+        kgv = {}
+        for k in kand:
+            m = k.get("m")
+            if m and m["fwd_kgv"] and m["fwd_kgv"] > 0:
+                kgv.setdefault(m["sektor"] or k["u"].get("sector"), []).append(m["fwd_kgv"])
+        for k in kand:
+            m = k.get("m")
+            if m:
+                k["fund"], k["fund_details"] = fundamentals.punkte(m, np.median(kgv.get(m["sektor"] or k["u"].get("sector"), [0])) or None)
+                k["zahlen"] = m["naechste_zahlen"]
+            else:
+                k["fund"], k["fund_details"], k["zahlen"] = None, ["keine Fundamentaldaten"], None
 
-    web.schreiben(lage, mk, alle, kandidaten)
-    state = json.load(open(STATE)) if os.path.exists(STATE) else {}
-    heute = dt.date.today()
-    neu = [k for k in kandidaten
-           if (heute - dt.date.fromisoformat(state.get(k["u"]["symbol"], "2000-01-01"))).days
-           >= cfg["alert"]["repeat_after_days"]]
-    neu.sort(key=lambda k: (-len(k["signale"]), -(k["r"] - k["ref"])))
-    neu = neu[: cfg["alert"]["max_per_run"]]
+    watch = []
+    for k in kand:
+        f = k.get("fund")
+        if f is not None and f < fc["min_score"]:
+            continue
+        rs_eff = max(k["rs"], 70) if ("Turnaround" in k["setups"] and k["rs_steigt"]) else k["rs"]
+        k["score"] = round(0.45 * rs_eff + 0.2 * k["sektor_perz"] + 0.35 * (10 * f if f is not None else 50))
+        k["note"] = note(k["score"], cfg)
+        watch.append(k)
+    watch.sort(key=lambda x: -x["score"])
+    print(f"  Watchlist: {len(watch)} Werte")
 
-    print("5) Ergebnis")
-    if not neu:
-        print("  Keine neuen Kandidaten.")
-        return []
-    zeilen = [f"Trading-Agent {heute.isoformat()}: {len(neu)} Kandidat(en)"]
-    if mk:
-        zeilen.append(f"Makro {mk['score']}/{mk['max']}")
-    for k in neu:
-        u = k["u"]
-        zeilen.append(f"\n{u['name']} ({u['symbol']}), Markt {u['market']} ({lage[u['market']]['score']}/3)")
-        zeilen += [f"- {t}" for t in k["signale"].values()]
-        zeilen.append(f"- {100 * k['r']:+.1f} % in {cfg['stock']['lookback_days']} Tagen "
-                      f"gegen {100 * k['ref']:+.1f} % {k['ref_name']}")
-        if k.get("fund"):
-            zeilen.append(f"- {k['fund']}")
-        state[u["symbol"]] = heute.isoformat()
-    zeilen.append("\nFilter, keine Anlageberatung.")
-    alert.senden("\n".join(zeilen))
-    os.makedirs(data.CACHE, exist_ok=True)
-    json.dump(state, open(STATE, "w"))
-    return neu
+    # 4) + 5) Alerts mit Handelsplan
+    alerts, heute = [], dt.date.today()
+    gesperrt = state.setdefault("alerts", {})
+    for k in watch:
+        if not k["paare"]:
+            continue
+        grund = None
+        if reg["faktor"] == 0:
+            grund = "Regime risk-off"
+        elif k["note"] == "C":
+            grund = "Note C"
+        elif reg["stufe"] == "schwach" and k["note"] != cfg["regime"]["weak_min_grade"]:
+            grund = "schwaches Regime, nur Note A"
+        elif fc.get("require") and k.get("fund") is None:
+            grund = "keine Fundamentaldaten"
+        elif k.get("zahlen") and np.busday_count(heute, dt.date.fromisoformat(k["zahlen"][:10])) <= cfg["plan"]["earnings_blackout_days"]:
+            grund = f"Quartalszahlen am {k['zahlen'][:10]}"
+        elif k["symbol"] in gesperrt and (heute - dt.date.fromisoformat(gesperrt[k["symbol"]])).days < cfg["alerts"]["repeat_after_days"]:
+            grund = "kürzlich schon gemeldet"
+        if grund is None:
+            k["plan"] = plan.erstellen(k["d"].iloc[-1], cfg, reg["faktor"])
+            if not k["plan"]["ok"]:
+                grund = "; ".join(k["plan"]["hinweise"])
+        if grund:
+            k["gesperrt"] = grund
+            print(f"    {k['symbol']} {k['paare'][0]} nicht gemeldet: {grund}")
+            continue
+        alerts.append(k)
+    alerts = alerts[: cfg["alerts"]["max_per_run"]]
+    for k in alerts:
+        gesperrt[k["symbol"]] = heute.isoformat()
+        k["alert"] = True
+    print(f"  Alerts: {len(alerts)}")
+    return {"region": region, "regime": reg, "breite": (b50, b200), "n": len(frames), "raus": dict(raus),
+            "sektoren": sek_liste, "watch": watch, "alerts": alerts, "frames": frames, "bench": bench_d}
+
+
+def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
+    cfg = yaml.safe_load(open(cfg_pfad, encoding="utf-8"))
+    data.konfigurieren(cfg)
+    state = _state()
+    if data.online() and universe.faellig(state, cfg):
+        print("Indexlisten werden aktualisiert …")
+        if universe.aktualisieren(cfg, uni_pfad):
+            state["universe_aktualisiert"] = dt.date.today().isoformat()
+    uni = universe.laden(uni_pfad)
+    regionen = list(cfg["regions"]) if region_arg == "ALL" else [region_arg]
+
+    jr = journal.laden()
+    ergebnisse = []
+    for region in regionen:
+        res = region_scan(cfg, region, uni, state)
+        if not res:
+            continue
+        ergebnisse.append(res)
+        jr = journal.aktualisieren(jr, {s: d for s, (u, d) in res["frames"].items()}, cfg["journal"]["max_hold_days"])
+        for k in res["alerts"]:
+            p = k["plan"]
+            jr.loc[len(jr)] = {"datum": k["d"].index[-1].strftime("%Y-%m-%d"), "region": region,
+                               "symbol": k["symbol"], "name": k["u"]["name"], "setup": k["paare"][0][0],
+                               "ausloeser": k["paare"][0][1], "note": k["note"], "regime": res["regime"]["score"],
+                               "einstieg_plan": round(p["einstieg"], 4), "stop": round(p["stop"], 4),
+                               "ziel": round(p["ziel"], 4), "stueck": p["stueck"], "status": "offen"}
+    journal.speichern(jr)
+    stats = journal.statistik(jr)
+
+    wochenbilanz = dt.date.today().weekday() == 4 and region_arg in ("ALL", "US")
+    for res in ergebnisse:
+        if cfg["digest"]["daily"] or res["alerts"]:
+            alert.senden(texte.digest(res, cfg))
+        for k in res["alerts"]:
+            alert.senden(texte.alert(res, k))
+    if wochenbilanz:
+        alert.senden(texte.wochenbilanz(jr, stats))
+
+    web.schreiben(ergebnisse, jr, stats, regionen)
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    json.dump(state, open(STATE, "w"), indent=1)
+    data.meta_speichern()
+    return ergebnisse
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--config", default="config.yaml")
-    p.add_argument("--universe", default="universe.csv")
+    p.add_argument("--region", default="ALL")
     a = p.parse_args()
-    lauf(a.config, a.universe)
+    lauf(a.region or "ALL")
