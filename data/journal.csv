@@ -1,6 +1,6 @@
-datum,region,symbol,name,setup,ausloeser,note,regime,einstieg_plan,stop,ziel,stueck,status,einstieg,ausstieg_datum,ausstieg,r
-2026-12-02,DE,HAG.XETRA,Hensoldt,Turnaround,Ichimoku-Durchbruch,B,64,88.88,81.8393,106.4818,8,offen,,,,
-2026-12-02,US,CTSH.US,Cognizant,Turnaround,Ichimoku-Durchbruch,B,83,58.9037,54.5472,69.7952,27,offen,,,,
-2026-12-02,US,HWM.US,Howmet Aerospace,Turnaround,Ichimoku-Durchbruch,B,83,210.1742,194.7239,248.8001,7,offen,,,,
-2026-12-02,US,HUBB.US,Hubbell Incorporated,Turnaround,Ichimoku-Durchbruch,B,83,413.7831,386.584,481.7809,4,offen,,,,
-2026-12-02,US,ODFL.US,Old Dominion,Turnaround,Ichimoku-Durchbruch,B,83,169.7309,158.4682,197.8879,10,offen,,,,
+datum,region,symbol,name,setup,ausloeser,note,regime,einstieg_plan,stop,ziel,stueck,status,einstieg,ausstieg_datum,ausstieg,r,gewinn_eur,kosten_eur,kurs,offen_eur
+2026-12-02,DE,HAG.XETRA,Hensoldt,Turnaround,Ichimoku-Durchbruch,B,64.0,88.88,81.8393,106.4818,8.0,offen,,,,,,,,
+2026-12-02,US,CTSH.US,Cognizant,Turnaround,Ichimoku-Durchbruch,B,83.0,58.9037,54.5472,69.7952,27.0,offen,,,,,,,,
+2026-12-02,US,HWM.US,Howmet Aerospace,Turnaround,Ichimoku-Durchbruch,B,83.0,210.1742,194.7239,248.8001,7.0,offen,,,,,,,,
+2026-12-02,US,HUBB.US,Hubbell Incorporated,Turnaround,Ichimoku-Durchbruch,B,83.0,413.7831,386.584,481.7809,4.0,offen,,,,,,,,
+2026-12-02,US,ODFL.US,Old Dominion,Turnaround,Ichimoku-Durchbruch,B,83.0,169.7309,158.4682,197.8879,10.0,offen,,,,,,,,
