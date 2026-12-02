@@ -28,7 +28,8 @@ def erstellen(zeile, cfg, faktor):
         hinweise.append("Stückzahl durch Positions-Obergrenze begrenzt")
     if stueck < 1:
         ok = False
-        hinweise.append("Depot oder Risikobudget zu klein für diesen Stop")
+        hinweise.append(f"Risikobudget {risiko_budget:.2f} € (Depot {a['size_eur']} € × {a['risk_pct']} % × Regime "
+                        f"{faktor}) reicht nicht für 1 Stück bei Stop-Abstand {r:.2f} € bzw. Kurs {einstieg:.2f} €")
     return {"einstieg": einstieg, "stop": stop, "ziel": ziel, "r": r, "crv": p["target_r"],
             "stop_pct": -r / einstieg, "stueck": stueck, "wert": stueck * einstieg,
             "risiko": stueck * r, "ok": ok, "hinweise": hinweise}

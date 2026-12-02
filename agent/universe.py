@@ -194,7 +194,7 @@ def _wiki(idx, region):
                 continue
             code = re.sub(r"^(XETRA|FWB|NYSE|NASDAQ|NASDAQGS)\s*:\s*", "", code.upper())
             if region == "DE":
-                code = re.sub(r"\.(DE|F|XETRA)$", "", code)
+                code = re.sub(r"\.[A-Z]{1,5}$", "", code)    # SAP.DE, AIR.PA usw. -> Xetra-Kürzel
             if not re.fullmatch(r"[A-Z0-9][A-Z0-9.\-]{0,9}", code):
                 continue
             sektor = str(z[sc]).strip() if sc is not None and pd.notna(z[sc]) else ""

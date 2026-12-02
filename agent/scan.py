@@ -62,8 +62,9 @@ def region_scan(cfg, region, uni, state):
     for s, (u, d) in frames.items():
         sektoren.setdefault(u.get("sector") or "", []).append(s)
     sek_wert = {}
+    min_sektor = cfg["relative_strength"].get("min_sector_size", 3)
     for name, mitglieder in sektoren.items():
-        if not name:
+        if not name or (name not in etfs and len(mitglieder) < min_sektor):
             continue
         if name in etfs:
             sym, ed = etfs[name]
