@@ -15,11 +15,21 @@ TRIGGER_TEXT = {
     "Ichimoku-Durchbruch": "Schluss bricht nach oben durch die Ichimoku-Wolke",
     "Stochastik-Wende": "Stochastik dreht aus überverkauft, Schluss über Vortageshoch",
 }
-PAARE = {
+ALLE_PAARE = {
     "Trendfortsetzung": ["Stochastik-Wende", "Ausbruch"],
     "Basis nahe Hoch": ["Ausbruch"],
     "Turnaround": ["SMA50-Rückeroberung", "Ichimoku-Durchbruch", "Ausbruch"],
 }
+# Nach dem Backtest vom 02.12.2026 behalten (in config.yaml unter signals: pairs: änderbar)
+STANDARD = ["Trendfortsetzung|Ausbruch", "Basis nahe Hoch|Ausbruch", "Turnaround|Ichimoku-Durchbruch"]
+PAARE = {su: [t for t in trs if f"{su}|{t}" in STANDARD] for su, trs in ALLE_PAARE.items()}
+
+
+def aktivieren(cfg):
+    global PAARE
+    erlaubt = ((cfg or {}).get("signals") or {}).get("pairs") or STANDARD
+    PAARE = {su: [t for t in trs if f"{su}|{t}" in erlaubt] for su, trs in ALLE_PAARE.items()}
+    print("Aktive Kombinationen: " + ", ".join(f"{su} + {t}" for su, trs in PAARE.items() for t in trs))
 
 
 def setups(d):
@@ -55,6 +65,8 @@ def paare(d):
     for su, trs in PAARE.items():
         for tr in trs:
             p[f"{su}|{tr}"] = s2[su] & t[tr]
+    if p.empty:
+        p = pd.DataFrame(index=d.index, columns=["keine"], data=False)
     return s, t, p
 
 

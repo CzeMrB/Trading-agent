@@ -39,7 +39,7 @@ def _eintrag(k, mit_chart):
     return e
 
 
-def schreiben(ergebnisse, jr, stats, regionen, max_watch=60, max_charts=25):
+def schreiben(ergebnisse, jr, stats, regionen, papier=None, max_watch=60, max_charts=25):
     try:
         alt = json.load(open(PFAD, encoding="utf-8"))
     except Exception:
@@ -57,6 +57,6 @@ def schreiben(ergebnisse, jr, stats, regionen, max_watch=60, max_charts=25):
     letzte = jr.tail(40).iloc[::-1].fillna("").to_dict("records") if not jr.empty else []
     out = {"stand": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
            "regionen": [regs[k] for k in sorted(regs)],
-           "journal": {"stats": stats, "letzte": letzte}}
+           "journal": {"stats": stats, "letzte": letzte, "papier": papier}}
     os.makedirs(os.path.dirname(PFAD), exist_ok=True)
     json.dump(out, open(PFAD, "w", encoding="utf-8"), ensure_ascii=False, default=str)

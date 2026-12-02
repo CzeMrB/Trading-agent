@@ -167,6 +167,7 @@ def region_scan(cfg, region, uni, state):
 def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
     cfg = yaml.safe_load(open(cfg_pfad, encoding="utf-8"))
     data.konfigurieren(cfg)
+    signals.aktivieren(cfg)
     state = _state()
     if data.online() and universe.faellig(state, cfg):
         print("Indexlisten werden aktualisiert …")
@@ -182,27 +183,30 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
         if not res:
             continue
         ergebnisse.append(res)
-        jr = journal.aktualisieren(jr, {s: d for s, (u, d) in res["frames"].items()}, cfg["journal"]["max_hold_days"])
+        jr = journal.aktualisieren(jr, {s: d for s, (u, d) in res["frames"].items()}, cfg["journal"]["max_hold_days"], cfg)
+        zeilen = []
         for k in res["alerts"]:
             p = k["plan"]
-            jr.loc[len(jr)] = {"datum": k["d"].index[-1].strftime("%Y-%m-%d"), "region": region,
-                               "symbol": k["symbol"], "name": k["u"]["name"], "setup": k["paare"][0][0],
-                               "ausloeser": k["paare"][0][1], "note": k["note"], "regime": res["regime"]["score"],
-                               "einstieg_plan": round(p["einstieg"], 4), "stop": round(p["stop"], 4),
-                               "ziel": round(p["ziel"], 4), "stueck": p["stueck"], "status": "offen"}
+            zeilen.append({"datum": k["d"].index[-1].strftime("%Y-%m-%d"), "region": region,
+                           "symbol": k["symbol"], "name": k["u"]["name"], "setup": k["paare"][0][0],
+                           "ausloeser": k["paare"][0][1], "note": k["note"], "regime": res["regime"]["score"],
+                           "einstieg_plan": round(p["einstieg"], 4), "stop": round(p["stop"], 4),
+                           "ziel": round(p["ziel"], 4), "stueck": p["stueck"], "status": "offen"})
+        jr = journal.neu(jr, zeilen)
     journal.speichern(jr)
     stats = journal.statistik(jr)
+    papier = journal.papierdepot(jr, cfg["account"]["size_eur"])
 
     wochenbilanz = dt.date.today().weekday() == 4 and region_arg in ("ALL", "US")
     for res in ergebnisse:
         if cfg["digest"]["daily"] or res["alerts"]:
-            alert.senden(texte.digest(res, cfg))
+            alert.senden(texte.digest(res, cfg, papier))
         for k in res["alerts"]:
             alert.senden(texte.alert(res, k))
     if wochenbilanz:
-        alert.senden(texte.wochenbilanz(jr, stats))
+        alert.senden(texte.wochenbilanz(jr, stats, papier))
 
-    web.schreiben(ergebnisse, jr, stats, regionen)
+    web.schreiben(ergebnisse, jr, stats, regionen, papier)
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     json.dump(state, open(STATE, "w"), indent=1)
     data.meta_speichern()

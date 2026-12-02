@@ -7,7 +7,7 @@ from .fmt import eur, pct, zahl
 KURZ = {"Volatilität": "Vola", "Kreditaufschläge": "Kredit", "Zinskurve": "Kurve", "Marktbreite": "Breite"}
 
 
-def digest(res, cfg):
+def digest(res, cfg, papier=None):
     r = res["regime"]
     z = [f"Trading-Agent {res['region']} · {dt.date.today():%d.%m.%Y}",
          f"Regime {r['score']}/100 {r['stufe']}, Risiko-Faktor {zahl(r['faktor'])}",
@@ -25,7 +25,14 @@ def digest(res, cfg):
         z.append(f"{i}. {k['u']['name']} – Note {k['note']} ({k['score']}), {', '.join(k['setups'])}, "
                  f"RS {k['rs']:.0f}, {f}")
     z.append(f"\nNeue Alerts: {len(res['alerts'])}" + (" (folgen einzeln)" if res["alerts"] else ""))
+    if papier:
+        z.append(papier_text(papier))
     return "\n".join(z)
+
+
+def papier_text(p):
+    return (f"Papierdepot: {eur(p['stand'], 0)} (Start {eur(p['start'], 0)}), realisiert {eur(p['realisiert'], 0)}, "
+            f"offen {eur(p['offen'], 0)} in {p['trades_offen']} Positionen")
 
 
 def alert(res, k):
@@ -40,7 +47,7 @@ def alert(res, k):
          f"Sektor: {sek}" + (f", Rang {rang} von {len(res['sektoren'])}" if rang else "")]
     if k.get("fund") is not None:
         z.append(f"Fundamental {zahl(k['fund'], 1)}/10: " + "; ".join(k["fund_details"][:4]))
-    z += ["", "Plan in Euro:",
+    z += ["", "Plan in Euro (Papierdepot, kein echter Kauf):",
           f"Einstieg um {eur(p['einstieg'])} (Kauf ab nächster Eröffnung)",
           f"Stop {eur(p['stop'])} ({pct(p['stop_pct'])}, 1R = {eur(p['r'])})",
           f"Ziel {eur(p['ziel'])} ({zahl(p['crv'], 1)}R)",
@@ -52,12 +59,14 @@ def alert(res, k):
     return "\n".join(z)
 
 
-def wochenbilanz(jr, stats):
+def wochenbilanz(jr, stats, papier=None):
     offen = int((jr["status"] == "offen").sum()) if not jr.empty else 0
-    z = ["Wochenbilanz Journal", f"Offene Alerts: {offen}"]
+    z = ["Wochenbilanz Papierdepot", f"Offene Positionen: {offen}"]
+    if papier:
+        z.append(papier_text(papier))
     if not stats:
         z.append("Noch keine abgeschlossenen Alerts.")
     for s in stats:
         z.append(f"{s['gruppe']}: {s['n']} Trades, Treffer {zahl(100 * s['treffer'], 0)} %, "
-                 f"Ø {zahl(s['r_schnitt'])}R, Summe {zahl(s['r_summe'], 1)}R")
+                 f"Ø {zahl(s['r_schnitt'])}R, Summe {eur(s.get('eur'), 0)}")
     return "\n".join(z)
