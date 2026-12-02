@@ -4,14 +4,26 @@ on:
     - cron: "30 17 * * 1-5"
     - cron: "30 22 * * 1-5"
   workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [scan, check, universe, backtest]
+        default: scan
+      region:
+        type: choice
+        options: [ALL, DE, US]
+        default: ALL
+      symbols:
+        default: "AAPL.US SAP.XETRA"
 permissions:
   contents: write
 concurrency:
   group: scan
   cancel-in-progress: false
 jobs:
-  scan:
+  run:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,14 +35,24 @@ jobs:
           key: cache-${{ github.run_id }}
           restore-keys: cache-
       - run: pip install -r requirements.txt
-      - run: python -m agent.scan
+      - name: Agent
         env:
           EODHD_KEY: ${{ secrets.EODHD_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      - name: Ergebnisse veröffentlichen
+          MODE: ${{ inputs.mode || 'scan' }}
+          REGION: ${{ inputs.region || (github.event.schedule == '30 17 * * 1-5' && 'DE' || 'US') }}
+          SYMBOLS: ${{ inputs.symbols }}
+        run: |
+          case "$MODE" in
+            scan) python -m agent.scan --region "$REGION" ;;
+            check) python -m agent.check $SYMBOLS ;;
+            universe) python -m agent.universe ;;
+            backtest) python -m agent.backtest --region "$REGION" ;;
+          esac
+      - name: Ergebnisse speichern
         run: |
           git config user.name "trading-agent"
           git config user.email "agent@users.noreply.github.com"
-          git add docs/data.json
+          git add docs data universe.csv
           git diff --cached --quiet || (git commit -m "Daten aktualisiert" && git pull --rebase origin main && git push origin main)
