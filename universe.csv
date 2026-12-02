@@ -35,13 +35,16 @@ DHER.XETRA,Delivery Hero,DE,Delivery service,MDAX
 DHL.XETRA,Deutsche Post,DE,Logistics,DAX
 DMP.XETRA,Dermapharm Holding SE,DE,Pharmaceuticals,SDAX
 DOU.XETRA,Douglas,DE,Cosmetics,SDAX
+DRW3.XETRA,Drägerwerk AG & Co. KGaA,DE,"Engineering, medical technology",SDAX
 DTE.XETRA,Deutsche Telekom,DE,Telecommunication,DAX
 DTG.XETRA,Daimler Truck,DE,Automotive,DAX
+DUE.XETRA,Dürr AG,DE,Automotive,SDAX
 ECV.XETRA,Encavis,DE,Renewable energy,MDAX
 EKT.XETRA,Energiekontor AG,DE,Renewable Energy,SDAX
 ELG.XETRA,Elmos Semiconductor SE,DE,Electrical engineering,SDAX
 ENR.XETRA,Siemens Energy,DE,Energy technology,DAX
 EOAN.XETRA,E.ON,DE,Utilities,DAX
+EUZ.XETRA,Eckert & Ziegler Strahlen- und Medizintechnik AG,DE,Medical equipment,SDAX
 EVD.XETRA,CTS Eventim,DE,Leisure-events,MDAX
 EVK.XETRA,Evonik,DE,Chemistry,MDAX
 EVT.XETRA,Evotec,DE,Biotechnology,MDAX; SDAX
@@ -77,6 +80,7 @@ JEN.XETRA,Jenoptik,DE,,MDAX; SDAX
 JST.XETRA,Jost Werke AG,DE,Automotive,SDAX
 JUN3.XETRA,Jungheinrich,DE,"Intralogistics, Mechanical engineering",MDAX
 KBX.XETRA,Knorr-Bremse,DE,Manufacturing,MDAX
+KCO.XETRA,Klöckner & Co SE,DE,Steel and metal distribution,SDAX
 KGX.XETRA,KION Group,DE,Handling equipment,MDAX
 KRN.XETRA,Krones,DE,,MDAX
 KSB.XETRA,KSB SE & Co. KGaA,DE,Mechanical engineering,SDAX
@@ -88,6 +92,7 @@ LPK.XETRA,LPKF Laser Electronics,DE,,SDAX
 LXS.XETRA,Lanxess,DE,Chemistry,MDAX
 MBB.XETRA,MBB,DE,Holding,SDAX
 MBG.XETRA,Mercedes-Benz Group,DE,Automotive,DAX
+MLP.XETRA,MLP,DE,Financial services,SDAX
 MRK.XETRA,Merck,DE,Pharmaceuticals,DAX
 MTX.XETRA,MTU Aero Engines,DE,Aerospace & Defence,DAX
 MUV2.XETRA,Munich Re,DE,Financial Services,DAX
@@ -127,6 +132,7 @@ STM.XETRA,Stabilus,DE,Automotive,MDAX; SDAX
 STO3.XETRA,Sto SE & Co. KGaA,DE,Chemicals,SDAX
 SY1.XETRA,Symrise,DE,Chemicals,DAX
 SZG.XETRA,Salzgitter AG,DE,Iron and steel,SDAX
+SZU.XETRA,Südzucker AG,DE,Food processing,SDAX
 TEG.XETRA,TAG Tegernsee Immobilien und Beteiligung,DE,Real estate,MDAX
 TKA.XETRA,ThyssenKrupp,DE,Conglomerate,MDAX
 TLX.XETRA,Talanx,DE,Real Estate,MDAX
@@ -141,6 +147,7 @@ VRV.XETRA,Verve Group SE,DE,Technology,SDAX
 WAC.XETRA,Wacker Neuson SE,DE,Construction equipment,SDAX
 WAF.XETRA,Siltronic,DE,Semiconductor industry,MDAX; SDAX
 WCH.XETRA,Wacker Chemie,DE,Chemistry,MDAX
+WUW.XETRA,Wüstenrot & Württembergische AG,DE,Financial services,SDAX
 YSN.XETRA,Secunet Security Networks,DE,Information security,SDAX
 ZAL.XETRA,Zalando,DE,E-Commerce,DAX
 A.US,Agilent Technologies,US,Healthcare,S&P 500
