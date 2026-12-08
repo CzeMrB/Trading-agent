@@ -1,7 +1,9 @@
 datum,region,symbol,name,setup,ausloeser,note,regime,einstieg_plan,stop,ziel,stueck,status,einstieg,ausstieg_datum,ausstieg,r,gewinn_eur,kosten_eur,kurs,offen_eur
 2026-12-02,DE,HAG.XETRA,Hensoldt,Turnaround,Ichimoku-Durchbruch,B,64.0,88.88,81.8393,106.4818,8.0,offen,89.77999877929688,,,,,,90.94000244140625,5.834269287109375
-2026-12-02,US,CTSH.US,Cognizant,Turnaround,Ichimoku-Durchbruch,B,83.0,58.9037,54.5472,69.7952,27.0,offen,58.24363004845497,,,,,,58.750439698340955,8.525020663758168
-2026-12-02,US,HWM.US,Howmet Aerospace,Turnaround,Ichimoku-Durchbruch,B,83.0,210.1742,194.7239,248.8001,7.0,offen,211.21153685064047,,,,,,209.21336174241802,-18.930200047708595
-2026-12-02,US,HUBB.US,Hubbell Incorporated,Turnaround,Ichimoku-Durchbruch,B,83.0,413.7831,386.584,481.7809,4.0,offen,415.51610376253177,,,,,,402.2124072445359,-58.48570011601183
-2026-12-02,US,ODFL.US,Old Dominion,Turnaround,Ichimoku-Durchbruch,B,83.0,169.7309,158.4682,197.8879,10.0,offen,169.01349699132453,,,,,,162.1523122508367,-73.9235054972999
-2026-12-03,US,CARR.US,Carrier Global,Turnaround,Ichimoku-Durchbruch,B,84.0,52.0467,48.5858,60.699,34.0,offen,52.18646223174835,,,,,,49.51665042945827,-96.23150710834389
+2026-12-02,US,CTSH.US,Cognizant,Turnaround,Ichimoku-Durchbruch,B,83.0,58.9037,54.5472,69.7952,27.0,offen,58.24363004845497,,,,,,59.168859040259775,19.81104557333451
+2026-12-02,US,HWM.US,Howmet Aerospace,Turnaround,Ichimoku-Durchbruch,B,83.0,210.1742,194.7239,248.8001,7.0,offen,211.21153685064047,,,,,,210.734983525249,-8.289498920371575
+2026-12-02,US,HUBB.US,Hubbell Incorporated,Turnaround,Ichimoku-Durchbruch,B,83.0,413.7831,386.584,481.7809,4.0,offen,415.51610376253177,,,,,,398.61220387599,-72.8721127767211
+2026-12-02,US,ODFL.US,Old Dominion,Turnaround,Ichimoku-Durchbruch,B,83.0,169.7309,158.4682,197.8879,10.0,offen,169.01349699132453,,,,,,160.56569282972896,-89.77383351416624
+2026-12-03,US,CARR.US,Carrier Global,Turnaround,Ichimoku-Durchbruch,B,84.0,52.0467,48.5858,60.699,34.0,offen,52.18646223174835,,,,,,49.285910125096656,-104.06883228629036
+2026-12-08,US,BR.US,Broadridge Financial Solutions,Trendfortsetzung,Ausbruch,B,69.0,180.8561,170.9962,205.5058,6.0,offen,,,,,,,,
+2026-12-08,US,CMCSA.US,Comcast,Basis nahe Hoch,Ausbruch,B,69.0,25.1307,23.6102,28.9318,39.0,offen,,,,,,,,
