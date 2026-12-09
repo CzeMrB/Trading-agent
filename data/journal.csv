@@ -1,5 +1,5 @@
 datum,region,symbol,name,setup,ausloeser,note,regime,einstieg_plan,stop,ziel,stueck,status,einstieg,ausstieg_datum,ausstieg,r,gewinn_eur,kosten_eur,kurs,offen_eur
-2026-12-02,DE,HAG.XETRA,Hensoldt,Turnaround,Ichimoku-Durchbruch,B,64.0,88.88,81.8393,106.4818,8.0,offen,89.77999877929688,,,,,,90.94000244140625,5.834269287109375
+2026-12-02,DE,HAG.XETRA,Hensoldt,Turnaround,Ichimoku-Durchbruch,B,64.0,88.88,81.8393,106.4818,8.0,offen,89.77999877929688,,,,,,92.9000015258789,21.498581970214843
 2026-12-02,US,CTSH.US,Cognizant,Turnaround,Ichimoku-Durchbruch,B,83.0,58.9037,54.5472,69.7952,27.0,offen,58.24363004845497,,,,,,59.168859040259775,19.81104557333451
 2026-12-02,US,HWM.US,Howmet Aerospace,Turnaround,Ichimoku-Durchbruch,B,83.0,210.1742,194.7239,248.8001,7.0,offen,211.21153685064047,,,,,,210.734983525249,-8.289498920371575
 2026-12-02,US,HUBB.US,Hubbell Incorporated,Turnaround,Ichimoku-Durchbruch,B,83.0,413.7831,386.584,481.7809,4.0,offen,415.51610376253177,,,,,,398.61220387599,-72.8721127767211

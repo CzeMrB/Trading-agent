@@ -164,7 +164,6 @@ ADP.US,Automatic Data Processing,US,Industrials,S&P 500; Nasdaq-100
 ADSK.US,Autodesk,US,Technology,S&P 500; Nasdaq-100
 AEE.US,Ameren,US,Utilities,S&P 500
 AEP.US,American Electric Power,US,Utilities,S&P 500; Nasdaq-100
-AES.US,AES Corporation,US,Utilities,S&P 500
 AFL.US,Aflac,US,Financial Services,S&P 500
 AIG.US,American International Group,US,Financial Services,S&P 500
 AIZ.US,Assurant,US,Financial Services,S&P 500
@@ -552,6 +551,7 @@ REGN.US,Regeneron Pharmaceuticals,US,Healthcare,S&P 500; Nasdaq-100
 RF.US,Regions Financial Corporation,US,Financial Services,S&P 500
 RJF.US,Raymond James Financial,US,Financial Services,S&P 500
 RKLB.US,Rocket Lab Corporation,US,,Nasdaq-100
+RKT.US,Rocket Companies,US,Financial Services,S&P 500
 RL.US,Ralph Lauren Corporation,US,Consumer Cyclical,S&P 500
 RMD.US,ResMed,US,Healthcare,S&P 500
 ROK.US,Rockwell Automation,US,Industrials,S&P 500
@@ -570,6 +570,7 @@ SJM.US,J.M. Smucker Company (The),US,Consumer Defensive,S&P 500
 SKYD.US,Skydance,US,Communication Services,S&P 500
 SLB.US,Schlumberger,US,Energy,S&P 500
 SMCI.US,Supermicro,US,Technology,S&P 500
+SN.US,SharkNinja,US,Consumer Cyclical,S&P 500
 SNA.US,Snap-on,US,Industrials,S&P 500
 SNDK.US,Sandisk,US,Technology,S&P 500; Nasdaq-100
 SNPS.US,Synopsys,US,Technology,S&P 500; Nasdaq-100
@@ -593,7 +594,6 @@ SYY.US,Sysco,US,Consumer Defensive,S&P 500
 T.US,AT&T,US,Communication Services,S&P 500
 TDG.US,TransDigm Group,US,Industrials,S&P 500
 TDY.US,Teledyne Technologies,US,Technology,S&P 500
-TECH.US,Bio-Techne,US,Healthcare,S&P 500
 TEL.US,TE Connectivity,US,Technology,S&P 500
 TER.US,Teradyne,US,Technology,S&P 500; Nasdaq-100
 TFC.US,Truist Financial,US,Financial Services,S&P 500
