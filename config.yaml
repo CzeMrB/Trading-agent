@@ -3,7 +3,7 @@ data:
   provider: yahoo          # yahoo = kostenlos, eodhd = bezahlter Plan nötig
 
 account:
-  size_eur: 12055          # Depotgröße für die Positionsgröße – bitte auf deinen Wert setzen
+  size_eur: 1205          # Depotgröße für die Positionsgröße – bitte auf deinen Wert setzen
   risk_pct: 1.0            # Verlust je Trade bei Stop in % des Depots (bei vollem Regime)
   max_position_pct: 20     # eine Position höchstens so viel % des Depots
 
@@ -58,7 +58,7 @@ grades:
   B: 60
 
 plan:
-  atr_mult: 2.0
+  atr_mult: 2.5
   target_r: 2.5
   earnings_blackout_days: 5
 
