@@ -7,6 +7,10 @@ account:
   risk_pct: 1.0            # Verlust je Trade bei Stop in % des Depots (bei vollem Regime)
   max_position_pct: 10     # eine Position höchstens so viel % des Depots
 
+costs:
+  fee_eur: 1.0
+  slippage_pct: 0.05
+  
 regions:
   DE:
     benchmark: EXS1.XETRA   # DAX-ETF als Marktmaß
