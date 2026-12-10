@@ -21,6 +21,15 @@ from . import alert, data, indicators as ind, journal, markt, plan, regime, sign
 from .fmt import zahl
 
 
+START_ATR = 2.5
+VARIANTEN = [
+    {"name": "A Standard, Ziel 2,5R", "exit": "ziel"},
+    {"name": "B Standard, nachgezogen", "exit": "nachgezogen"},
+    {"name": "C Streng, Ziel 2,5R", "exit": "ziel", "min_pct": 80, "nur_stark": True},
+    {"name": "D Streng, nachgezogen", "exit": "nachgezogen", "min_pct": 80, "nur_stark": True},
+]
+
+
 def region_test(cfg, region, uni):
     print(f"\n=== Backtest {region} ===")
     bench_d, _, frames, raus = markt.laden(cfg, region, uni)
@@ -40,18 +49,20 @@ def region_test(cfg, region, uni):
 
     rc = cfg["relative_strength"]
     max_tage = cfg["journal"]["max_hold_days"]
+    max_trail = cfg["journal"].get("max_hold_days_trailing", 120)
+    trail_atr = cfg["plan"].get("trail_atr", 3.0)
     gebuehr, schlupf = journal.kosten_cfg(cfg)
-    mults = (cfg.get("backtest") or {}).get("atr_mults") or [2.0, 2.5, 3.0]
     a = cfg["account"]
+    cfg_bt = copy.deepcopy(cfg)
+    cfg_bt["plan"]["atr_mult"] = START_ATR
+    cfg_bt["account"]["size_eur"] = 1e12          # Stückzahl spielt für die Planprüfung keine Rolle
     trades = []
     for s, (u, d) in frames.items():
         _, _, p = signals.paare(d)
-        rs_up = ind.rs_steigt(d["close"], bc)
         tage = np.where(p.values.any(axis=1))[0]
-        for m in mults:
-            cfg_bt = copy.deepcopy(cfg)
-            cfg_bt["plan"]["atr_mult"] = m
-            cfg_bt["account"]["size_eur"] = 1e12      # Stückzahl spielt für die Planprüfung keine Rolle
+        for v in VARIANTEN:
+            min_pct = v.get("min_pct", rc["min_percentile"])
+            trail = trail_atr if v["exit"] == "nachgezogen" else None
             frei_ab = 0
             for i in tage:
                 if i < max(frei_ab, 260) or i + 1 >= len(d):
@@ -61,12 +72,11 @@ def region_test(cfg, region, uni):
                 if sc != sc:
                     continue
                 faktor, stufe = regime.stufe(sc, cfg)
-                if faktor == 0:
+                if faktor == 0 or (v.get("nur_stark") and faktor < 1):
                     continue
                 paar = p.columns[p.iloc[i].values][0].split("|")
                 rsp = rs_perz.at[datum, s] if datum in rs_perz.index else np.nan
-                turn = paar[0] == "Turnaround" and rc["turnaround_exempt"] and bool(rs_up.iloc[i])
-                if not (rsp >= rc["min_percentile"] or turn):
+                if not rsp >= min_pct:
                     continue
                 pl = plan.erstellen(d.iloc[i], cfg_bt, faktor)
                 if not pl["ok"]:
@@ -74,7 +84,7 @@ def region_test(cfg, region, uni):
                 einstieg = d["open"].iloc[i + 1]
                 if einstieg <= pl["stop"]:
                     continue
-                res = journal.simulieren(d, i + 1, pl["stop"], pl["ziel"], max_tage)
+                res = journal.simulieren(d, i + 1, pl["stop"], pl["ziel"], max_trail if trail else max_tage, trail)
                 if not res:
                     continue
                 j, preis, grund = res
@@ -82,7 +92,7 @@ def region_test(cfg, region, uni):
                 stueck = max(1, math.floor(a["size_eur"] * a["risk_pct"] / 100 * faktor / r_stk))
                 k = 2 * gebuehr + stueck * (einstieg + preis) * schlupf
                 trades.append({"datum": datum, "symbol": s, "setup": paar[0], "ausloeser": paar[1],
-                               "atr": f"{m:g} ATR", "regime": stufe, "status": grund,
+                               "variante": v["name"], "regime": stufe, "status": grund, "tage": j - i,
                                "r_brutto": (preis - einstieg) / r_stk,
                                "r": (stueck * (preis - einstieg) - k) / (stueck * r_stk)})
                 frei_ab = j + 1
@@ -116,27 +126,28 @@ def lauf(region_arg="ALL"):
         json.dump(out, open("docs/backtest.json", "w"), ensure_ascii=False)
         return
     t = pd.DataFrame(alle).sort_values("datum")
-    aktuell = f"{cfg['plan']['atr_mult']:g} ATR"
-    basis = t[t["atr"] == aktuell] if (t["atr"] == aktuell).any() else t
-    grenze = basis["datum"].quantile(0.7)
+    grenze = t[t["variante"] == VARIANTEN[0]["name"]]["datum"].quantile(0.7)
     out["grenze"] = str(pd.Timestamp(grenze).date())
-    out["atr_aktuell"] = aktuell
-    out["entwicklung"] = ausgabe(basis[basis["datum"] < grenze], f"Entwicklung bis {out['grenze']} ({aktuell}, nach Kosten)")
-    out["pruefung"] = ausgabe(basis[basis["datum"] >= grenze], f"Ungesehene Prüfung ab {out['grenze']} ({aktuell}, nach Kosten)")
-    out["atr_entwicklung"] = ausgabe(t[t["datum"] < grenze], "Stop-Abstand im Vergleich, Entwicklung", nach=("atr",))
-    out["atr_pruefung"] = ausgabe(t[t["datum"] >= grenze], "Stop-Abstand im Vergleich, Prüfung", nach=("atr",))
-    pr = basis[basis["datum"] >= grenze]
-    print(f"\nKosten in der Prüfung: im Schnitt {zahl((pr['r_brutto'] - pr['r']).mean())}R pro Trade")
-    out["regime"] = journal.statistik(basis, nach=("regime",))
-    out["region"] = journal.statistik(basis, nach=("region",))
+    ent, pr = t[t["datum"] < grenze], t[t["datum"] >= grenze]
+    out["varianten_entwicklung"] = ausgabe(ent, f"Varianten, Entwicklung bis {out['grenze']} (nach Kosten)", nach=("variante",))
+    out["varianten_pruefung"] = ausgabe(pr, f"Varianten, ungesehene Prüfung ab {out['grenze']} (nach Kosten)", nach=("variante",))
+    for v in VARIANTEN:
+        x = pr[pr["variante"] == v["name"]]
+        if not len(x):
+            print(f"  {v['name']}: keine Trades im Prüfzeitraum")
+            continue
+        g = x[x["r"] > 0]["r"]
+        print(f"  {v['name']}: Ø Haltedauer {x['tage'].mean():.0f} Tage, Ø Gewinner {zahl(g.mean() if len(g) else 0, 2)}R, "
+              f"bester Trade {zahl(x['r'].max(), 1)}R")
+    out["entwicklung"] = ausgabe(ent[ent["variante"] == VARIANTEN[0]["name"]], "Kombinationen, Entwicklung (Variante A)")
+    out["pruefung"] = ausgabe(pr[pr["variante"] == VARIANTEN[0]["name"]], "Kombinationen, Prüfung (Variante A)")
+    out["pruefung_b"] = ausgabe(pr[pr["variante"] == VARIANTEN[1]["name"]], "Kombinationen, Prüfung (Variante B)")
+    out["regime"] = journal.statistik(pr, nach=("variante", "regime"))
     json.dump(out, open("docs/backtest.json", "w"), ensure_ascii=False, default=str)
-    zeilen = [f"Backtest {region_arg} nach Kosten, Prüfzeitraum ab {out['grenze']}", f"Kombinationen ({aktuell}):"]
-    for x in out["pruefung"]:
-        zeilen.append(f"{x['gruppe']}: {x['n']}, Treffer {zahl(100 * x['treffer'], 0)} %, Ø {zahl(x['r_schnitt'])}R")
-    zeilen.append("Stop-Abstand:")
-    for x in out["atr_pruefung"]:
+    zeilen = [f"Backtest {region_arg} nach Kosten, Start-Stop {START_ATR:g} ATR, Prüfzeitraum ab {out['grenze']}"]
+    for x in out["varianten_pruefung"]:
         if x["gruppe"] != "Gesamt":
-            zeilen.append(f"{x['gruppe']}: {x['n']}, Treffer {zahl(100 * x['treffer'], 0)} %, Ø {zahl(x['r_schnitt'])}R")
+            zeilen.append(f"{x['gruppe']}: {x['n']} Trades, Treffer {zahl(100 * x['treffer'], 0)} %, Ø {zahl(x['r_schnitt'])}R")
     zeilen.append("Ohne Fundamental- und Makrofilter, heutige Indexmitglieder (schönt das Ergebnis).")
     alert.senden("\n".join(zeilen))
 

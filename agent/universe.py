@@ -40,8 +40,23 @@ NAME_SPALTEN = ("security", "company", "name", "unternehmen")
 SEKTOR_SPALTEN = ("gics sector", "sector", "industry", "prime standard sector", "branche", "sektor")
 
 
-def laden(pfad="universe.csv"):
+ZUSATZ = "zusatz.csv"
+
+
+def _lesen(pfad):
+    if not os.path.exists(pfad):
+        return []
     return list(csv.DictReader(open(pfad, encoding="utf-8")))
+
+
+def laden(pfad="universe.csv"):
+    """Indexmitglieder plus eigene Zusatzwerte aus zusatz.csv (bleiben bei jeder Aktualisierung erhalten)."""
+    uni = _lesen(pfad)
+    da = {u["symbol"] for u in uni}
+    for z in _lesen(ZUSATZ):
+        if z.get("symbol") and z["symbol"] not in da:
+            uni.append({k: z.get(k, "") for k in FELDER} | {"index": z.get("index") or "Zusatz"})
+    return uni
 
 
 def _kopf(c):
@@ -224,7 +239,7 @@ def _eodhd(idx):
 
 
 def aktualisieren(cfg, pfad="universe.csv"):
-    alt = laden(pfad)
+    alt = _lesen(pfad)
     alt_sym = {u["symbol"]: u for u in alt}
     neu, ok = {}, set()
     for region, rc in cfg["regions"].items():

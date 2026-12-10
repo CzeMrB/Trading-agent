@@ -20,8 +20,8 @@ ALLE_PAARE = {
     "Basis nahe Hoch": ["Ausbruch"],
     "Turnaround": ["SMA50-Rückeroberung", "Ichimoku-Durchbruch", "Ausbruch"],
 }
-# Nach dem Backtest vom 02.12.2026 behalten (in config.yaml unter signals: pairs: änderbar)
-STANDARD = ["Trendfortsetzung|Ausbruch", "Basis nahe Hoch|Ausbruch", "Turnaround|Ichimoku-Durchbruch"]
+# Nach dem Backtest nach Kosten vom 03.12.2026 behalten (in config.yaml unter signals: pairs: änderbar)
+STANDARD = ["Trendfortsetzung|Ausbruch", "Basis nahe Hoch|Ausbruch"]
 PAARE = {su: [t for t in trs if f"{su}|{t}" in STANDARD] for su, trs in ALLE_PAARE.items()}
 
 

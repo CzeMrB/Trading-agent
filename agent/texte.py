@@ -50,7 +50,8 @@ def alert(res, k):
     z += ["", "Plan in Euro (Papierdepot, kein echter Kauf):",
           f"Einstieg um {eur(p['einstieg'])} (Kauf ab nächster Eröffnung)",
           f"Stop {eur(p['stop'])} ({pct(p['stop_pct'])}, 1R = {eur(p['r'])})",
-          f"Ziel {eur(p['ziel'])} ({zahl(p['crv'], 1)}R)",
+          (f"Ausstieg: nachgezogener Stop {zahl(res.get('trail', 3), 1)} ATR unter dem höchsten Schluss, kein festes Ziel "
+           f"(2,5R wären {eur(p['ziel'])})" if res.get("exit") == "nachgezogen" else f"Ziel {eur(p['ziel'])} ({zahl(p['crv'], 1)}R)"),
           f"Stückzahl {p['stueck']} = {eur(p['wert'])}, Risiko {eur(p['risiko'])}"]
     z += [f"Hinweis: {h}" for h in p["hinweise"]]
     if k.get("zahlen"):

@@ -86,11 +86,10 @@ def region_scan(cfg, region, uni, state):
         aktiv, trig, treffer = signals.aktuell(d)
         if not aktiv:
             continue
-        turn = "Turnaround" in aktiv and rc["turnaround_exempt"] and rs_up[s]
-        if rs_perz[s] < rc["min_percentile"] and not turn:
+        if rs_perz[s] < rc["min_percentile"]:
             continue
         sp = float(sek_rang.get(u.get("sector") or "", 50.0))
-        if sp < 100 - rc["sector_top_pct"] and not turn:
+        if sp < 100 - rc["sector_top_pct"]:
             continue
         kand.append({"symbol": s, "u": u, "d": d, "setups": aktiv, "ausloeser": trig, "paare": treffer,
                      "rs": float(rs_perz[s]), "rs_steigt": rs_up[s], "sektor_perz": sp})
@@ -120,8 +119,7 @@ def region_scan(cfg, region, uni, state):
         f = k.get("fund")
         if f is not None and f < fc["min_score"]:
             continue
-        rs_eff = max(k["rs"], 70) if ("Turnaround" in k["setups"] and k["rs_steigt"]) else k["rs"]
-        k["score"] = round(0.45 * rs_eff + 0.2 * k["sektor_perz"] + 0.35 * (10 * f if f is not None else 50))
+        k["score"] = round(0.45 * k["rs"] + 0.2 * k["sektor_perz"] + 0.35 * (10 * f if f is not None else 50))
         k["note"] = note(k["score"], cfg)
         watch.append(k)
     watch.sort(key=lambda x: -x["score"])
@@ -136,6 +134,8 @@ def region_scan(cfg, region, uni, state):
         grund = None
         if reg["faktor"] == 0:
             grund = "Regime risk-off"
+        elif cfg["alerts"].get("nur_starkes_regime") and reg["faktor"] < 1:
+            grund = "nur bei starkem Regime"
         elif k["note"] == "C":
             grund = "Note C"
         elif reg["stufe"] == "schwach" and k["note"] != cfg["regime"]["weak_min_grade"]:
@@ -160,7 +160,8 @@ def region_scan(cfg, region, uni, state):
         gesperrt[k["symbol"]] = heute.isoformat()
         k["alert"] = True
     print(f"  Alerts: {len(alerts)}")
-    return {"region": region, "regime": reg, "breite": (b50, b200), "n": len(frames), "raus": dict(raus),
+    return {"exit": cfg["plan"].get("exit", "ziel"), "trail": cfg["plan"].get("trail_atr", 3.0),
+            "region": region, "regime": reg, "breite": (b50, b200), "n": len(frames), "raus": dict(raus),
             "sektoren": sek_liste, "watch": watch, "alerts": alerts, "frames": frames, "bench": bench_d}
 
 
@@ -191,7 +192,8 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
                            "symbol": k["symbol"], "name": k["u"]["name"], "setup": k["paare"][0][0],
                            "ausloeser": k["paare"][0][1], "note": k["note"], "regime": res["regime"]["score"],
                            "einstieg_plan": round(p["einstieg"], 4), "stop": round(p["stop"], 4),
-                           "ziel": round(p["ziel"], 4), "stueck": p["stueck"], "status": "offen"})
+                           "ziel": round(p["ziel"], 4), "stueck": p["stueck"], "status": "offen",
+                           "ausstieg_art": "nachgezogen" if cfg["plan"].get("exit") == "nachgezogen" else "ziel"})
         jr = journal.neu(jr, zeilen)
     journal.speichern(jr)
     stats = journal.statistik(jr)

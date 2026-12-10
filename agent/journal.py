@@ -12,9 +12,9 @@ import pandas as pd
 PFAD = "data/journal.csv"
 SPALTEN = ["datum", "region", "symbol", "name", "setup", "ausloeser", "note", "regime", "einstieg_plan",
            "stop", "ziel", "stueck", "status", "einstieg", "ausstieg_datum", "ausstieg", "r",
-           "gewinn_eur", "kosten_eur", "kurs", "offen_eur"]
-ABGESCHLOSSEN = ("Stop", "Ziel", "Zeit")
-TEXT = ("datum", "region", "symbol", "name", "setup", "ausloeser", "note", "status", "ausstieg_datum")
+           "gewinn_eur", "kosten_eur", "kurs", "offen_eur", "ausstieg_art", "stop_aktuell"]
+ABGESCHLOSSEN = ("Stop", "Ziel", "Zeit", "Nachgezogen")
+TEXT = ("datum", "region", "symbol", "name", "setup", "ausloeser", "note", "status", "ausstieg_datum", "ausstieg_art")
 
 
 def kosten_cfg(cfg):
@@ -51,22 +51,41 @@ def neu(df, zeilen):
     return pd.concat([df, pd.DataFrame(zeilen, columns=SPALTEN).astype(df.dtypes.to_dict())], ignore_index=True)
 
 
-def simulieren(d, ab, stop, ziel, max_tage):
-    """Ab Index `ab` (Kauftag). Rückgabe (index, preis, grund) oder None, wenn noch offen."""
+def simulieren(d, ab, stop, ziel, max_tage, trail=None):
+    """Ab Index `ab` (Kauftag). Rückgabe (index, preis, grund) oder None, wenn noch offen.
+
+    Mit trail (ATR-Vielfaches) gibt es kein festes Ziel: Der Stop wird nach jedem Schlusskurs auf
+    höchsten Schluss seit Einstieg minus trail × ATR nachgezogen, aber nie gesenkt.
+    """
     ende = min(len(d), ab + max_tage)
+    if trail:
+        ziel = float("inf")
+        atr = d["atr"].values
+        hoechst = -float("inf")
     for j in range(ab, ende):
         o, h, l = d["open"].iloc[j], d["high"].iloc[j], d["low"].iloc[j]
+        grund = "Stop" if not trail or j == ab else "Nachgezogen"
         if o <= stop:
-            return j, o, "Stop"
+            return j, o, grund
         if l <= stop:
-            return j, stop, "Stop"
+            return j, stop, grund
         if o >= ziel:
             return j, o, "Ziel"
         if h >= ziel:
             return j, ziel, "Ziel"
+        if trail:
+            hoechst = max(hoechst, d["close"].iloc[j])
+            stop = max(stop, hoechst - trail * atr[j])
     if ab + max_tage <= len(d):
         return ende - 1, d["close"].iloc[ende - 1], "Zeit"
     return None
+
+
+def aktueller_stop(d, ab, stop, trail):
+    if not trail or ab >= len(d):
+        return stop
+    hoechst = d["close"].iloc[ab:].cummax()
+    return float(max(stop, (hoechst - trail * d["atr"].iloc[ab:]).max()))
 
 
 def aktualisieren(df, frames, max_tage, cfg=None):
@@ -83,7 +102,10 @@ def aktualisieren(df, frames, max_tage, cfg=None):
             continue
         df.loc[i, "einstieg"] = einstieg
         stueck = float(z["stueck"] or 0)
-        res = simulieren(d, ab, z["stop"], z["ziel"], max_tage)
+        pc = (cfg or {}).get("plan") or {}
+        trail = pc.get("trail_atr", 3.0) if z.get("ausstieg_art") == "nachgezogen" else None
+        tage = (cfg or {}).get("journal", {}).get("max_hold_days_trailing", 120) if trail else max_tage
+        res = simulieren(d, ab, z["stop"], z["ziel"], tage, trail)
         if res:
             j, preis, grund = res
             k = kosten(stueck, einstieg, preis, cfg)
@@ -94,7 +116,8 @@ def aktualisieren(df, frames, max_tage, cfg=None):
                 gewinn / risiko if risiko > 0 else (preis - einstieg) / (einstieg - z["stop"]), preis, 0.0]
         else:
             kurs = float(d["close"].iloc[-1])
-            df.loc[i, ["kurs", "offen_eur"]] = [kurs, stueck * (kurs - einstieg) - kosten(stueck, einstieg, kurs, cfg)]
+            df.loc[i, ["kurs", "offen_eur", "stop_aktuell"]] = [
+                kurs, stueck * (kurs - einstieg) - kosten(stueck, einstieg, kurs, cfg), aktueller_stop(d, ab, z["stop"], trail)]
     return df
 
 
