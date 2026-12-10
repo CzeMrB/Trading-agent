@@ -1,5 +1,5 @@
 datum,region,symbol,name,setup,ausloeser,note,regime,einstieg_plan,stop,ziel,stueck,status,einstieg,ausstieg_datum,ausstieg,r,gewinn_eur,kosten_eur,kurs,offen_eur
-2026-12-02,DE,HAG.XETRA,Hensoldt,Turnaround,Ichimoku-Durchbruch,B,64.0,88.88,81.8393,106.4818,8.0,offen,89.77999877929688,,,,,,92.9000015258789,21.498581970214843
+2026-12-02,DE,HAG.XETRA,Hensoldt,Turnaround,Ichimoku-Durchbruch,B,64.0,88.88,81.8393,106.4818,8.0,offen,89.77999877929688,,,,,,94.5199966430664,34.44558294677734
 2026-12-02,US,CTSH.US,Cognizant,Turnaround,Ichimoku-Durchbruch,B,83.0,58.9037,54.5472,69.7952,27.0,offen,58.24363004845497,,,,,,58.36290518460361,-1.9279477752791836
 2026-12-02,US,HWM.US,Howmet Aerospace,Turnaround,Ichimoku-Durchbruch,B,83.0,210.1742,194.7239,248.8001,7.0,offen,211.21153685064047,,,,,,214.00343548315803,14.566785621286318
 2026-12-02,US,HUBB.US,Hubbell Incorporated,Turnaround,Ichimoku-Durchbruch,B,83.0,413.7831,386.584,481.7809,4.0,offen,415.51610376253177,,,,,,406.108175268285,-42.91821109311042
@@ -8,3 +8,4 @@ datum,region,symbol,name,setup,ausloeser,note,regime,einstieg_plan,stop,ziel,stu
 2026-12-08,US,BR.US,Broadridge Financial Solutions,Trendfortsetzung,Ausbruch,B,69.0,180.8561,170.9962,205.5058,6.0,offen,181.29304233696882,,,,,,180.0264737894517,-11.76732838186127
 2026-12-08,US,CMCSA.US,Comcast,Basis nahe Hoch,Ausbruch,B,69.0,25.1307,23.6102,28.9318,39.0,offen,25.11100987012123,,,,,,24.936627370866315,-10.752775323340174
 2026-12-09,US,SNPS.US,Synopsys,Turnaround,Ichimoku-Durchbruch,B,71.0,419.7375,381.7891,514.6085,3.0,offen,,,,,,,,
+2026-12-10,DE,EVD.XETRA,CTS Eventim,Basis nahe Hoch,Ausbruch,B,52.0,71.0,67.0765,80.8088,15.0,offen,,,,,,,,
