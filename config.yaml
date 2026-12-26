@@ -64,7 +64,11 @@ grades:
 plan:
   atr_mult: 2.5
   target_r: 2.5
+  exit: nachgezogen        # Stop folgt dem Kurs, kein festes Ziel
   earnings_blackout_days: 5
+
+signals:
+  pairs: ["Trendfortsetzung|Ausbruch"]
 
 alerts:
   repeat_after_days: 5
