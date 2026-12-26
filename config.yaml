@@ -49,7 +49,6 @@ universe:
 relative_strength:
   min_percentile: 70        # Aktie muss zu den stärksten 30 % ihrer Region gehören
   sector_top_pct: 50        # Sektor muss in der oberen Hälfte liegen
-  turnaround_exempt: true   # Turnarounds brauchen nur steigende RS-Linie
 
 fundamentals:
   enabled: true

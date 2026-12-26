@@ -3,11 +3,11 @@
 Arbeitet wie ein Profi von oben nach unten, alle Beträge in Euro:
 
 1. **Regime** (0–100) aus Trend des Markt-ETF, Marktbreite, Volatilität, Kreditaufschlägen und Zinskurve, getrennt für Deutschland und die USA. Das Regime bestimmt den Risiko-Faktor (stark 1,0 · neutral 0,5 · schwach 0,25 nur Note A · risk-off keine Alerts).
-2. **Relative Stärke**: Sektoren und Aktien werden gerankt, nur die Spitze geht weiter. Turnarounds brauchen nur eine steigende RS-Linie.
+2. **Relative Stärke**: Sektoren und Aktien werden gerankt, nur die Spitze geht weiter.
 3. **Universum und Watchlist**: Indexmitglieder von DAX, MDAX, SDAX, S&P 500, Nasdaq-100 und Dow, bereinigt nach Kurs, Umsatz und Datenqualität. Fundamentaldaten (0–10 Punkte) sortieren schwache Werte aus.
-4. **Setup und Auslöser**: Setups (Trendfortsetzung, Basis nahe Hoch, Turnaround) halten einen Wert auf der Watchlist. Ein Alert kommt nur bei passendem Auslöser (Ausbruch, SMA50-Rückeroberung, Ichimoku-Durchbruch, Stochastik-Wende), außerhalb der Sperrfrist vor Quartalszahlen.
-5. **Handelsplan**: Einstieg, Stop (ATR oder Swing-Tief), Ziel bei 2,5R, Stückzahl nach Depotgröße und Risiko.
-6. **Journal**: jeder Alert wird automatisch bis Stop, Ziel oder 30 Tage verfolgt und in R ausgewertet. Freitags kommt eine Wochenbilanz.
+4. **Setup und Auslöser**: Ein Alert kommt nur bei einer Kombination, die unter `signals: pairs` in config.yaml steht (derzeit nur Trendfortsetzung + Ausbruch), außerhalb der Sperrfrist vor Quartalszahlen.
+5. **Handelsplan**: Einstieg, Stop (ATR oder Swing-Tief), Stückzahl nach Depotgröße und Risiko. Mit `plan: exit: nachgezogen` folgt der Stop dem Kurs (3 ATR unter dem höchsten Schlusskurs), mit `exit: ziel` gilt ein festes Ziel bei 2,5R.
+6. **Journal**: jeder Alert wird automatisch bis Stop oder Ziel verfolgt (höchstens 30 Handelstage bei festem Ziel, 120 bei nachgezogenem Stop) und in R ausgewertet. Freitags kommt eine Wochenbilanz.
 
 ## Datenquellen (kostenlos)
 - Kurse und Fundamentaldaten: Yahoo Finance über die Bibliothek yfinance (inoffiziell, für den privaten Gebrauch, kann zeitweise gedrosselt werden)
