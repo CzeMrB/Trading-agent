@@ -69,6 +69,10 @@ plan:
 signals:
   pairs: ["Trendfortsetzung|Ausbruch"]
 
+depot:
+  max_risiko_gesamt_pct: 4   # offenes Risiko aller Positionen zusammen, in % des Depots
+  max_risiko_sektor_pct: 2   # offenes Risiko je Branche
+
 alerts:
   repeat_after_days: 5
   max_per_run: 6

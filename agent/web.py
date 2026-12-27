@@ -3,7 +3,9 @@ import datetime as dt
 import json
 import os
 
-from . import signals
+import pandas as pd
+
+from . import depot, signals
 
 PFAD = "docs/data.json"
 SPALTEN = ["open", "high", "low", "close", "volume", "bb_up", "bb_lo", "sma50", "sma200",
@@ -39,7 +41,41 @@ def _eintrag(k, mit_chart):
     return e
 
 
-def schreiben(ergebnisse, jr, stats, regionen, papier=None, max_watch=60, max_charts=25):
+def trade_verlaeufe(jr, frames, cfg, alt):
+    """Tagesverlauf je Journal-Trade. Ohne neue Kurse (andere Region) bleibt der alte Verlauf."""
+    out = {}
+    trail_atr = (cfg.get("plan") or {}).get("trail_atr", 3.0)
+    for _, z in jr.iterrows():
+        key = f"{z['symbol']}|{z['datum']}"
+        einstieg = z["einstieg"]
+        d = frames.get(z["symbol"])
+        if d is None or einstieg != einstieg or str(z["status"]).startswith("verworfen"):
+            if key in alt:
+                out[key] = alt[key]
+            continue
+        ab = d.index.searchsorted(pd.Timestamp(z["datum"]), side="right")
+        zu = z["status"] != "offen"
+        trail = trail_atr if z.get("ausstieg_art") == "nachgezogen" else None
+        p = depot.pfad(d, ab, einstieg, z["stop"], z["stueck"], trail,
+                       z["ausstieg_datum"] if zu else None, z["gewinn_eur"] if zu else z["offen_eur"] if z["offen_eur"] == z["offen_eur"] else None)
+        if p is None:
+            continue
+        out[key] = {"d": [x.strftime("%Y-%m-%d") for x in p["close"].index],
+                    "c": [_p(v, 2) for v in p["close"]], "s": [_p(v, 2) for v in p["stop"]],
+                    "pnl": [_p(v, 2) for v in p["pnl"]], "einstieg": _p(einstieg, 2),
+                    "ziel": None if trail else _p(z["ziel"], 2), "zu": bool(zu)}
+    return out
+
+
+def verlauf(trades, start):
+    """Depotstand je Tag aus den Verläufen aller Trades."""
+    pfade = [pd.Series(t["pnl"], index=pd.to_datetime(t["d"]), dtype=float).dropna() for t in trades.values()]
+    zu = [t["zu"] for t, p in zip(trades.values(), pfade) if len(p)]
+    summe = depot.kurve([p for p in pfade if len(p)], zu)
+    return {"d": [x.strftime("%Y-%m-%d") for x in summe.index], "stand": [round(start + float(v), 2) for v in summe]}
+
+
+def schreiben(ergebnisse, jr, stats, regionen, papier=None, frames=None, cfg=None, max_watch=60, max_charts=25):
     try:
         alt = json.load(open(PFAD, encoding="utf-8"))
     except Exception:
@@ -58,5 +94,9 @@ def schreiben(ergebnisse, jr, stats, regionen, papier=None, max_watch=60, max_ch
     out = {"stand": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
            "regionen": [regs[k] for k in sorted(regs)],
            "journal": {"stats": stats, "letzte": letzte, "papier": papier}}
+    if cfg is not None:
+        trades = trade_verlaeufe(jr, frames or {}, cfg, (alt.get("journal") or {}).get("trades") or {})
+        out["journal"]["trades"] = trades
+        out["journal"]["verlauf"] = verlauf(trades, cfg["account"]["size_eur"])
     os.makedirs(os.path.dirname(PFAD), exist_ok=True)
     json.dump(out, open(PFAD, "w", encoding="utf-8"), ensure_ascii=False, default=str)

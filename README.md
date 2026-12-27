@@ -7,7 +7,8 @@ Arbeitet wie ein Profi von oben nach unten, alle Beträge in Euro:
 3. **Universum und Watchlist**: Indexmitglieder von DAX, MDAX, SDAX, S&P 500, Nasdaq-100 und Dow, bereinigt nach Kurs, Umsatz und Datenqualität. Fundamentaldaten (0–10 Punkte) sortieren schwache Werte aus.
 4. **Setup und Auslöser**: Ein Alert kommt nur bei einer Kombination, die unter `signals: pairs` in config.yaml steht (derzeit nur Trendfortsetzung + Ausbruch), außerhalb der Sperrfrist vor Quartalszahlen.
 5. **Handelsplan**: Einstieg, Stop (ATR oder Swing-Tief), Stückzahl nach Depotgröße und Risiko. Mit `plan: exit: nachgezogen` folgt der Stop dem Kurs (3 ATR unter dem höchsten Schlusskurs), mit `exit: ziel` gilt ein festes Ziel bei 2,5R.
-6. **Journal**: jeder Alert wird automatisch bis Stop oder Ziel verfolgt (höchstens 30 Handelstage bei festem Ziel, 120 bei nachgezogenem Stop) und in R ausgewertet. Freitags kommt eine Wochenbilanz.
+6. **Depotsteuerung**: offenes Risiko aller Positionen höchstens 4 % des Depots, je Branche höchstens 2 % (`depot:` in config.yaml). Die stärksten Aktien kommen zuerst.
+7. **Journal**: jeder Alert wird automatisch bis Stop oder Ziel verfolgt (höchstens 30 Handelstage bei festem Ziel, 120 bei nachgezogenem Stop) und in R ausgewertet. Freitags kommt eine Wochenbilanz.
 
 ## Datenquellen (kostenlos)
 - Kurse und Fundamentaldaten: Yahoo Finance über die Bibliothek yfinance (inoffiziell, für den privaten Gebrauch, kann zeitweise gedrosselt werden)

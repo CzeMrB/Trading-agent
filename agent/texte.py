@@ -25,6 +25,9 @@ def digest(res, cfg, papier=None):
         z.append(f"{i}. {k['u']['name']} – Note {k['note']} ({k['score']}), {', '.join(k['setups'])}, "
                  f"RS {k['rs']:.0f}, {f}")
     z.append(f"\nNeue Alerts: {len(res['alerts'])}" + (" (folgen einzeln)" if res["alerts"] else ""))
+    zurueck = [k for k in w if str(k.get("gesperrt", "")).startswith("Depotlimit")]
+    if zurueck:
+        z.append(f"Wegen Depotlimit nicht gemeldet: {', '.join(k['u']['name'] for k in zurueck[:8])}")
     if papier:
         z.append(papier_text(papier))
     return "\n".join(z)

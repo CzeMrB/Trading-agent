@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import (alert, data, fundamentals, indicators as ind, journal, macro, markt, plan, regime,
+from . import (alert, data, depot, fundamentals, indicators as ind, journal, macro, markt, plan, regime,
                signals, texte, universe, web)
 
 STATE = "data/state.json"
@@ -34,7 +34,7 @@ def note(score, cfg):
     return "A" if score >= g["A"] else "B" if score >= g["B"] else "C"
 
 
-def region_scan(cfg, region, uni, state):
+def region_scan(cfg, region, uni, state, stand_depot):
     print(f"\n=== Region {region} ===")
     bench_d, etfs, frames, raus = markt.laden(cfg, region, uni)
     if bench_d is None:
@@ -127,8 +127,10 @@ def region_scan(cfg, region, uni, state):
 
     # 4) + 5) Alerts mit Handelsplan
     alerts, heute = [], dt.date.today()
+    # Erst das Journal nachführen (Stops, Ausstiege), dann zählt das Limit den aktuellen Stand
+    positionen = stand_depot({s: d for s, (u, d) in frames.items()})
     gesperrt = state.setdefault("alerts", {})
-    for k in watch:
+    for k in sorted(watch, key=lambda x: -x["rs"]):
         if not k["paare"]:
             continue
         grund = None
@@ -150,12 +152,19 @@ def region_scan(cfg, region, uni, state):
             k["plan"] = plan.erstellen(k["d"].iloc[-1], cfg, reg["faktor"])
             if not k["plan"]["ok"]:
                 grund = "; ".join(k["plan"]["hinweise"])
+        if grund is None and len(alerts) >= cfg["alerts"]["max_per_run"]:
+            grund = "Höchstzahl Alerts je Lauf erreicht"
+        if grund is None:
+            sektor = k["u"].get("sector") or ""
+            risiko = k["plan"]["stueck"] * (k["plan"]["einstieg"] - k["plan"]["stop"])
+            grund = depot.pruefen(positionen, sektor, risiko, cfg)
+            if grund is None:
+                positionen.append({"sektor": sektor, "risiko": risiko})
         if grund:
             k["gesperrt"] = grund
             print(f"    {k['symbol']} {k['paare'][0]} nicht gemeldet: {grund}")
             continue
         alerts.append(k)
-    alerts = alerts[: cfg["alerts"]["max_per_run"]]
     for k in alerts:
         gesperrt[k["symbol"]] = heute.isoformat()
         k["alert"] = True
@@ -179,12 +188,20 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
 
     jr = journal.laden()
     ergebnisse = []
+    sektoren = {u["symbol"]: u.get("sector") for u in uni}
+    alle_frames = {}
+
+    def stand_depot(frames):
+        nonlocal jr
+        alle_frames.update(frames)
+        jr = journal.aktualisieren(jr, frames, cfg["journal"]["max_hold_days"], cfg)
+        return depot.offene(jr, sektoren)
+
     for region in regionen:
-        res = region_scan(cfg, region, uni, state)
+        res = region_scan(cfg, region, uni, state, stand_depot)
         if not res:
             continue
         ergebnisse.append(res)
-        jr = journal.aktualisieren(jr, {s: d for s, (u, d) in res["frames"].items()}, cfg["journal"]["max_hold_days"], cfg)
         zeilen = []
         for k in res["alerts"]:
             p = k["plan"]
@@ -208,7 +225,7 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
     if wochenbilanz:
         alert.senden(texte.wochenbilanz(jr, stats, papier))
 
-    web.schreiben(ergebnisse, jr, stats, regionen, papier)
+    web.schreiben(ergebnisse, jr, stats, regionen, papier, alle_frames, cfg)
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     json.dump(state, open(STATE, "w"), indent=1)
     data.meta_speichern()

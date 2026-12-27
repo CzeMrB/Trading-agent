@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import alert, data, indicators as ind, journal, markt, plan, regime, signals, universe
+from . import alert, data, depot, indicators as ind, journal, markt, plan, regime, signals, universe
 from .fmt import zahl
 
 
@@ -30,7 +30,7 @@ VARIANTEN = [
 ]
 
 
-def region_test(cfg, region, uni):
+def region_test(cfg, region, uni, kandidaten):
     print(f"\n=== Backtest {region} ===")
     bench_d, _, frames, raus = markt.laden(cfg, region, uni)
     if bench_d is None or not frames:
@@ -96,6 +96,16 @@ def region_test(cfg, region, uni):
                                "r_brutto": (preis - einstieg) / r_stk,
                                "r": (stueck * (preis - einstieg) - k) / (stueck * r_stk)})
                 frei_ab = j + 1
+                # Gleiche Regeln wie live (Ausstiegsart aus config.yaml) für die Depot-Simulation
+                if v["exit"] == cfg["plan"].get("exit", "ziel") and not v.get("min_pct") and not v.get("nur_stark"):
+                    n = depot.stueckzahl(a["size_eur"] * a["risk_pct"] / 100 * faktor, r_stk, einstieg, cfg)
+                    if n < 1:
+                        continue
+                    netto = n * (preis - einstieg) - (2 * gebuehr + n * (einstieg + preis) * schlupf)
+                    pf = depot.pfad(d, i + 1, einstieg, pl["stop"], n, trail, d.index[j], netto)
+                    kandidaten.append({"datum": datum, "ende": d.index[j], "symbol": s, "sektor": u.get("sector") or "",
+                                       "rs": float(rsp), "einstieg": einstieg, "start_stop": pl["stop"], "stueck": n,
+                                       "risiko": n * r_stk, "netto": netto, "r": netto / (n * r_stk), **pf})
     print(f"  {len(trades)} simulierte Trades")
     return trades
 
@@ -109,6 +119,30 @@ def ausgabe(t, titel, nach=("setup", "ausloeser")):
     return stats
 
 
+def depot_vergleich(kandidaten, cfg, grenze):
+    """Alle Signale in einem gemeinsamen Depot, einmal ohne und einmal mit Risikolimit."""
+    start = cfg["account"]["size_eur"]
+    out = []
+    for titel, mit in (("ohne Limit", False), ("mit Limit", True)):
+        g = depot.simulieren(kandidaten, cfg, mit)
+        for zeitraum, ab in (("gesamt", None), ("Prüfung", grenze)):
+            x = [k for k in g if ab is None or k["datum"] >= ab]
+            if not x:
+                continue
+            stand = start + depot.kurve([k["pnl"] for k in x], [True] * len(x))
+            tage = max((stand.index[-1] - stand.index[0]).days, 1)
+            gewinn = sum(k["netto"] for k in x)
+            out.append({"gruppe": f"{titel}, {zeitraum}", "n": len(x), "r_schnitt": float(np.mean([k["r"] for k in x])),
+                        "eur": float(gewinn), "eur_je_jahr": float(gewinn / tage * 365),
+                        "rueckgang": depot.max_rueckgang(stand)})
+    return out
+
+
+def depot_zeile(z):
+    return (f"{z['gruppe']}: {z['n']} Trades, Ø {zahl(z['r_schnitt'])}R, {zahl(z['eur'], 0)} € "
+            f"({zahl(z['eur_je_jahr'], 0)} € je Jahr), größter Rückgang {zahl(100 * z['rueckgang'], 1)} %")
+
+
 def lauf(region_arg="ALL"):
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     data.konfigurieren(cfg)
@@ -116,9 +150,9 @@ def lauf(region_arg="ALL"):
     data.LANG = True
     uni = universe.laden()
     regionen = list(cfg["regions"]) if region_arg == "ALL" else [region_arg]
-    alle = []
+    alle, kandidaten = [], []
     for r in regionen:
-        alle += [dict(t, region=r) for t in region_test(cfg, r, uni)]
+        alle += [dict(t, region=r) for t in region_test(cfg, r, uni, kandidaten)]
     data.meta_speichern()
     out = {"stand": dt.date.today().isoformat(), "hinweis": __doc__.split("Grenzen:")[1].strip()}
     if not alle:
@@ -143,11 +177,18 @@ def lauf(region_arg="ALL"):
     out["pruefung"] = ausgabe(pr[pr["variante"] == VARIANTEN[0]["name"]], "Kombinationen, Prüfung (Variante A)")
     out["pruefung_b"] = ausgabe(pr[pr["variante"] == VARIANTEN[1]["name"]], "Kombinationen, Prüfung (Variante B)")
     out["regime"] = journal.statistik(pr, nach=("variante", "regime"))
+    out["depot"] = depot_vergleich(kandidaten, cfg, pd.Timestamp(out["grenze"]))
+    gesamt, je_sektor = depot.limits(cfg)
+    print(f"\nGemeinsames Depot {cfg['account']['size_eur']} €, Limit {gesamt:g} % gesamt, {je_sektor:g} % je Branche")
+    for z in out["depot"]:
+        print("  " + depot_zeile(z))
     json.dump(out, open("docs/backtest.json", "w"), ensure_ascii=False, default=str)
     zeilen = [f"Backtest {region_arg} nach Kosten, Start-Stop {START_ATR:g} ATR, Prüfzeitraum ab {out['grenze']}"]
     for x in out["varianten_pruefung"]:
         if x["gruppe"] != "Gesamt":
             zeilen.append(f"{x['gruppe']}: {x['n']} Trades, Treffer {zahl(100 * x['treffer'], 0)} %, Ø {zahl(x['r_schnitt'])}R")
+    zeilen.append(f"\nGemeinsames Depot, Limit {gesamt:g} % gesamt und {je_sektor:g} % je Branche:")
+    zeilen += [depot_zeile(z) for z in out["depot"]]
     zeilen.append("Ohne Fundamental- und Makrofilter, heutige Indexmitglieder (schönt das Ergebnis).")
     alert.senden("\n".join(zeilen))
 
