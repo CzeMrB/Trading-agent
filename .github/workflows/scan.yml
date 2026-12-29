@@ -7,7 +7,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [scan, check, universe, backtest, einstieg, momentum]
+        options: [scan, check, universe, backtest, einstieg, momentum, depot2]
         default: scan
       region:
         type: choice
@@ -45,7 +45,9 @@ jobs:
           SYMBOLS: ${{ inputs.symbols }}
         run: |
           case "$MODE" in
-            scan) python -m agent.scan --region "$REGION" ;;
+            scan) python -m agent.scan --region "$REGION"
+                  if [ "$REGION" != DE ]; then python -m agent.momentum || echo "::warning::Momentum-Depot fehlgeschlagen"; fi ;;
+            depot2) python -m agent.momentum ;;
             check) python -m agent.check $SYMBOLS ;;
             universe) python -m agent.universe ;;
             backtest) python -m agent.backtest --region "$REGION" ;;
