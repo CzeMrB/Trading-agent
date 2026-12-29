@@ -89,13 +89,13 @@ function rohstoffe(){const r=S.rohstoffe||[];
  $('#rohkopf').innerHTML=`<div style="display:flex;justify-content:space-between"><b>Rohstoffe</b><span class="mut">${rohOffen?'zuklappen ▲':'aufklappen ▼'}</span></div><div class="mut">${r.map(w=>`<span style="white-space:nowrap;margin-right:10px">${esc(w.name)} <span class="${kl(w.tag)}">${pc(w.tag)}</span></span>`).join(' ')}</div>`;
  $('#roh').style.display=rohOffen?'':'none';if(rohOffen)karten(r,'#roh','r')}
 function rohAuf(){rohOffen=!rohOffen;rohstoffe()}
-/* Ein Zeichen für alle Börsen: wie viele Indizes liegen über ihrem 50- und 200-Tage-Schnitt */
-function signal(){hole('maerkte.json').then(m=>{if(!m)return;const l=S.welt.filter(w=>w.id!=='BTC-EUR'&&m[w.id]&&m[w.id].sma200!=null),n=l.length;if(!n)return;
+/* Ein Zeichen für alle Börsen: wie viele Indizes liegen über ihrem 50-Tage-Schnitt */
+function signal(){hole('maerkte.json').then(m=>{if(!m)return;const l=S.welt.filter(w=>w.id!=='BTC-EUR'&&m[w.id]&&m[w.id].sma50!=null),n=l.length;if(!n)return;
  const rest=l.filter(w=>!['^GSPC','^GDAXI'].includes(w.id)&&m[w.id].punkte!=null);
  $('#regime2').innerHTML=rest.length?'Nur Trend, Rest der Börsen: '+rest.map(w=>{const p=m[w.id].punkte,[s,f]=p>=70?['stark','--up']:p>=50?['neutral','--mut']:p>=30?['schwach','--dn']:['risk-off','--dn'];return `<span style="margin-right:12px;white-space:nowrap"><span class="ampel" style="background:var(${f})"></span>${esc(w.name.split(' · ').pop()==='Index'?w.name:w.name.split(' · ').pop())} ${p}/100 ${s}</span>`}).join(' '):'';
- const lang=l.filter(w=>m[w.id].sma200>0).length,kurz=l.filter(w=>m[w.id].sma50>0).length,
- [gesicht,wort]=lang>=.7*n&&kurz>=.6*n?['😊','aufwärts']:lang<=.4*n||(lang<.7*n&&kurz<=.3*n)?['😠','abwärts']:['😐','gemischt'];
- $('#signalinfo').textContent=`Trend der Börsen, nicht der Tageswert: ${lang} von ${n} über dem 200-Tage-Schnitt, ${kurz} über dem 50er`;
+ const kurz=l.filter(w=>m[w.id].sma50>0).length,
+ [gesicht,wort]=kurz>=.6*n?['😊','aufwärts']:kurz<=.4*n?['😠','abwärts']:['😐','gemischt'];
+ $('#signalinfo').textContent=`Trend der Börsen, nicht der Tageswert: ${kurz} von ${n} über dem 50-Tage-Schnitt`;
  $('#signal').innerHTML=`<div class="mut">Globale Lage</div><div style="font-size:64px;line-height:1.15">${gesicht}</div><b style="font-size:17px">${wort}</b>`})}
 /* Flächen proportional, möglichst quadratisch */
 function teile(items,x,y,w,h,out){if(!items.length)return;if(items.length===1){out.push([items[0],x,y,w,h]);return}
