@@ -7,7 +7,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [scan, check, universe, backtest]
+        options: [scan, check, universe, backtest, einstieg]
         default: scan
       region:
         type: choice
@@ -49,6 +49,7 @@ jobs:
             check) python -m agent.check $SYMBOLS ;;
             universe) python -m agent.universe ;;
             backtest) python -m agent.backtest --region "$REGION" ;;
+            einstieg) python -m agent.einstieg_test ;;
           esac
       - name: Ergebnisse speichern
         run: |
