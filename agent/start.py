@@ -121,7 +121,8 @@ def markt(df, name, einheit):
             "hoch": web._p(c.iloc[-1] / c.iloc[-252:].max() - 1),
             "sma50": web._p(c.iloc[-1] / d["sma50"].iloc[-1] - 1),
             "sma200": web._p(c.iloc[-1] / d["sma200"].iloc[-1] - 1),
-            "rsi": web._p(d["rsi"].iloc[-1], 0), "chart": web._chart(d)}
+            "rsi": web._p(d["rsi"].iloc[-1], 0),
+            "punkte": round(100 * float(indicators.trend01(d).iloc[-1])), "chart": web._chart(d)}
 
 
 def lauf():

@@ -52,7 +52,7 @@ header{justify-content:flex-start}@media(min-width:700px){header nav{width:auto;
 <header><h1 class="logo" aria-label="Lynkeus by Valentin Fundus"><b>LYNKEUS</b><em class="leit">Er sah, was unter der Oberfläche lag.</em><small>by Valentin Fundus</small></h1><nav><a class="pill" href="app.html">Watchlist</a><a class="pill" href="app.html#depots">Depots</a><a class="pill" href="fonds.html">Fonds</a><button class="pill" onclick="ansicht()" aria-label="Hell oder dunkel">◐</button></nav></header>
 <div class="mut" id="stand"></div>
 <h2 style="text-align:center">Globale Lage</h2><div id="signal" style="text-align:center;margin:-4px 0 14px"></div><div class="welt" id="welt"><div class="card mut">Lade …</div></div>
-<div class="mut" id="regime" style="margin-top:10px"></div>
+<div class="mut" id="regime" style="margin-top:10px"></div><div class="mut" id="regime2" style="margin-top:6px"></div>
 <h2>Rohstoffe · in Euro</h2><div class="card tipp" id="rohkopf" onclick="rohAuf()"></div><div class="welt" id="roh" style="display:none;margin-top:10px"></div>
 <h2>Heatmap · heute</h2><div class="reihe" id="wahl"></div><div class="reihe" id="teil"></div><div id="pfad" style="margin-bottom:8px"></div><div id="map"></div>
 <div id="info" class="mut"></div>
@@ -89,6 +89,8 @@ function rohstoffe(){const r=S.rohstoffe||[];
 function rohAuf(){rohOffen=!rohOffen;rohstoffe()}
 /* Ein Zeichen für alle Börsen: wie viele Indizes liegen über ihrem 50- und 200-Tage-Schnitt */
 function signal(){hole('maerkte.json').then(m=>{if(!m)return;const l=S.welt.filter(w=>w.id!=='BTC-EUR'&&m[w.id]&&m[w.id].sma200!=null),n=l.length;if(!n)return;
+ const rest=l.filter(w=>!['^GSPC','^GDAXI'].includes(w.id)&&m[w.id].punkte!=null);
+ $('#regime2').innerHTML=rest.length?'Nur Trend, Rest der Börsen: '+rest.map(w=>{const p=m[w.id].punkte,[s,f]=p>=70?['stark','--up']:p>=50?['neutral','--mut']:p>=30?['schwach','--dn']:['risk-off','--dn'];return `<span style="margin-right:12px;white-space:nowrap"><span class="ampel" style="background:var(${f})"></span>${esc(w.name.split(' · ').pop()==='Index'?w.name:w.name.split(' · ').pop())} ${p}/100 ${s}</span>`}).join(' '):'';
  const lang=l.filter(w=>m[w.id].sma200>0).length,kurz=l.filter(w=>m[w.id].sma50>0).length,
  [gesicht,wort]=lang>=.7*n&&kurz>=.6*n?['😊','aufwärts']:lang<=.4*n||(lang<.7*n&&kurz<=.3*n)?['😠','abwärts']:['😐','gemischt'];
  $('#signal').innerHTML=`<div style="font-size:72px;line-height:1.15">${gesicht}</div><b style="font-size:17px">${wort}</b><div class="mut">Trend der Börsen, nicht der Tageswert: ${lang} von ${n} über dem 200-Tage-Schnitt, ${kurz} über dem 50er</div>`})}
