@@ -10,7 +10,6 @@ from pathlib import Path
 
 LISTE = Path(__file__).with_name("fonds.csv")
 ZIEL = Path("docs/fonds.json")
-MIN_WIRKUNG = 0.005   # Änderungen ab 0,5 Prozentpunkten des gemeldeten Depots
 TOP = 10
 
 
@@ -122,8 +121,6 @@ def aenderungen(alt, neu, watch=()):
             was = "aufgestockt" if d > 0 else "reduziert"
             wirkung = (n[1] - a[1]) * (n[2] / n[1]) / summe["neu"]
         watched = norm((n or a)[0]) in watch
-        if abs(wirkung) < MIN_WIRKUNG and not watched:
-            continue
         out.append({"was": was, "name": bezeichnung(n or a, alt, neu), "option": k[1], "stueck": d,
                     "wirkung": wirkung, "anteil": n[2] / summe["neu"] if n else 0, "watch": watched})
     return sorted(out, key=lambda x: (not x["watch"], -abs(x["wirkung"])))
@@ -157,7 +154,7 @@ def fonds_daten(f, watch):
     alt = vorquartal(neu)
     am, _, acc, cik = min(je[neu])
     basis = "https://www.sec.gov"
-    out = {"name": f["name"], "sec_name": namen[cik], "stand": neu, "eingereicht": am, "aktuell": neu >= erwartet(),
+    out = {"name": f["name"], "web": f.get("web") or "", "sec_name": namen[cik], "stand": neu, "eingereicht": am, "aktuell": neu >= erwartet(),
            "link_meldung": f"{basis}/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{acc}-index.htm",
            "link_fonds": f"{basis}/cgi-bin/browse-edgar?action=getcompany&CIK={cik:010d}&type=13F"}
     n = meldung(je[neu])

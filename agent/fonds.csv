@@ -1,10 +1,10 @@
-name;cik;cik_status
-Berkshire Hathaway;1067983;per Websuche bestätigt
-Pershing Square;2026053+1336528;seit Q3 2026 meldet Pershing Square Inc.
-Appaloosa;1656456;per Websuche bestätigt
-Greenlight (DME Capital);1489933;per Websuche bestätigt
-Himalaya Capital;1709323;per Websuche bestätigt
-Duquesne Family Office;1536411;per Websuche bestätigt
-Thiel Macro;1562087;per Websuche bestätigt
-Baupost;1061768;beim ersten Abruf prüfen
-Third Point;1040273;beim ersten Abruf prüfen
+name;cik;cik_status;web
+Berkshire Hathaway;1067983;per Websuche bestätigt;https://www.berkshirehathaway.com
+Pershing Square;2026053+1336528;seit Q3 2026 meldet Pershing Square Inc.;https://pershingsquareinc.com
+Appaloosa;1656456;per Websuche bestätigt;
+Greenlight (DME Capital);1489933;per Websuche bestätigt;https://www.greenlightcapital.com
+Himalaya Capital;1709323;per Websuche bestätigt;https://himcap.com
+Duquesne Family Office;1536411;per Websuche bestätigt;
+Thiel Macro;1562087;per Websuche bestätigt;
+Baupost;1061768;beim ersten Abruf prüfen;https://baupost.com
+Third Point;1040273;beim ersten Abruf prüfen;https://thirdpoint.com
