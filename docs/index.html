@@ -64,7 +64,7 @@ function show(i){
  <ul>${w.setups.map(s=>`<li><b>${esc(s.name)}</b>: ${esc(s.text)}</li>`).join('')}</ul>${w.paare.length?`<div>Auslöser heute: <b>${w.paare.map(p=>esc(p[1])).join(', ')}</b></div>`:w.ausloeser.length?`<div class="mut">Auslöser ohne passendes Setup: ${w.ausloeser.map(esc).join(', ')}</div>`:'<div class="mut">Noch kein Auslöser, Wert bleibt auf der Watchlist.</div>'}${w.gesperrt?`<div class="warn">Kein Alert: ${esc(w.gesperrt)}</div>`:''}</div>
  ${p?`<div class="card"><b>Handelsplan</b><table><tr><td>Einstieg</td><td>${eur(p.einstieg)}</td></tr><tr><td>Stop</td><td>${eur(p.stop)} (${pc(p.stop_pct)})</td></tr><tr><td>Verkauf</td><td>${D.regeln&&D.regeln.exit==='nachgezogen'?'Stop wird nachgezogen':eur(p.ziel)+' ('+nf(p.crv,1)+'R)'}</td></tr><tr><td>Stückzahl</td><td>${p.stueck} = ${eur(p.wert)}</td></tr><tr><td>Risiko</td><td>${eur(p.risiko)}</td></tr></table>${(p.hinweise||[]).map(h=>`<div class="mut">${esc(h)}</div>`).join('')}</div>`:''}
  <div class="card"><b>Fundamental ${w.fund==null?'–':nf(w.fund,1)+'/10'}</b>${w.zahlen?`<span class="mut"> · nächste Zahlen ${esc(w.zahlen.slice(0,10))}</span>`:''}<ul>${w.fund_details.map(d=>`<li class="${d[0]=='+'?'up':d[0]=='–'?'dn':''}">${esc(d.slice(d[0]=='+'||d[0]=='–'?2:0))}</li>`).join('')}</ul></div>
- ${w.chart?'<div class="card"><canvas id="cv"></canvas><div class="mut">Kerzen mit SMA20 (grau), SMA50 (orange), SMA200 (violett) und 20-Tage-Hoch (grün). Volumen mit der Schwelle 1,5-fach, RSI mit dem Bereich 40–62. In Euro.</div></div>':'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}`;
+ ${w.chart?'<div class="card"><canvas id="cv"></canvas><div class="mut">Kerzen mit Bollinger-Bändern, Ichimoku-Wolke, SMA20 (grau), SMA50 (orange), SMA200 (violett) und 20-Tage-Hoch (grün). Darunter Volumen mit der Schwelle 1,5-fach, RSI mit dem Bereich 40–62, MACD und Stochastik. In Euro.</div></div>':'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}`;
  scrollTo(0,0);if(w.chart)chart(w.chart,p);
 }
 function stat(list){return list&&list.length?`<table><tr><th>Gruppe</th><th>n</th><th>Treffer</th><th>Ø R</th><th>${list[0].eur!=null?'Σ €':'Σ R'}</th></tr>${list.map(s=>`<tr><td>${esc(s.gruppe)}</td><td>${s.n}</td><td>${nf(100*s.treffer,0)} %</td><td class="${s.r_schnitt>0?'up':'dn'}">${nf(s.r_schnitt)}</td><td>${s.eur!=null?nf(s.eur,0):nf(s.r_summe,1)}</td></tr>`).join('')}</table>`:'<div class="mut">Noch keine abgeschlossenen Trades.</div>'}
@@ -98,18 +98,23 @@ function trade(i){
 }
 function chart(c,plan){
  const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.parentElement.clientWidth-28,n=c.d.length,bw=W/n,X=i=>i*bw+bw/2;
- const P=[['Kurs (€)',280],['Volumen',60],['RSI 14',80]],H=P.reduce((a,p)=>a+p[1]+16,0);
+ const P=[['Kurs (€)',280],['Volumen',60],['RSI 14',80],['MACD',70],['Stochastik',70]],H=P.reduce((a,p)=>a+p[1]+16,0);
  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';const g=cv.getContext('2d');g.scale(dpr,dpr);let y0=0;
  const panel=(t,h,lo,hi,fn)=>{y0+=16;g.fillStyle=css('--mut');g.font='11px system-ui';g.fillText(t,2,y0-4);const Y=v=>y0+h-(v-lo)/((hi-lo)||1)*h;g.save();g.beginPath();g.rect(0,y0,W,h);g.clip();fn(Y);g.restore();g.strokeStyle=css('--line');g.strokeRect(.5,y0+.5,W-1,h-1);y0+=h};
  const line=(a,Y,col,w=1.3)=>{g.beginPath();g.strokeStyle=col;g.lineWidth=w;let s=0;(a||[]).forEach((v,i)=>{if(v==null){s=0;return}s?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));s=1});g.stroke()};
  const hl=(v,Y,col)=>{g.save();g.setLineDash([4,4]);g.strokeStyle=col||css('--line');g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.restore()};
- const v=[c.low,c.high,c.sma200||[],plan?[plan.stop]:[]].flat().filter(x=>x!=null);
+ const v=[c.low,c.high,c.sma200||[],c.bb_up||[],c.bb_lo||[],c.cloud_top||[],c.cloud_bot||[],plan?[plan.stop]:[]].flat().filter(x=>x!=null);
  panel(P[0][0],P[0][1],Math.min(...v),Math.max(...v),Y=>{
+  const ct=c.cloud_top||[],cb=c.cloud_bot||[];g.fillStyle=css('--acc')+'26';g.beginPath();let on=0;for(let i=0;i<n;i++){if(ct[i]==null)continue;on?g.lineTo(X(i),Y(ct[i])):g.moveTo(X(i),Y(ct[i]));on=1}for(let i=n-1;i>=0;i--)if(cb[i]!=null)g.lineTo(X(i),Y(cb[i]));g.fill();
+  line(c.bb_up,Y,css('--mut')+'88',1);line(c.bb_lo,Y,css('--mut')+'88',1);
   line(c.sma20,Y,css('--mut'),1);line(c.sma50,Y,'#f59e0b');line(c.sma200,Y,'#a855f7');line(c.hoch20,Y,css('--up'),1);
   for(let i=0;i<n;i++){const u=c.close[i]>=c.open[i];g.strokeStyle=g.fillStyle=u?css('--up'):css('--dn');g.lineWidth=1;g.beginPath();g.moveTo(X(i),Y(c.high[i]));g.lineTo(X(i),Y(c.low[i]));g.stroke();const a=Y(c.open[i]),b=Y(c.close[i]);g.fillRect(X(i)-bw*.35,Math.min(a,b),Math.max(1,bw*.7),Math.max(1,Math.abs(a-b)))}
   if(plan){hl(plan.stop,Y,css('--dn'));hl(plan.einstieg,Y,css('--acc'))}});
  const schwelle=(c.vol20||[]).map(x=>x==null?null:1.5*x);
  panel(P[1][0],P[1][1],0,Math.max(...c.volume,...schwelle.filter(x=>x!=null)),Y=>{c.volume.forEach((v,i)=>{g.fillStyle=schwelle[i]!=null&&v>=schwelle[i]?css('--acc'):css('--mut')+'88';g.fillRect(X(i)-bw*.35,Y(v),Math.max(1,bw*.7),Y(0)-Y(v))});line(schwelle,Y,'#f59e0b',1)});
  panel(P[2][0],P[2][1],0,100,Y=>{hl(40,Y);hl(62,Y);line(c.rsi,Y,css('--acc'))});
+ const m=c.macd||[],ms=c.macd_sig||[],mv=[0,...m,...ms,...m.map((v,i)=>v==null||ms[i]==null?null:v-ms[i])].filter(x=>x!=null);
+ panel(P[3][0],P[3][1],Math.min(...mv),Math.max(...mv),Y=>{hl(0,Y);m.forEach((v,i)=>{if(v==null||ms[i]==null)return;const h=v-ms[i];g.fillStyle=(h>=0?css('--up'):css('--dn'))+'88';g.fillRect(X(i)-bw*.35,Math.min(Y(0),Y(h)),Math.max(1,bw*.7),Math.abs(Y(h)-Y(0)))});line(m,Y,css('--acc'));line(ms,Y,'#f59e0b')});
+ panel(P[4][0],P[4][1],0,100,Y=>{hl(20,Y);hl(80,Y);line(c.stoch_k,Y,css('--acc'));line(c.stoch_d,Y,'#f59e0b')});
 }
 </script></body></html>

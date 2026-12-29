@@ -8,7 +8,8 @@ import pandas as pd
 from . import depot, signals
 
 PFAD = "docs/data.json"
-SPALTEN = ["open", "high", "low", "close", "volume", "vol20", "sma20", "sma50", "sma200", "hoch20", "rsi"]
+SPALTEN = ["open", "high", "low", "close", "volume", "vol20", "sma20", "sma50", "sma200", "hoch20", "rsi",
+           "bb_up", "bb_lo", "macd", "macd_sig", "stoch_k", "stoch_d", "cloud_top", "cloud_bot"]
 
 
 def _p(x, n=4):
