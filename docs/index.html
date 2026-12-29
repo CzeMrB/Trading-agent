@@ -136,6 +136,9 @@ function bedienen(cv){
  cv.addEventListener('wheel',e=>{e.preventDefault();stufe(e.deltaY>0?1.15:.87)},{passive:false});
 }
 function chart(c,plan){
+ // ältere Daten ohne diese Linien: aus den Kerzen nachrechnen
+ const roll=(x,fn,v)=>x.map((_,i)=>i<19+v?null:fn(x.slice(i-19-v,i+1-v))),mittel=a=>a.reduce((s,y)=>s+y,0)/a.length;
+ if(!c.sma20)c.sma20=roll(c.close,mittel,0);if(!c.vol20)c.vol20=roll(c.volume,mittel,0);if(!c.hoch20)c.hoch20=roll(c.high,a=>Math.max(...a),1);
  const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.parentElement.clientWidth-28,voll=c,L=linienAus(voll);
  if(!fenster)fenster=[0,voll.d.length];
  const[a0,b0]=fenster;c={};for(const k in voll)c[k]=Array.isArray(voll[k])?voll[k].slice(a0,b0):voll[k];
