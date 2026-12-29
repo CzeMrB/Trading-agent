@@ -50,7 +50,7 @@ jobs:
             scan) python -m agent.scan --region "$REGION"
                   if [ "$REGION" != DE ]; then python -m agent.momentum || echo "::warning::Momentum-Depot fehlgeschlagen"; fi
                   python -m agent.start || echo "::warning::Startseite fehlgeschlagen" ;;
-            start) python -m agent.start ;;
+            start) python -m agent.start | tee data/start.log ;;
             fonds) python -m agent.fonds ;;
             depot2) python -m agent.momentum ;;
             check) python -m agent.check $SYMBOLS ;;

@@ -145,6 +145,16 @@ def lauf():
     kurs_usd = reihe("EURUSD=X")
     for name, sym, zusatz, in_usd in ROHSTOFFE:
         df = reihe(sym)
+        if df is None:                          # einzelne Terminkontrakte fallen im Sammelabruf aus
+            try:
+                import yfinance as yf
+                df = data._norm(yf.Ticker(sym).history(period="3y", auto_adjust=True))
+                if df is None or len(df) < 30:
+                    print(f"  {sym}: zu wenig Daten ({0 if df is None else len(df)})")
+                    df = None
+            except Exception as e:
+                print(f"  {sym}: {e.__class__.__name__}: {e}")
+                df = None
         if df is None or (in_usd and kurs_usd is None):
             continue
         if in_usd:
