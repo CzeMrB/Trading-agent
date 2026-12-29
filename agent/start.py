@@ -13,7 +13,7 @@ import yaml
 
 from . import data, fx, indicators, universe, web
 
-GLOBAL = [("MSCI World", "EUNL.DE", "€", "ETF"), ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
+GLOBAL = [ ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
           ("Euro Stoxx 50", "EXW1.DE", "€", "ETF"), ("Nikkei · Japan", "^N225", "", "Index"),
           ("Hang Seng · Hongkong", "^HSI", "", "Index"), ("Shanghai · China", "000001.SS", "", "Index"),
           ("Nifty 50 · Indien", "^NSEI", "", "Index"), ("Kospi · Südkorea", "^KS11", "", "Index"),
