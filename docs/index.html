@@ -64,7 +64,7 @@ function show(i){
  <ul>${w.setups.map(s=>`<li><b>${esc(s.name)}</b>: ${esc(s.text)}</li>`).join('')}</ul>${w.paare.length?`<div>Auslöser heute: <b>${w.paare.map(p=>esc(p[1])).join(', ')}</b></div>`:w.ausloeser.length?`<div class="mut">Auslöser ohne passendes Setup: ${w.ausloeser.map(esc).join(', ')}</div>`:'<div class="mut">Noch kein Auslöser, Wert bleibt auf der Watchlist.</div>'}${w.gesperrt?`<div class="warn">Kein Alert: ${esc(w.gesperrt)}</div>`:''}</div>
  ${p?`<div class="card"><b>Handelsplan</b><table><tr><td>Einstieg</td><td>${eur(p.einstieg)}</td></tr><tr><td>Stop</td><td>${eur(p.stop)} (${pc(p.stop_pct)})</td></tr><tr><td>Verkauf</td><td>${D.regeln&&D.regeln.exit==='nachgezogen'?'Stop wird nachgezogen':eur(p.ziel)+' ('+nf(p.crv,1)+'R)'}</td></tr><tr><td>Stückzahl</td><td>${p.stueck} = ${eur(p.wert)}</td></tr><tr><td>Risiko</td><td>${eur(p.risiko)}</td></tr></table>${(p.hinweise||[]).map(h=>`<div class="mut">${esc(h)}</div>`).join('')}</div>`:''}
  <div class="card"><b>Fundamental ${w.fund==null?'–':nf(w.fund,1)+'/10'}</b>${w.zahlen?`<span class="mut"> · nächste Zahlen ${esc(w.zahlen.slice(0,10))}</span>`:''}<ul>${w.fund_details.map(d=>`<li class="${d[0]=='+'?'up':d[0]=='–'?'dn':''}">${esc(d.slice(d[0]=='+'||d[0]=='–'?2:0))}</li>`).join('')}</ul></div>
- ${w.chart?'<div class="card"><canvas id="cv"></canvas><div class="mut">Kerzen mit Bollinger-Bändern, Ichimoku-Wolke, SMA20 (grau), SMA50 (orange), SMA200 (violett) und 20-Tage-Hoch (grün). Darunter Volumen mit der Schwelle 1,5-fach, RSI mit dem Bereich 40–62, MACD und Stochastik. In Euro.</div></div>':'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}`;
+ ${w.chart?'<div class="card"><canvas id="cv"></canvas><div class="mut">Kerzen mit Bollinger-Bändern, Ichimoku-Wolke, SMA20 (grau), SMA50 (orange), SMA200 (violett) und 20-Tage-Hoch (grün). Darunter Volumen mit der Schwelle 1,5-fach, RSI mit dem Bereich 40–62, MACD und Stochastik. Dicke Linien: Unterstützung (hellblau), Aufwärtstrendlinie (pink), Abwärtstrendlinie (braun); ein Dreieck markiert einen Ausbruch mit Volumen. Die Linien sind automatisch berechnet und lösen keine Alerts aus. In Euro.</div></div>':'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}`;
  scrollTo(0,0);if(w.chart)chart(w.chart,p);
 }
 function stat(list){return list&&list.length?`<table><tr><th>Gruppe</th><th>n</th><th>Treffer</th><th>Ø R</th><th>${list[0].eur!=null?'Σ €':'Σ R'}</th></tr>${list.map(s=>`<tr><td>${esc(s.gruppe)}</td><td>${s.n}</td><td>${nf(100*s.treffer,0)} %</td><td class="${s.r_schnitt>0?'up':'dn'}">${nf(s.r_schnitt)}</td><td>${s.eur!=null?nf(s.eur,0):nf(s.r_summe,1)}</td></tr>`).join('')}</table>`:'<div class="mut">Noch keine abgeschlossenen Trades.</div>'}
@@ -96,6 +96,15 @@ function trade(i){
  scrollTo(0,0);
  if(v)linien('#tr',v.d,[[v.c,css('--acc'),2],[v.s,'#f59e0b',1.5]],[[v.einstieg,css('--mut')],[v.ziel,css('--up')]]);
 }
+function linienAus(c){
+ const n=c.d.length,k=5,tief=[],hoch=[];
+ for(let i=k;i<n-k;i++){const l=c.low.slice(i-k,i+k+1),h=c.high.slice(i-k,i+k+1);if(c.low[i]===Math.min(...l))tief.push(i);if(c.high[i]===Math.max(...h))hoch.push(i)}
+ const letzter=c.close[n-1];
+ const u=[...tief].reverse().find(i=>c.low[i]<letzter&&Math.min(...c.close.slice(i))>=c.low[i]);
+ const trend=(p,w,auf)=>{for(let b=p.length-1;b>0;b--)for(let a=b-1;a>=0;a--){const i=p[a],j=p[b],m=(w[j]-w[i])/(j-i);if(auf?m<=0:m>=0)continue;let ok=true;for(let t=i;t<n;t++){const y=w[i]+m*(t-i);if(auf?c.close[t]<y*0.995:c.close[t]>y*1.005){ok=false;break}}if(ok)return{i,y0:w[i],y1:w[i]+m*(n-1-i)}}return null};
+ const aus=[];for(let i=20;i<n;i++){const h=Math.max(...c.high.slice(i-20,i)),v=c.volume.slice(i-20,i).reduce((a,x)=>a+x,0)/20;if(c.close[i]>h&&c.volume[i]>=1.5*v)aus.push(i)}
+ return{stuetze:u===undefined?null:{i:u,y:c.low[u]},auf:trend(tief,c.low,true),ab:trend(hoch,c.high,false),aus};
+}
 function chart(c,plan){
  const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.parentElement.clientWidth-28,n=c.d.length,bw=W/n,X=i=>i*bw+bw/2;
  const P=[['Kurs (€)',280],['Volumen',60],['RSI 14',80],['MACD',70],['Stochastik',70]],H=P.reduce((a,p)=>a+p[1]+16,0);
@@ -109,7 +118,12 @@ function chart(c,plan){
   line(c.bb_up,Y,css('--mut')+'88',1);line(c.bb_lo,Y,css('--mut')+'88',1);
   line(c.sma20,Y,css('--mut'),1);line(c.sma50,Y,'#f59e0b');line(c.sma200,Y,'#a855f7');line(c.hoch20,Y,css('--up'),1);
   for(let i=0;i<n;i++){const u=c.close[i]>=c.open[i];g.strokeStyle=g.fillStyle=u?css('--up'):css('--dn');g.lineWidth=1;g.beginPath();g.moveTo(X(i),Y(c.high[i]));g.lineTo(X(i),Y(c.low[i]));g.stroke();const a=Y(c.open[i]),b=Y(c.close[i]);g.fillRect(X(i)-bw*.35,Math.min(a,b),Math.max(1,bw*.7),Math.max(1,Math.abs(a-b)))}
-  if(plan){hl(plan.stop,Y,css('--dn'));hl(plan.einstieg,Y,css('--acc'))}});
+  if(plan){hl(plan.stop,Y,css('--dn'));hl(plan.einstieg,Y,css('--acc'))}
+  const L=linienAus(c),strich=(i,a,b,col)=>{g.beginPath();g.strokeStyle=col;g.lineWidth=2;g.moveTo(X(i),Y(a));g.lineTo(X(n-1),Y(b));g.stroke()};
+  if(L.stuetze)strich(L.stuetze.i,L.stuetze.y,L.stuetze.y,'#0ea5e9');
+  if(L.auf)strich(L.auf.i,L.auf.y0,L.auf.y1,'#ec4899');
+  if(L.ab)strich(L.ab.i,L.ab.y0,L.ab.y1,'#b45309');
+  g.fillStyle=css('--acc');L.aus.forEach(i=>{const y=Y(c.low[i])+6;g.beginPath();g.moveTo(X(i),y);g.lineTo(X(i)-4,y+7);g.lineTo(X(i)+4,y+7);g.fill()})});
  const schwelle=(c.vol20||[]).map(x=>x==null?null:1.5*x);
  panel(P[1][0],P[1][1],0,Math.max(...c.volume,...schwelle.filter(x=>x!=null)),Y=>{c.volume.forEach((v,i)=>{g.fillStyle=schwelle[i]!=null&&v>=schwelle[i]?css('--acc'):css('--mut')+'88';g.fillRect(X(i)-bw*.35,Y(v),Math.max(1,bw*.7),Y(0)-Y(v))});line(schwelle,Y,'#f59e0b',1)});
  panel(P[2][0],P[2][1],0,100,Y=>{hl(40,Y);hl(62,Y);line(c.rsi,Y,css('--acc'))});
