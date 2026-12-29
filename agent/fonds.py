@@ -5,7 +5,7 @@ Braucht das Secret SEC_CONTACT (E-Mail-Adresse, verlangt die SEC). Schreibt docs
 """
 import csv, json, os, re, sqlite3, sys, time, urllib.request
 import xml.etree.ElementTree as ET
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 LISTE = Path(__file__).with_name("fonds.csv")
@@ -49,10 +49,26 @@ def vorquartal(p):
     return date(y, m, 31 if m in (3, 12) else 30).isoformat()
 
 
-def meldung(cik, filings):
+def erwartet(heute=None):
+    """Letztes Quartal, dessen 13F-Frist (45 Tage nach Quartalsende) schon abgelaufen ist."""
+    d = (heute or date.today()) - timedelta(days=46)
+    m = (d.month - 1) // 3 * 3
+    y, m = (d.year, m) if m else (d.year - 1, 12)
+    return date(y, m, 31 if m in (3, 12) else 30).isoformat()
+
+
+def in_dollar(pos):
+    """Manche Fonds melden noch in Tausend Dollar; erkennbar am Kurs je Aktie unter 1."""
+    kurse = sorted(v[2] / v[1] for k, v in pos.items() if k[2] == "SH" and not k[1] and v[1])
+    if kurse and kurse[len(kurse) // 2] < 1:
+        return {k: (v[0], v[1], v[2] * 1000, v[3]) for k, v in pos.items()}
+    return pos
+
+
+def meldung(filings):
     """Alle Meldungen eines Quartals zusammenführen (Korrekturen ersetzen oder ergänzen)."""
     pos = {}
-    for _, form, acc in sorted(filings):
+    for _, form, acc, cik in sorted(filings):
         basis = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/"
         namen = [i["name"] for i in json.loads(get(basis + "index.json"))["directory"]["item"]]
         tabellen = [n for n in namen if n.lower().endswith(".xml") and n != "primary_doc.xml"]
@@ -67,7 +83,7 @@ def meldung(cik, filings):
                 pos[k] = (a[0], a[1] + v[1], a[2] + v[2], a[3])
         else:
             pos = tab
-    return pos
+    return in_dollar(pos)
 
 
 def norm(name):
@@ -126,21 +142,29 @@ def watchliste():
 
 
 def fonds_daten(f, watch):
-    cik = int(f["cik"])
-    sub = json.loads(get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))
-    r = sub["filings"]["recent"]
-    je = {}
-    for form, acc, per, am in zip(r["form"], r["accessionNumber"], r["reportDate"], r["filingDate"]):
-        if form in ("13F-HR", "13F-HR/A"):
-            je.setdefault(per, []).append((am, form, acc))
+    je, namen = {}, {}
+    for cik in map(int, f["cik"].split("+")):   # mehrere Melder, z. B. nach einem Wechsel der Gesellschaft
+        sub = json.loads(get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))
+        namen[cik] = sub["name"]
+        r = sub["filings"]["recent"]
+        eigene = {}
+        for form, acc, per, am in zip(r["form"], r["accessionNumber"], r["reportDate"], r["filingDate"]):
+            if form in ("13F-HR", "13F-HR/A"):
+                eigene.setdefault(per, []).append((am, form, acc, cik))
+        for per, liste in eigene.items():
+            je.setdefault(per, liste)            # je Quartal zählt nur ein Melder, nichts doppelt
     neu = max(je)
     alt = vorquartal(neu)
-    out = {"name": f["name"], "sec_name": sub["name"], "stand": neu, "eingereicht": min(je[neu])[0]}
-    n = meldung(cik, je[neu])
+    am, _, acc, cik = min(je[neu])
+    basis = "https://www.sec.gov"
+    out = {"name": f["name"], "sec_name": namen[cik], "stand": neu, "eingereicht": am, "aktuell": neu >= erwartet(),
+           "link_meldung": f"{basis}/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{acc}-index.htm",
+           "link_fonds": f"{basis}/cgi-bin/browse-edgar?action=getcompany&CIK={cik:010d}&type=13F"}
+    n = meldung(je[neu])
     out.update(positionen=len(n), wert=sum(v[2] for v in n.values()), top=groesste(n, watch))
     if alt not in je:
         return {**out, "hinweis": "Kein Vorquartal vorhanden, daher kein Vergleich.", "zeilen": []}
-    return {**out, "zeilen": aenderungen(meldung(cik, je[alt]), n, watch)}
+    return {**out, "zeilen": aenderungen(meldung(je[alt]), n, watch)}
 
 
 def lauf():
@@ -150,6 +174,8 @@ def lauf():
     for f in csv.DictReader(open(LISTE, encoding="utf-8"), delimiter=";"):
         try:
             fonds.append(fonds_daten(f, watch))
+            if not fonds[-1]["aktuell"]:
+                print(f"::warning::{f['name']}: Stand {fonds[-1]['stand']}, erwartet {erwartet()}")
             print(f"{f['name']}: SEC-Name '{fonds[-1]['sec_name']}', Stand {fonds[-1]['stand']}")
         except Exception as e:
             fehler.append(f["name"])
