@@ -21,12 +21,16 @@ GLOBAL = [("MSCI World", "EUNL.DE", "€", "ETF"), ("S&P 500", "^GSPC", "", "Ind
           ("Bitcoin", "BTC-EUR", "€", "")]
 # Name, Symbol, Zusatz, notiert in US-Dollar
 ROHSTOFFE = [("Gold", "4GLD.DE", "je Gramm", False), ("Silber", "SI=F", "je Unze", True),
-             ("Öl Brent", "BZ=F", "je Fass", True), ("Erdgas Europa", "TTF=F", "je MWh", False),
+             ("Platin", "PL=F", "je Unze", True), ("Palladium", "PA=F", "je Unze", True),
              ("Kupfer", "HG=F", "je Pfund", True),
+             ("Öl Brent", "BZ=F", "je Fass", True), ("Öl WTI", "CL=F", "je Fass", True),
+             ("Erdgas Europa", "TTF=F", "je MWh", False),
              ("Kaffee", "KC=F", "je Pfund", True), ("Kakao", "CC=F", "je Tonne", True),
              ("Soja", "ZS=F", "je Scheffel", True), ("Weizen", "ZW=F", "je Scheffel", True),
-             ("Zucker", "SB=F", "je Pfund", True)]
-CENT = {"KC=F", "ZS=F", "ZW=F", "SB=F"}     # an der Börse in US-Cent notiert
+             ("Mais", "ZC=F", "je Scheffel", True), ("Zucker", "SB=F", "je Pfund", True),
+             ("Baumwolle", "CT=F", "je Pfund", True), ("Orangensaft", "OJ=F", "je Pfund", True),
+             ("Lebendrind", "LE=F", "je Pfund", True), ("Holz", "LBR=F", "je 1000 Brettfuß", True)]
+CENT = {"KC=F", "ZS=F", "ZW=F", "ZC=F", "SB=F", "CT=F", "OJ=F", "LE=F"}     # an der Börse in US-Cent notiert
 INDIZES = ["DAX", "MDAX", "SDAX", "S&P 500", "Dow Jones", "Nasdaq-100"]      # aus dem Aktienuniversum
 STOXX_URL = "https://en.wikipedia.org/wiki/EURO_STOXX_50"
 
