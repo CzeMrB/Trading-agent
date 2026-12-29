@@ -54,7 +54,7 @@ jobs:
             fonds) python -m agent.fonds ;;
             depot2) python -m agent.momentum ;;
             check) python -m agent.check $SYMBOLS ;;
-            universe) python -m agent.universe ;;
+            universe) python -m agent.universe | tee data/universe.log ;;
             backtest) python -m agent.backtest --region "$REGION" ;;
             einstieg) python -m agent.einstieg_test ;;
             momentum) python -m agent.momentum_test ;;
