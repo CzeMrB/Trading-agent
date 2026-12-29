@@ -113,10 +113,13 @@ def lauf():
     sp_seit = float(sp.iloc[-1] / sp[sp.index <= start].iloc[-1] - 1)
     st["verlauf"] = [z for z in st["verlauf"] if z["d"] != str(heute.date())] + [
         {"d": str(heute.date()), "wert": round(gesamt, 2), "sp": round(sp_seit, 4)}]
+    # Vorschau: Rangliste nach dem heutigen Stand, gekauft wird erst nach dem Monatsende
+    rang = punkte.iloc[-1].dropna().sort_values(ascending=False).head(n)
+    vorschau = [{"name": namen[s], "plus": float(v)} for s, v in rang.items()]
     json.dump(st, open(STAND, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump({"stand": str(heute.date()), "start": mc["start"], "startwert": cfg["account"]["size_eur"],
                "wert": gesamt, "kasse": st["kasse"], "sp500": sp_seit, "anzahl": n, "orders": st["orders"],
-               "gekauft_einmal": bool(st["protokoll"]),
+               "gekauft_einmal": bool(st["protokoll"]), "vorschau": vorschau,
                "positionen": sorted(positionen, key=lambda p: -p["plus"])},
               open(SEITE, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Momentum-Papierdepot: {zahl(gesamt, 0)} €, {len(positionen)} Positionen")
