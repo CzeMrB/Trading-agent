@@ -20,7 +20,7 @@ def _p(x, n=4):
     return None if x != x else round(x, n)
 
 
-def _chart(d, n=160):
+def _chart(d, n=260):
     t = d.tail(n)
     return {"d": [x.strftime("%Y-%m-%d") for x in t.index], **{c: [_p(v) for v in t[c]] for c in SPALTEN}}
 
