@@ -4,7 +4,10 @@
 <title>Trading-Agent</title>
 <style>
 :root{--bg:#f7f7f5;--fg:#16181d;--mut:#6b7078;--line:#e2e3e6;--card:#fff;--up:#15803d;--dn:#c2410c;--acc:#1d4ed8;--warn:#b45309}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1014;--fg:#e7e9ec;--mut:#9aa0a8;--line:#272b33;--card:#171a20;--up:#4ade80;--dn:#fb923c;--acc:#7aa2ff;--warn:#fbbf24}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--fg:#e7e9ec;--mut:#9aa0a8;--line:#272b33;--card:#171a20;--up:#4ade80;--dn:#fb923c;--acc:#7aa2ff;--warn:#fbbf24}}
+:root[data-theme=dark]{--bg:#0e1014;--fg:#e7e9ec;--mut:#9aa0a8;--line:#272b33;--card:#171a20;--up:#4ade80;--dn:#fb923c;--acc:#7aa2ff;--warn:#fbbf24}
+summary{cursor:pointer;font-size:13px;color:var(--mut);margin-top:8px;padding:4px 0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:8px 0}.leg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,sans-serif}
 main{max-width:760px;margin:auto;padding:12px 16px 40px}
@@ -40,7 +43,10 @@ let D,BT=null,R=0,view='home';
 try{R=+localStorage.getItem('ta_region')||0}catch(e){}
 Promise.all([fetch('data.json?'+Date.now()).then(r=>r.json()),fetch('backtest.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)])
  .then(([d,b])=>{D=d;BT=b;if(R>=D.regionen.length)R=0;home()}).catch(e=>$('#app').textContent='Noch keine Daten vorhanden ('+e+')');
-function tabs(){return `<div class="tabs">${D.regionen.map((r,i)=>`<button class="${i==R&&view!='journal'?'on':''}" onclick="setR(${i})">${r.region}</button>`).join('')}<button class="${view=='journal'?'on':''}" onclick="journal()">Journal</button></div>`}
+try{const t=localStorage.getItem('ta_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+function dunkelJetzt(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
+function ansicht(){const t=dunkelJetzt()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('ta_theme',t)}catch(e){}if(view==='detail'&&akt)chart(akt.c,akt.plan);else if(view==='journal')journal();}
+function tabs(){return `<div class="tabs">${D.regionen.map((r,i)=>`<button class="${i==R&&view!='journal'?'on':''}" onclick="setR(${i})">${r.region}</button>`).join('')}<button class="${view=='journal'?'on':''}" onclick="journal()">Journal</button><button onclick="ansicht()">Hell / Dunkel</button></div>`}
 function setR(i){R=i;try{localStorage.setItem('ta_region',i)}catch(e){}home()}
 function regeln(){const g=D.regeln;if(!g)return '';
  return `<h2>So handelt der Agent</h2><div class="card"><table><tr><td>Muster</td><td>${g.muster.map(esc).join(', ')}</td></tr><tr><td>Depot</td><td>${eur(g.depot)}</td></tr><tr><td>Risiko je Trade</td><td>${nf(g.risiko,0)} %, Position höchstens ${nf(g.position,0)} %</td></tr><tr><td>Verkauf</td><td>${g.exit==='nachgezogen'?'nachgezogener Stop ('+nf(g.trail_atr,1)+' ATR)':'festes Ziel'}</td></tr><tr><td>Offenes Risiko</td><td>höchstens ${nf(g.gesamt,0)} %, je Branche ${nf(g.branche,0)} %</td></tr>${g.branche_wert?`<tr><td>Investiert je Branche</td><td>höchstens ${nf(g.branche_wert,0)} %</td></tr>`:''}</table></div>`}
@@ -65,7 +71,7 @@ function show(i){
  ${p?`<div class="card"><b>Handelsplan</b><table><tr><td>Einstieg</td><td>${eur(p.einstieg)}</td></tr><tr><td>Stop</td><td>${eur(p.stop)} (${pc(p.stop_pct)})</td></tr><tr><td>Verkauf</td><td>${D.regeln&&D.regeln.exit==='nachgezogen'?'Stop wird nachgezogen':eur(p.ziel)+' ('+nf(p.crv,1)+'R)'}</td></tr><tr><td>Stückzahl</td><td>${p.stueck} = ${eur(p.wert)}</td></tr><tr><td>Risiko</td><td>${eur(p.risiko)}</td></tr></table>${(p.hinweise||[]).map(h=>`<div class="mut">${esc(h)}</div>`).join('')}</div>`:''}
  <div class="card"><b>Fundamental ${w.fund==null?'–':nf(w.fund,1)+'/10'}</b>${w.zahlen?`<span class="mut"> · nächste Zahlen ${esc(w.zahlen.slice(0,10))}</span>`:''}<ul>${w.fund_details.map(d=>`<li class="${d[0]=='+'?'up':d[0]=='–'?'dn':''}">${esc(d.slice(d[0]=='+'||d[0]=='–'?2:0))}</li>`).join('')}</ul></div>
  ${szenarioKarte(w)}
- ${w.chart?'<div class="card"><div class="tabs"><button onclick="zeitraum(21)">1M</button><button onclick="zeitraum(63)">3M</button><button onclick="zeitraum(126)">6M</button><button onclick="zeitraum(999)">Alles</button><button onclick="stufe(.7)">+</button><button onclick="stufe(1.4)">−</button></div><div class="mut" id="von"></div><canvas id="cv" style="touch-action:pan-y"></canvas><div class="mut">Kerzen mit Bollinger-Bändern, Ichimoku-Wolke, SMA20 (grau), SMA50 (orange), SMA200 (violett) und 20-Tage-Hoch (grün). Darunter Volumen mit der Schwelle 1,5-fach, RSI mit dem Bereich 40–62, MACD und Stochastik. Dicke Linien: Unterstützung (hellblau), Aufwärtstrendlinie (pink), Abwärtstrendlinie (braun); ein Dreieck markiert einen Ausbruch mit Volumen. Rechts der senkrechten Linie: die nächsten 20 Handelstage. Die schwarz gestrichelte Linie schreibt den Trend der letzten 40 Tage fort, die blaue Fläche zeigt die übliche Schwankung. Das ist keine Vorhersage. Waagrecht gestrichelt blau: die Ausbruchsmarke aus dem Szenario. Die dicken Linien sind automatisch berechnet und lösen keine Alerts aus. Wischen verschiebt, zwei Finger zoomen. In Euro.</div></div>':'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}`;
+ ${w.chart?'<div class="card"><div class="tabs"><button onclick="zeitraum(21)">1M</button><button onclick="zeitraum(63)">3M</button><button onclick="zeitraum(126)">6M</button><button onclick="zeitraum(999)">Alles</button><button onclick="stufe(.7)">+</button><button onclick="stufe(1.4)">−</button><button onclick="ansicht()">Hell / Dunkel</button></div><div class="mut" id="von"></div><canvas id="cv" style="touch-action:pan-y"></canvas><details><summary>Legende</summary><div class="leg"><span><i style="background:#3b82f6"></i>20-Tage-Schnitt</span><span><i style="background:#f59e0b"></i>50-Tage-Schnitt</span><span><i style="background:#a855f7"></i>200-Tage-Schnitt</span><span><i style="background:var(--up)"></i>20-Tage-Hoch</span><span><i style="background:#14b8a6"></i>Bollinger-Bänder</span><span><i style="background:#eab308"></i>Ichimoku-Wolke</span><span><i style="background:#84cc16"></i>Unterstützung</span><span><i style="background:#ec4899"></i>Aufwärtstrend</span><span><i style="background:#dc2626"></i>Abwärtstrend</span></div><div class="mut">Waagrecht gestrichelt: Ausbruchsmarke. Dreieck: Ausbruch mit Volumen. Rechts der senkrechten Linie: Fortschreibung des 40-Tage-Trends mit üblicher Schwankung, keine Vorhersage. RSI mit dem Bereich 40–62. Wischen verschiebt, zwei Finger zoomen. In Euro.</div></details></div>':'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}`;
  scrollTo(0,0);if(w.chart){akt={c:w.chart,plan:p};fenster=null;chart(w.chart,p);bedienen($('#cv'))}
 }
 function stat(list){return list&&list.length?`<table><tr><th>Gruppe</th><th>n</th><th>Treffer</th><th>Ø R</th><th>${list[0].eur!=null?'Σ €':'Σ R'}</th></tr>${list.map(s=>`<tr><td>${esc(s.gruppe)}</td><td>${s.n}</td><td>${nf(100*s.treffer,0)} %</td><td class="${s.r_schnitt>0?'up':'dn'}">${nf(s.r_schnitt)}</td><td>${s.eur!=null?nf(s.eur,0):nf(s.r_summe,1)}</td></tr>`).join('')}</table>`:'<div class="mut">Noch keine abgeschlossenen Trades.</div>'}
@@ -158,17 +164,17 @@ function chart(c,plan){
  const hl=(v,Y,col)=>{g.save();g.setLineDash([4,4]);g.strokeStyle=col||css('--line');g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.restore()};
  const v=[c.low,c.high,c.sma200||[],c.bb_up||[],c.bb_lo||[],c.cloud_top||[],c.cloud_bot||[],plan?[plan.stop]:[],F?[mitte(F)+spanne(F),mitte(F)-spanne(F)]:[]].flat().filter(x=>x!=null);
  panel(P[0][0],P[0][1],Math.min(...v),Math.max(...v),Y=>{
-  if(F){const t=[...Array(F+1).keys()];g.fillStyle=css('--acc')+'1c';g.beginPath();t.forEach((k,j)=>j?g.lineTo(X(n-1+k),Y(mitte(k)+spanne(k))):g.moveTo(X(n-1),Y(mitte(0))));[...t].reverse().forEach(k=>g.lineTo(X(n-1+k),Y(mitte(k)-spanne(k))));g.fill();
+  if(F){const t=[...Array(F+1).keys()];g.fillStyle=css('--mut')+'2e';g.beginPath();t.forEach((k,j)=>j?g.lineTo(X(n-1+k),Y(mitte(k)+spanne(k))):g.moveTo(X(n-1),Y(mitte(0))));[...t].reverse().forEach(k=>g.lineTo(X(n-1+k),Y(mitte(k)-spanne(k))));g.fill();
    g.save();g.setLineDash([6,4]);g.strokeStyle=css('--fg');g.lineWidth=1.6;g.beginPath();g.moveTo(X(n-1),Y(mitte(0)));g.lineTo(X(n-1+F),Y(mitte(F)));g.stroke();g.setLineDash([]);g.strokeStyle=css('--line');g.lineWidth=1;g.beginPath();g.moveTo(X(n-.5),0);g.lineTo(X(n-.5),H);g.stroke();g.restore()}
-  const ct=c.cloud_top||[],cb=c.cloud_bot||[];g.fillStyle=css('--acc')+'26';g.beginPath();let on=0;for(let i=0;i<n;i++){if(ct[i]==null)continue;on?g.lineTo(X(i),Y(ct[i])):g.moveTo(X(i),Y(ct[i]));on=1}for(let i=n-1;i>=0;i--)if(cb[i]!=null)g.lineTo(X(i),Y(cb[i]));g.fill();
-  line(c.bb_up,Y,css('--mut')+'88',1);line(c.bb_lo,Y,css('--mut')+'88',1);
-  line(c.sma20,Y,css('--mut'),1);line(c.sma50,Y,'#f59e0b');line(c.sma200,Y,'#a855f7');line(c.hoch20,Y,css('--up'),1);
+  const ct=c.cloud_top||[],cb=c.cloud_bot||[];g.fillStyle='#eab30840';g.beginPath();let on=0;for(let i=0;i<n;i++){if(ct[i]==null)continue;on?g.lineTo(X(i),Y(ct[i])):g.moveTo(X(i),Y(ct[i]));on=1}for(let i=n-1;i>=0;i--)if(cb[i]!=null)g.lineTo(X(i),Y(cb[i]));g.fill();
+  line(c.bb_up,Y,'#14b8a6',1);line(c.bb_lo,Y,'#14b8a6',1);
+  line(c.sma20,Y,'#3b82f6',2);line(c.sma50,Y,'#f59e0b');line(c.sma200,Y,'#a855f7');line(c.hoch20,Y,css('--up'),1);
   for(let i=0;i<n;i++){const u=c.close[i]>=c.open[i];g.strokeStyle=g.fillStyle=u?css('--up'):css('--dn');g.lineWidth=1;g.beginPath();g.moveTo(X(i),Y(c.high[i]));g.lineTo(X(i),Y(c.low[i]));g.stroke();const a=Y(c.open[i]),b=Y(c.close[i]);g.fillRect(X(i)-bw*.35,Math.min(a,b),Math.max(1,bw*.7),Math.max(1,Math.abs(a-b)))}
-  if(plan){hl(plan.stop,Y,css('--dn'));hl(plan.einstieg,Y,css('--acc'))}else hl(Math.max(...voll.high.slice(-20)),Y,css('--acc'));
+  if(plan){hl(plan.stop,Y,css('--dn'));hl(plan.einstieg,Y,css('--acc'))}else hl(Math.max(...voll.high.slice(-20)),Y,css('--up'));
   const voll_n=voll.d.length,strich=(i,a,b,col)=>{const w=t=>a+(b-a)*(t-i)/((voll_n-1-i)||1),von=Math.max(i,a0),bis=b0-1;if(von>bis)return;g.beginPath();g.strokeStyle=col;g.lineWidth=2;g.moveTo(X(von-a0),Y(w(von)));g.lineTo(X(bis-a0),Y(w(bis)));g.stroke();if(F){g.save();g.setLineDash([5,4]);g.beginPath();g.moveTo(X(bis-a0),Y(w(bis)));g.lineTo(X(bis-a0+F),Y(w(bis+F)));g.stroke();g.restore()}};
-  if(L.stuetze)strich(L.stuetze.i,L.stuetze.y,L.stuetze.y,'#0ea5e9');
+  if(L.stuetze)strich(L.stuetze.i,L.stuetze.y,L.stuetze.y,'#84cc16');
   if(L.auf)strich(L.auf.i,L.auf.y0,L.auf.y1,'#ec4899');
-  if(L.ab)strich(L.ab.i,L.ab.y0,L.ab.y1,'#b45309');
+  if(L.ab)strich(L.ab.i,L.ab.y0,L.ab.y1,'#dc2626');
   g.fillStyle=css('--acc');L.aus.map(i=>i-a0).filter(i=>i>=0&&i<n).forEach(i=>{const y=Y(c.low[i])+6;g.beginPath();g.moveTo(X(i),y);g.lineTo(X(i)-4,y+7);g.lineTo(X(i)+4,y+7);g.fill()})});
  g.fillStyle=css('--mut');g.font='11px system-ui';
  [0,.33,.66].forEach(q=>{const i=Math.round((n-1)*q);if(F&&q>.6&&X(n-1)-X(i)<80)return;g.textAlign=q?'center':'left';g.fillText(kurz(c.d[i]),q?X(i):0,y0+12)});
