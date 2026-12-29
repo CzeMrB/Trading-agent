@@ -119,7 +119,7 @@ def lauf():
     json.dump(st, open(STAND, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump({"stand": str(heute.date()), "start": mc["start"], "startwert": cfg["account"]["size_eur"],
                "wert": gesamt, "kasse": st["kasse"], "sp500": sp_seit, "anzahl": n, "orders": st["orders"],
-               "gekauft_einmal": bool(st["protokoll"]), "vorschau": vorschau,
+               "gekauft_einmal": bool(st["protokoll"]), "vorschau": vorschau, "verlauf": st["verlauf"],
                "positionen": sorted(positionen, key=lambda p: -p["plus"])},
               open(SEITE, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"Momentum-Papierdepot: {zahl(gesamt, 0)} €, {len(positionen)} Positionen")
