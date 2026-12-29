@@ -72,6 +72,7 @@ signals:
 depot:
   max_risiko_gesamt_pct: 4   # offenes Risiko aller Positionen zusammen, in % des Depots
   max_risiko_sektor_pct: 2   # offenes Risiko je Branche
+  max_wert_sektor_pct: 25    # investierter Betrag je Branche, in % des Depots
 
 alerts:
   repeat_after_days: 5

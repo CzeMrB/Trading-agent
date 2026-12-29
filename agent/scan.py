@@ -157,9 +157,10 @@ def region_scan(cfg, region, uni, state, stand_depot):
         if grund is None:
             sektor = k["u"].get("sector") or ""
             risiko = k["plan"]["stueck"] * (k["plan"]["einstieg"] - k["plan"]["stop"])
-            grund = depot.pruefen(positionen, sektor, risiko, cfg)
+            wert = k["plan"]["stueck"] * k["plan"]["einstieg"]
+            grund = depot.pruefen(positionen, sektor, risiko, cfg, wert)
             if grund is None:
-                positionen.append({"sektor": sektor, "risiko": risiko})
+                positionen.append({"sektor": sektor, "risiko": risiko, "wert": wert})
         if grund:
             k["gesperrt"] = grund
             print(f"    {k['symbol']} {k['paare'][0]} nicht gemeldet: {grund}")

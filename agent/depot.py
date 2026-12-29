@@ -23,17 +23,18 @@ def _zahl(x, sonst=0.0):
 
 
 def offene(jr, sektoren):
-    """Offene Journal-Positionen als [{sektor, risiko}] in Euro."""
+    """Offene Journal-Positionen als [{sektor, risiko, wert}] in Euro (wert = Kaufwert)."""
     out = []
     for _, z in jr[jr["status"] == "offen"].iterrows():
         einstieg = _zahl(z["einstieg"], _zahl(z["einstieg_plan"]))
         stop = max(_zahl(z["stop"]), _zahl(z.get("stop_aktuell")))
         out.append({"sektor": sektoren.get(z["symbol"]) or "",
-                    "risiko": _zahl(z["stueck"]) * max(0.0, einstieg - stop)})
+                    "risiko": _zahl(z["stueck"]) * max(0.0, einstieg - stop),
+                    "wert": _zahl(z["stueck"]) * einstieg})
     return out
 
 
-def pruefen(positionen, sektor, risiko, cfg):
+def pruefen(positionen, sektor, risiko, cfg, wert=0.0):
     """None, wenn die neue Position ins Limit passt, sonst der Grund."""
     gesamt, je_sektor = limits(cfg)
     depot = cfg["account"]["size_eur"]
@@ -45,6 +46,11 @@ def pruefen(positionen, sektor, risiko, cfg):
         r = sum(p["risiko"] for p in positionen if p["sektor"] == sektor)
         if r + risiko > depot * je_sektor / 100 + 1e-9:
             return f"Depotlimit Branche {sektor}: {r:.0f} € offen, höchstens {depot * je_sektor / 100:.0f} €"
+    max_wert = float((cfg.get("depot") or {}).get("max_wert_sektor_pct") or 0)
+    if max_wert and sektor:
+        w = sum(p.get("wert", 0.0) for p in positionen if p["sektor"] == sektor)
+        if w + wert > depot * max_wert / 100 + 1e-9:
+            return f"Depotlimit Branche {sektor}: {w:.0f} € investiert, höchstens {depot * max_wert / 100:.0f} €"
     return None
 
 
@@ -96,8 +102,9 @@ def simulieren(kandidaten, cfg, mit_limit):
         for p in offen:
             s = p["stop"].asof(k["datum"])
             s = p["start_stop"] if s != s else s
-            stand.append({"sektor": p["sektor"], "risiko": p["stueck"] * max(0.0, p["einstieg"] - s)})
-        if mit_limit and pruefen(stand, k["sektor"], k["risiko"], cfg):
+            stand.append({"sektor": p["sektor"], "risiko": p["stueck"] * max(0.0, p["einstieg"] - s),
+                          "wert": p["stueck"] * p["einstieg"]})
+        if mit_limit and pruefen(stand, k["sektor"], k["risiko"], cfg, k["stueck"] * k["einstieg"]):
             continue
         offen.append(k)
         genommen.append(k)
