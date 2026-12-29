@@ -11,9 +11,11 @@ import pandas as pd
 import requests
 import yaml
 
-from . import data, universe
+from . import data, fx, indicators, universe, web
 
 GLOBAL = [("MSCI World", "EUNL.DE", "€", "ETF"), ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
+          ("Euro Stoxx 50", "^STOXX50E", "", "Index"), ("Nikkei · Japan", "^N225", "", "Index"),
+          ("Hang Seng · Hongkong", "^HSI", "", "Index"), ("Shanghai · China", "000001.SS", "", "Index"),
           ("Bitcoin", "BTC-EUR", "€", "")]
 # Name, Symbol, Zusatz, notiert in US-Dollar
 ROHSTOFFE = [("Gold", "4GLD.DE", "je Gramm", False), ("Silber", "SI=F", "je Unze", True),
@@ -96,6 +98,22 @@ def werte(name, c, einheit, zusatz, datum):
             "datum": str(datum), "linie": [round(float(x), 3) for x in c.iloc[-60:]]}
 
 
+STIMMUNG = ("ARKK", "ARKK.US", "$", "Fonds von Cathie Wood")
+
+
+def markt(df, name, einheit):
+    """Chart und Kennzahlen für die Detailansicht eines Index, Rohstoffs oder Fonds."""
+    d = indicators.berechnen(df[["open", "high", "low", "close", "volume"]].dropna(subset=["open", "high", "low", "close"]).fillna(0))
+    c = d["close"]
+    weg = lambda n: web._p(c.iloc[-1] / c.iloc[-1 - n] - 1) if len(c) > n else None
+    return {"name": name, "einheit": einheit, "kurs": web._p(c.iloc[-1], 2), "datum": str(d.index[-1].date()),
+            "tag": weg(1), "monat": weg(21), "jahr": weg(252),
+            "hoch": web._p(c.iloc[-1] / c.iloc[-252:].max() - 1),
+            "sma50": web._p(c.iloc[-1] / d["sma50"].iloc[-1] - 1),
+            "sma200": web._p(c.iloc[-1] / d["sma200"].iloc[-1] - 1),
+            "rsi": web._p(d["rsi"].iloc[-1], 0), "chart": web._chart(d)}
+
+
 def lauf():
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     data.konfigurieren(cfg)
@@ -106,22 +124,33 @@ def lauf():
         print(f"Euro Stoxx 50 nicht geladen: {e.__class__.__name__} {e}")
         europa = []
     asien = [(t.split(":")[0], t.split(":")[1].replace("-", " "), g) for g, z in ASIEN.items() for t in z.split()]
-    data.vorladen([g[1] for g in GLOBAL] + [g[1] for g in ROHSTOFFE] + ["EURUSD=X", *DEVISEN.values()]
+    data.vorladen([g[1] for g in GLOBAL] + [g[1] for g in ROHSTOFFE] + ["EURUSD=X", STIMMUNG[1], *DEVISEN.values()]
                   + [u["symbol"] for u in uni] + [x[0] for x in europa + asien])
-    welt, rohstoffe = [], []
+    welt, rohstoffe, maerkte = [], [], {}
     for name, sym, einheit, zusatz in GLOBAL:
         df = reihe(sym)
         if df is not None:
-            welt.append(werte(name, df["close"], einheit, zusatz, df.index[-1].date()))
+            welt.append({**werte(name, df["close"], einheit, zusatz, df.index[-1].date()), "id": sym})
+            maerkte[sym] = markt(df, name, einheit)
     kurs_usd = reihe("EURUSD=X")
     for name, sym, zusatz, in_usd in ROHSTOFFE:
         df = reihe(sym)
         if df is None or (in_usd and kurs_usd is None):
             continue
-        c = df["close"]
         if in_usd:
-            c = c / kurs_usd["close"].reindex(c.index.union(kurs_usd.index)).ffill().bfill().reindex(c.index)
-        rohstoffe.append(werte(name, c, "€", zusatz, df.index[-1].date()))
+            f = kurs_usd["close"].reindex(df.index.union(kurs_usd.index)).ffill().bfill().reindex(df.index)
+            df = df.copy()
+            for spalte in ("open", "high", "low", "close"):
+                df[spalte] = df[spalte] / f
+        rohstoffe.append({**werte(name, df["close"].dropna(), "€", zusatz, df.index[-1].date()), "id": sym})
+        maerkte[sym] = markt(df, name, "€")
+    stimmung = None
+    df = reihe(STIMMUNG[1])
+    if df is not None:
+        name, sym, einheit, zusatz = STIMMUNG
+        maerkte[sym] = markt(df, name, einheit)
+        stimmung = {**werte(name, df["close"], einheit, zusatz, df.index[-1].date()), "id": sym,
+                    "sma50": maerkte[sym]["sma50"]}
 
     karten = {i: [] for i in INDIZES}
     for u in uni:
@@ -140,7 +169,23 @@ def lauf():
     karten["Asien"] = [e for e in (karte_eintrag(s, n, g, devisen[s.rsplit(".", 1)[1]]) for s, n, g in asien
                                    if s.rsplit(".", 1)[1] in devisen) if e]
     data.meta_speichern()
-    json.dump({"welt": welt, "rohstoffe": rohstoffe, "karten": {k: v for k, v in karten.items() if v}},
+    # Letzte Kurse in Euro für das manuelle Depot
+    kurse = {}
+    for sym, name in [(u["symbol"], u.get("name")) for u in uni] + [(x[0], x[1]) for x in europa]:
+        df = reihe(sym)
+        if df is None:
+            continue
+        k = float(df["close"].iloc[-1])
+        if sym.endswith(".US"):
+            if kurs_usd is None:
+                continue
+            k /= float(kurs_usd["close"].iloc[-1])
+        elif sym.rsplit(".", 1)[-1] not in ("XETRA", "DE", "PA", "AS", "BR", "LS", "MI", "MC", "HE", "IR"):
+            continue
+        kurse[sym] = [name or sym, round(k, 2)]
+    for datei, inhalt in (("docs/maerkte.json", maerkte), ("docs/kurse.json", kurse)):
+        json.dump(inhalt, open(datei, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    json.dump({"stimmung": stimmung, "welt": welt, "rohstoffe": rohstoffe, "karten": {k: v for k, v in karten.items() if v}},
               open("docs/start.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("Startseite: " + ", ".join(f"{k} {len(v)}" for k, v in karten.items())
           + f", {len(welt)} globale Werte, {len(rohstoffe)} Rohstoffe")
