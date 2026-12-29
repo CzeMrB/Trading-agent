@@ -51,7 +51,7 @@ header{justify-content:flex-start}@media(min-width:700px){header nav{width:auto;
 </style><script src="depot.js"></script></head><body><main>
 <header><h1 class="logo" aria-label="Lynkeus by Valentin Fundus"><b>LYNKEUS</b><em class="leit">Er sah, was unter der Oberfläche lag.</em><small>by Valentin Fundus</small></h1><nav><a class="pill" href="app.html">Watchlist</a><a class="pill" href="app.html#depots">Depots</a><a class="pill" href="fonds.html">Fonds</a><button class="pill" onclick="ansicht()" aria-label="Hell oder dunkel">◐</button></nav></header>
 <div class="mut" id="stand"></div>
-<h2>Globale Lage <span id="signal"></span></h2><div class="welt" id="welt"><div class="card mut">Lade …</div></div>
+<h2 style="text-align:center">Globale Lage</h2><div id="signal" style="text-align:center;margin:-4px 0 14px"></div><div class="welt" id="welt"><div class="card mut">Lade …</div></div>
 <div class="mut" id="regime" style="margin-top:10px"></div>
 <h2>Rohstoffe · in Euro</h2><div class="card tipp" id="rohkopf" onclick="rohAuf()"></div><div class="welt" id="roh" style="display:none;margin-top:10px"></div>
 <h2>Heatmap · heute</h2><div class="reihe" id="wahl"></div><div class="reihe" id="teil"></div><div id="pfad" style="margin-bottom:8px"></div><div id="map"></div>
@@ -91,7 +91,7 @@ function rohAuf(){rohOffen=!rohOffen;rohstoffe()}
 function signal(){hole('maerkte.json').then(m=>{if(!m)return;const l=S.welt.filter(w=>w.id!=='BTC-EUR'&&m[w.id]&&m[w.id].sma200!=null),n=l.length;if(!n)return;
  const lang=l.filter(w=>m[w.id].sma200>0).length,kurz=l.filter(w=>m[w.id].sma50>0).length,
  [gesicht,wort]=lang>=.7*n&&kurz>=.6*n?['😊','aufwärts']:lang<=.4*n||(lang<.7*n&&kurz<=.3*n)?['😠','abwärts']:['😐','gemischt'];
- $('#signal').innerHTML=`<span style="font-size:26px;vertical-align:middle;letter-spacing:0">${gesicht}</span> <span style="text-transform:none;letter-spacing:0">${wort} · ${lang} von ${n} über dem 200-Tage-Schnitt, ${kurz} über dem 50er</span>`})}
+ $('#signal').innerHTML=`<div style="font-size:72px;line-height:1.15">${gesicht}</div><b style="font-size:17px">${wort}</b><div class="mut">Trend der Börsen, nicht der Tageswert: ${lang} von ${n} über dem 200-Tage-Schnitt, ${kurz} über dem 50er</div>`})}
 /* Flächen proportional, möglichst quadratisch */
 function teile(items,x,y,w,h,out){if(!items.length)return;if(items.length===1){out.push([items[0],x,y,w,h]);return}
  const sum=items.reduce((a,b)=>a+b.v,0);let acc=0,i=0;while(i<items.length-1&&acc+items[i].v/2<sum/2){acc+=items[i].v;i++}
