@@ -28,6 +28,10 @@ Das Papierdepot wurde am 29.12.2026 neu gestartet. Die Trades nach den alten Reg
 - `scan`: der tägliche Lauf (automatisch werktags 17:30 UTC Deutschland, 22:30 UTC USA).
 - `backtest`: testet die Regeln auf Kursen ab 2005, Ergebnis per Telegram und auf der Handy-Seite.
 
+## Fonds (13F), Zusatzansicht
+- Secret `SEC_CONTACT` (E-Mail-Adresse) anlegen, dann Workflow mit Modus `fonds` starten. Danach läuft er nach jeder 13F-Frist selbst.
+- Fondsliste in `agent/fonds.csv`, Ergebnis in `docs/fonds.json`, Seite `docs/fonds.html`. Ändert keine Signale.
+
 ## Dateien
 - `data/journal.csv` Journal aller Alerts, `data/state.json` Sperrfristen
 - `docs/index.html` Handy-Seite, `docs/data.json` und `docs/backtest.json` ihre Daten

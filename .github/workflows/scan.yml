@@ -3,11 +3,12 @@ on:
   schedule:
     - cron: "30 17 * * 1-5"
     - cron: "30 22 * * 1-5"
+    - cron: "0 7 16-20 2,5,8,11 *"   # Fonds: kurz nach der 13F-Frist
   workflow_dispatch:
     inputs:
       mode:
         type: choice
-        options: [scan, check, universe, backtest, einstieg, momentum, depot2, start]
+        options: [scan, check, universe, backtest, einstieg, momentum, depot2, start, fonds]
         default: scan
       region:
         type: choice
@@ -40,7 +41,8 @@ jobs:
           EODHD_KEY: ${{ secrets.EODHD_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          MODE: ${{ inputs.mode || 'scan' }}
+          MODE: ${{ inputs.mode || (github.event.schedule == '0 7 16-20 2,5,8,11 *' && 'fonds') || 'scan' }}
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
           REGION: ${{ inputs.region || (github.event.schedule == '30 17 * * 1-5' && 'DE' || 'US') }}
           SYMBOLS: ${{ inputs.symbols }}
         run: |
@@ -49,6 +51,7 @@ jobs:
                   if [ "$REGION" != DE ]; then python -m agent.momentum || echo "::warning::Momentum-Depot fehlgeschlagen"; fi
                   python -m agent.start || echo "::warning::Startseite fehlgeschlagen" ;;
             start) python -m agent.start ;;
+            fonds) python -m agent.fonds ;;
             depot2) python -m agent.momentum ;;
             check) python -m agent.check $SYMBOLS ;;
             universe) python -m agent.universe ;;
