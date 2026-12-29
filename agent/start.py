@@ -14,13 +14,19 @@ import yaml
 from . import data, fx, indicators, universe, web
 
 GLOBAL = [("MSCI World", "EUNL.DE", "€", "ETF"), ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
-          ("Euro Stoxx 50", "^STOXX50E", "", "Index"), ("Nikkei · Japan", "^N225", "", "Index"),
+          ("Euro Stoxx 50", "EXW1.DE", "€", "ETF"), ("Nikkei · Japan", "^N225", "", "Index"),
           ("Hang Seng · Hongkong", "^HSI", "", "Index"), ("Shanghai · China", "000001.SS", "", "Index"),
+          ("Nifty 50 · Indien", "^NSEI", "", "Index"), ("Kospi · Südkorea", "^KS11", "", "Index"),
+          ("Taiex · Taiwan", "^TWII", "", "Index"),
           ("Bitcoin", "BTC-EUR", "€", "")]
 # Name, Symbol, Zusatz, notiert in US-Dollar
 ROHSTOFFE = [("Gold", "4GLD.DE", "je Gramm", False), ("Silber", "SI=F", "je Unze", True),
              ("Öl Brent", "BZ=F", "je Fass", True), ("Erdgas Europa", "TTF=F", "je MWh", False),
-             ("Kupfer", "HG=F", "je Pfund", True)]
+             ("Kupfer", "HG=F", "je Pfund", True),
+             ("Kaffee", "KC=F", "je Pfund", True), ("Kakao", "CC=F", "je Tonne", True),
+             ("Soja", "ZS=F", "je Scheffel", True), ("Weizen", "ZW=F", "je Scheffel", True),
+             ("Zucker", "SB=F", "je Pfund", True)]
+CENT = {"KC=F", "ZS=F", "ZW=F", "SB=F"}     # an der Börse in US-Cent notiert
 INDIZES = ["DAX", "MDAX", "SDAX", "S&P 500", "Dow Jones", "Nasdaq-100"]      # aus dem Aktienuniversum
 STOXX_URL = "https://en.wikipedia.org/wiki/EURO_STOXX_50"
 
@@ -141,7 +147,7 @@ def lauf():
             f = kurs_usd["close"].reindex(df.index.union(kurs_usd.index)).ffill().bfill().reindex(df.index)
             df = df.copy()
             for spalte in ("open", "high", "low", "close"):
-                df[spalte] = df[spalte] / f
+                df[spalte] = df[spalte] / f / (100 if sym in CENT else 1)
         rohstoffe.append({**werte(name, df["close"].dropna(), "€", zusatz, df.index[-1].date()), "id": sym})
         maerkte[sym] = markt(df, name, "€")
     stimmung = None

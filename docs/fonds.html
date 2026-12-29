@@ -17,7 +17,7 @@ td:nth-child(-n+2),th:nth-child(-n+2){text-align:left}h3{font-size:13px;margin:1
 .logo small{display:block;font:12px/1.3 'Courier New',monospace;margin-top:3px}
 </style></head><body><main><a href="./" style="text-decoration:none;color:inherit"><div class="logo" aria-label="Lynkeus by Valentin Fundus"><b>LYNKEUS</b><small>by Valentin Fundus</small></div></a><p><a href="./">← Start</a></p><h1>Fonds</h1>
 <p class="mut">Änderungen zum Vorquartal aus den 13F-Meldungen an die SEC. Bis zu 45 Tage alt, nur US-notierte Werte. Keine Signale.</p>
-<div id="app">Lade …</div></main>
+<div id="stimmung"></div><div id="app">Lade …</div></main>
 <script>
 try{const t=localStorage.getItem('ta_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -33,4 +33,6 @@ ${f.top?`<h3>Größte Positionen</h3><table><tr><th>#</th><th>Aktie</th><th>Wert
 <h3>Alle Änderungen (${f.zeilen.length})</h3>${f.hinweis?`<p>${esc(f.hinweis)}</p>`:f.zeilen.length?`<table><tr><th>Änderung</th><th>Aktie</th><th>Stück</th><th>Wirkung</th><th>Jetzt</th></tr>${f.zeilen.map(z=>{const w=z.wirkung??0,auf=w>0;return `<tr><td class="${auf?'up':'dn'}">${z.was}</td><td>${aktie(z)}</td><td>${z.stueck==null?'':(z.stueck>0?'+':'')+pz(z.stueck,0)}</td><td class="${auf?'up':'dn'}">${(auf?'+':'')+(100*w).toLocaleString('de-DE',{maximumFractionDigits:1})}</td><td>${pz(z.anteil)}</td></tr>`}).join('')}</table>`:'<p>Keine Änderung der Stückzahlen zum Vorquartal.</p>'}</details>`).join('')+
 '<p class="mut">Gezeigt wird nur, was im 13F steht: US-notierte Aktien und Optionen, ohne Bargeld, Anleihen, Short-Positionen und Auslandsaktien. Wirkung: gehandelte Stückzahl zum Quartalsendkurs in Prozentpunkten des gemeldeten Depots. Jetzt: Gewicht am Quartalsende. Aktiensplits können als Aufstockung erscheinen. ★ steht in deiner Watchlist oder im Momentum-Depot.</p>'
 }).catch(()=>$.textContent='Noch keine Fonds-Daten geladen.');
+fetch('start.json?'+Date.now()).then(r=>r.json()).then(s=>{const a=s.stimmung;if(!a)return;const p=x=>(x>0?'+':'')+pz(x),k=x=>x>0?'up':'dn';
+document.getElementById('stimmung').innerHTML=`<a href="app.html#m=${encodeURIComponent(a.id)}" style="display:block;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0"><div class="mut">Stimmung Wachstumsaktien · Fonds ARKK von Cathie Wood · antippen für den Chart</div><b class="${k(a.sma50)}">${a.sma50>0?'Risikofreude':'Zurückhaltung'}</b> <span class="mut">${p(a.sma50)} zum 50-Tage-Schnitt · Tag ${p(a.tag)} · Monat ${p(a.monat)}</span></a>`}).catch(()=>{});
 </script></body></html>

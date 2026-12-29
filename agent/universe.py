@@ -21,7 +21,7 @@ FELDER = ["symbol", "name", "region", "sector", "index"]
 
 WIKI = {
     "GSPC.INDX": ["https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"],
-    "NDX.INDX": ["https://en.wikipedia.org/wiki/Nasdaq-100"],
+    "NDX.INDX": ["https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies", "https://en.wikipedia.org/wiki/Nasdaq-100"],
     "DJI.INDX": ["https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average"],
     "GDAXI.INDX": ["https://en.wikipedia.org/wiki/DAX", "https://de.wikipedia.org/wiki/DAX"],
     "MDAXI.INDX": ["https://en.wikipedia.org/wiki/MDAX", "https://de.wikipedia.org/wiki/MDAX"],
@@ -32,15 +32,18 @@ MINDEST = {"GSPC.INDX": 450, "NDX.INDX": 90, "DJI.INDX": 28, "GDAXI.INDX": 35, "
 # GICS-Sektoren (Wikipedia) auf die Yahoo-Bezeichnungen der Sektor-ETFs in config.yaml
 GICS = {"Information Technology": "Technology", "Financials": "Financial Services", "Health Care": "Healthcare",
         "Consumer Discretionary": "Consumer Cyclical", "Consumer Staples": "Consumer Defensive",
-        "Materials": "Basic Materials", "Communication Services": "Communication Services",
+        "Materials": "Basic Materials", "Telecommunications": "Communication Services", "Communication Services": "Communication Services",
         "Industrials": "Industrials", "Energy": "Energy", "Utilities": "Utilities", "Real Estate": "Real Estate"}
 
 TICKER_SPALTEN = ("symbol", "ticker", "kürzel", "börsenkürzel", "handelssymbol")
 NAME_SPALTEN = ("security", "company", "name", "unternehmen")
-SEKTOR_SPALTEN = ("gics sector", "sector", "industry", "prime standard sector", "branche", "sektor")
+SEKTOR_SPALTEN = ("gics sector", "icb industry", "sector", "industry", "prime standard sector", "branche", "sektor")
 
 
 ZUSATZ = "zusatz.csv"
+# Ersatz, falls die Wikipedia-Seite keine Tabelle liefert (Stand 29.12.2026)
+DOW = ("AAPL AMGN AMZN AXP BA CAT CRM CSCO CVX DIS GOOGL GS HD HON IBM JNJ JPM KO MCD MMM MRK MSFT NKE NVDA PG "
+       "SHW TRV UNH V WMT").split()
 
 
 def _lesen(pfad):
@@ -227,6 +230,9 @@ def _wiki(idx, region):
                 return out
         except Exception as e:
             print(f"    Nasdaq-Daten: {e.__class__.__name__}")
+    if idx == "DJI.INDX":
+        print("    Dow Jones aus der hinterlegten Liste")
+        return [{"code": c, "name": "", "sector": ""} for c in DOW]
     return None
 
 
@@ -259,7 +265,7 @@ def aktualisieren(cfg, pfad="universe.csv"):
                     if name not in neu[sym]["index"]:
                         neu[sym]["index"] += f"; {name}"
                     continue
-                neu[sym] = {"symbol": sym, "name": c["name"] or c["code"], "region": region,
+                neu[sym] = {"symbol": sym, "name": c["name"] or alt_sym.get(sym, {}).get("name") or c["code"], "region": region,
                             "sector": c["sector"] or alt_sym.get(sym, {}).get("sector", ""), "index": name}
             print(f"  {name}: {len(liste)} Werte")
     for u in alt:                                   # Indizes ohne neue Liste behalten
