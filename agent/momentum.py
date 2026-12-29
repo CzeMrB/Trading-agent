@@ -23,7 +23,6 @@ def lauf():
     n = mc["anzahl"]
     data.konfigurieren(cfg)
     signals.aktivieren(cfg)
-    data.LANG = True
     uni = universe.laden()
     st = json.load(open(STAND, encoding="utf-8")) if os.path.exists(STAND) else {
         "kasse": float(cfg["account"]["size_eur"]), "halten": {}, "stichtag": "", "orders": 0,
