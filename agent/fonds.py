@@ -11,6 +11,13 @@ from pathlib import Path
 LISTE = Path(__file__).with_name("fonds.csv")
 ZIEL = Path("docs/fonds.json")
 TOP = 10
+# Papiere der eigenen Gruppe sind keine Anlageentscheidung und zählen nicht mit.
+EIGENE = {"Pershing Square": "PERSHING SQUARE"}
+
+
+def ohne_eigene(pos, fonds):
+    anfang = EIGENE.get(fonds)
+    return {k: v for k, v in pos.items() if not (anfang and v[0].upper().startswith(anfang))}
 
 
 def get(url):
@@ -157,11 +164,14 @@ def fonds_daten(f, watch):
     out = {"name": f["name"], "web": f.get("web") or "", "sec_name": namen[cik], "stand": neu, "eingereicht": am, "aktuell": neu >= erwartet(),
            "link_meldung": f"{basis}/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{acc}-index.htm",
            "link_fonds": f"{basis}/cgi-bin/browse-edgar?action=getcompany&CIK={cik:010d}&type=13F"}
-    n = meldung(je[neu])
+    roh = meldung(je[neu])
+    n = ohne_eigene(roh, f["name"])
+    if len(n) < len(roh):
+        out["ohne_eigene"] = sum(v[2] for v in roh.values()) - sum(v[2] for v in n.values())
     out.update(positionen=len(n), wert=sum(v[2] for v in n.values()), top=groesste(n, watch))
     if alt not in je:
         return {**out, "hinweis": "Kein Vorquartal vorhanden, daher kein Vergleich.", "zeilen": []}
-    return {**out, "zeilen": aenderungen(meldung(je[alt]), n, watch)}
+    return {**out, "zeilen": aenderungen(ohne_eigene(meldung(je[alt]), f["name"]), n, watch)}
 
 
 def lauf():
