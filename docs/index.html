@@ -9,8 +9,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:1280px;margin:auto;padding:16px 16px 48px}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{font-size:20px;margin:0;font-weight:650}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:650;white-space:nowrap}
 h2{font-size:11px;color:var(--mut);margin:30px 0 10px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
 nav{display:flex;gap:6px}
 .pill{font:inherit;font-size:13px;background:none;color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
@@ -19,10 +19,10 @@ nav{display:flex;gap:6px}
 .up{color:var(--up)}.dn{color:var(--dn)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}
 .welt{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.welt .card:first-child{grid-column:1/-1}
+#roh .card:first-child{grid-column:1/-1}
 .welt b{display:block;font-size:20px;font-weight:650;margin-top:2px}
 .welt canvas{width:100%;height:34px;display:block;margin-top:6px}
-@media(min-width:900px){.welt{grid-template-columns:repeat(5,1fr)}.welt .card:first-child{grid-column:auto}}
+@media(min-width:900px){.welt{grid-template-columns:repeat(4,1fr)}#roh{grid-template-columns:repeat(5,1fr)}#roh .card:first-child{grid-column:auto}}
 .reihe{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
 #map{position:relative;width:100%;height:520px;border-radius:12px;overflow:hidden}
 @media(min-width:900px){#map{height:640px}}
@@ -42,9 +42,10 @@ a.zeile:last-child{border:0}
 <div class="mut" id="stand"></div>
 <h2>Globale Lage</h2><div class="welt" id="welt"><div class="card mut">Lade …</div></div>
 <div class="mut" id="regime" style="margin-top:10px"></div>
-<h2>Heatmap · heute</h2><div class="reihe" id="wahl"></div><div id="map"></div>
-<div id="info" class="mut">Kästchen antippen für Details.</div>
-<div class="mut">Farbe: Änderung zum Vortag in Heimatwährung, voll ab ±3 %. Größe: Handelsumsatz der letzten 20 Tage, nicht Börsenwert. Letzter Stand, nicht live.</div>
+<h2>Rohstoffe · in Euro</h2><div class="welt" id="roh"></div>
+<h2>Heatmap · heute</h2><div class="reihe" id="wahl"></div><div id="pfad" style="margin-bottom:8px"></div><div id="map"></div>
+<div id="info" class="mut"></div>
+<div class="mut">Farbe: Änderung zum Vortag in Heimatwährung, voll ab ±3 %. Größe: Handelsumsatz der letzten 20 Tage, nicht Börsenwert. Branchenwert: einfacher Durchschnitt. Asien ist eine eigene Auswahl. Letzter Stand, nicht live.</div>
 <h2>Papierdepots · ohne echtes Geld</h2><div class="zwei" id="depots"></div>
 <h2>Alerts</h2><div class="card" id="alerts"></div>
 </main>
@@ -63,9 +64,10 @@ function linie(cv,werte,farbe,basis){const r=devicePixelRatio||1,w=cv.clientWidt
  const alle=basis==null?werte:werte.concat(basis),lo=Math.min(...alle),hi=Math.max(...alle),y=v=>hi===lo?h/2:h-3-(v-lo)/(hi-lo)*(h-6),x=i=>werte.length<2?0:i/(werte.length-1)*w;
  if(basis!=null){g.strokeStyle=css('--line');g.setLineDash([4,4]);g.beginPath();g.moveTo(0,y(basis));g.lineTo(w,y(basis));g.stroke();g.setLineDash([])}
  if(werte.length<2)return;g.strokeStyle=farbe;g.lineWidth=1.8;g.lineJoin='round';g.beginPath();werte.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke()}
+function karten(liste,ziel,id){$(ziel).innerHTML=liste.map((w,i)=>`<div class="card"><div class="mut">${esc(w.name)}${w.zusatz?' · '+esc(w.zusatz):''}</div><b>${nf(w.kurs,w.kurs>1000?0:2)}${w.einheit?' '+w.einheit:''}</b><span class="${kl(w.tag)}">${pc(w.tag,2)}</span> <span class="mut" style="white-space:nowrap">Monat ${pc(w.monat)}</span><canvas id="${id}${i}"></canvas></div>`).join('');
+ liste.forEach((w,i)=>linie($('#'+id+i),w.linie,css(w.linie.at(-1)>=w.linie[0]?'--up':'--dn')))}
 function welt(){if(!S){$('#welt').innerHTML='<div class="card mut">Noch keine Daten.</div>';return}
- $('#welt').innerHTML=S.welt.map((w,i)=>`<div class="card"><div class="mut">${esc(w.name)}${w.zusatz?' · '+esc(w.zusatz):''}</div><b>${nf(w.kurs,w.kurs>1000?0:2)}${w.einheit?' '+w.einheit:''}</b><span class="${kl(w.tag)}">${pc(w.tag,2)}</span> <span class="mut" style="white-space:nowrap">Monat ${pc(w.monat)}</span><canvas id="w${i}"></canvas></div>`).join('');
- S.welt.forEach((w,i)=>linie($('#w'+i),w.linie,css(w.linie.at(-1)>=w.linie[0]?'--up':'--dn')));
+ karten(S.welt,'#welt','w');karten(S.rohstoffe||[],'#roh','r');
  $('#stand').textContent='Kurse vom '+S.welt.map(w=>w.datum).sort().at(-1).split('-').reverse().join('.')}
 /* Flächen proportional, möglichst quadratisch */
 function teile(items,x,y,w,h,out){if(!items.length)return;if(items.length===1){out.push([items[0],x,y,w,h]);return}
@@ -74,20 +76,27 @@ function teile(items,x,y,w,h,out){if(!items.length)return;if(items.length===1){o
  if(w>=h){teile(items.slice(0,i),x,y,w*f,h,out);teile(items.slice(i),x+w*f,y,w*(1-f),h,out)}
  else{teile(items.slice(0,i),x,y,w,h*f,out);teile(items.slice(i),x,y+h*f,w,h*(1-f),out)}}
 function farbe(t){const a=Math.min(1,Math.abs(t)/0.03),p=Math.round(12+68*a);return Math.abs(t)<0.0005?'var(--null)':`color-mix(in srgb,var(${t>0?'--up':'--dn'}) ${p}%,var(--card))`}
-let LISTE=[];
+let LISTE=[],offen=null,GRUPPEN=[];
+function kachel(x,y,w,h,t,titel,unter,klick,tip){const fs=Math.max(8,Math.min(18,w/(titel.length>6?titel.length*.62:4.6),h/2.8));
+ return `<div class="f" onclick="${klick}" title="${esc(tip)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${farbe(t)};font-size:${fs}px">${w>24&&h>13?`<span>${esc(titel)}</span>`:''}${w>34&&h>28?`<small>${unter}</small>`:''}</div>`}
 function karte(){const m=$('#map');if(!S){m.innerHTML='';return}const namen=Object.keys(S.karten);if(!S.karten[wahl])wahl=namen[0];
  $('#wahl').innerHTML=namen.map(n=>`<button class="pill ${n===wahl?'on':''}" onclick="nimm('${n}')">${n}</button>`).join('');
- LISTE=S.karten[wahl]||[];const gr={};LISTE.forEach((a,i)=>(gr[a.b]=gr[a.b]||[]).push({a,i,v:Math.sqrt(a.g)}));
- const bl=Object.entries(gr).map(([b,l])=>({b,l:l.sort((p,q)=>q.v-p.v),v:l.reduce((s,z)=>s+z.v,0)})).sort((p,q)=>q.v-p.v);
- const aussen=[];teile(bl,0,0,m.clientWidth,m.clientHeight,aussen);let html='';
- for(const [g,x,y,w,h] of aussen){const k=h>40&&w>40?14:0;if(k)html+=`<div class="kopf" style="left:${x}px;top:${y}px;width:${w}px">${esc(g.b)}</div>`;
-  const innen=[];teile(g.l,x,y+k,w,h-k,innen);
-  for(const [z,a,b,c,d] of innen){const fs=Math.max(8,Math.min(18,c/4.6,d/2.8));
-   html+=`<div class="f" onclick="info(${z.i})" title="${esc(z.a.n)} ${pc(z.a.t,2)}" style="left:${a}px;top:${b}px;width:${c}px;height:${d}px;background:${farbe(z.a.t)};font-size:${fs}px">${c>24&&d>13?`<span>${esc(z.a.k)}</span>`:''}${c>34&&d>28?`<small>${pc(z.a.t)}</small>`:''}</div>`}}
- m.innerHTML=html;
- const hoch=LISTE.filter(a=>a.t>0).length,tief=LISTE.filter(a=>a.t<0).length;$('#info').innerHTML=`<span>${hoch} im Plus, ${tief} im Minus. Kästchen antippen für Details.</span>`}
-function nimm(n){wahl=n;try{localStorage.setItem('ta_karte',n)}catch(e){}karte()}
-function tv(sym){const i=sym.lastIndexOf('.'),k=sym.slice(0,i).replace(/-/g,'.'),b=sym.slice(i+1);return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(b==='XETRA'?'XETR:'+k.replace(/\./g,'_'):k)}
+ LISTE=S.karten[wahl]||[];const gr={};LISTE.forEach((a,i)=>(gr[a.b]=gr[a.b]||[]).push({a,i}));
+ GRUPPEN=Object.entries(gr).map(([b,l])=>({b,l,t:l.reduce((s,z)=>s+z.a.t,0)/l.length,v:Math.sqrt(l.reduce((s,z)=>s+z.a.g,0))})).sort((p,q)=>q.v-p.v);
+ const g=GRUPPEN.find(x=>x.b===offen);if(!g)offen=null;
+ const items=g?g.l.map(z=>({...z,v:Math.sqrt(z.a.g)})).sort((p,q)=>q.v-p.v):GRUPPEN.map((x,i)=>({...x,i}));
+ const aus=[];teile(items,0,0,m.clientWidth,m.clientHeight,aus);
+ m.innerHTML=aus.map(([z,x,y,w,h])=>g?kachel(x,y,w,h,z.a.t,z.a.k.length>8||/^\d/.test(z.a.k)?z.a.n:z.a.k,pc(z.a.t),`info(${z.i})`,z.a.n+' '+pc(z.a.t,2))
+   :kachel(x,y,w,h,z.t,z.b,pc(z.t,2)+' · '+z.l.length,`auf(${z.i})`,z.b+' '+pc(z.t,2))).join('');
+ $('#pfad').innerHTML=g?`<button class="pill" onclick="zu()">← Alle Branchen</button> <b>${esc(g.b)}</b> <span class="${kl(g.t)}">${pc(g.t,2)}</span>`:'';
+ const l=g?g.l.map(z=>z.a):LISTE,hoch=l.filter(a=>a.t>0).length,tief=l.filter(a=>a.t<0).length;
+ $('#info').innerHTML=`<span>${hoch} im Plus, ${tief} im Minus. ${g?'Kästchen antippen für Details.':'Branche antippen, um die Einzelwerte zu sehen.'}</span>`}
+function auf(i){offen=GRUPPEN[i].b;karte()}
+function zu(){offen=null;karte()}
+function nimm(n){wahl=n;offen=null;try{localStorage.setItem('ta_karte',n)}catch(e){}karte()}
+const BOERSE={XETRA:'XETR',DE:'XETR',PA:'EURONEXT',AS:'EURONEXT',BR:'EURONEXT',LS:'EURONEXT',MI:'MIL',MC:'BME',HE:'OMXHEX',IR:'EURONEXT',T:'TSE',HK:'HKEX',KS:'KRX',TW:'TWSE',NS:'NSE'};
+function tv(sym){const i=sym.lastIndexOf('.');let k=sym.slice(0,i).replace(/-/g,'.'),b=sym.slice(i+1);if(b==='US')return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(k);
+ if(b==='XETRA'||b==='DE')k=k.replace(/\./g,'_');if(b==='HK')k=k.replace(/^0+/,'');return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent((BOERSE[b]||b)+':'+k)}
 function info(i){const a=LISTE[i],da=D&&D.regionen.some(r=>r.watch.some(w=>w.symbol===a.s&&w.chart));
  $('#info').innerHTML=`<span style="color:var(--fg);font-size:14px"><b>${esc(a.n)}</b> <span class="${kl(a.t)}">${pc(a.t,2)}</span></span><span>${da?`<a class="pill" href="app.html#w=${encodeURIComponent(a.s)}">Chart</a> `:''}<a class="pill" href="${tv(a.s)}" target="_blank" rel="noopener">TradingView ↗</a></span>`}
 function depots(){const out=[],pp=D&&D.journal&&D.journal.papier,v=D&&D.journal&&D.journal.verlauf;

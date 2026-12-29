@@ -3,16 +3,41 @@
 Heatmap: Tagesänderung in der Heimatwährung, Kästchengröße nach Handelsumsatz der letzten 20 Tage
 (Börsenwerte gibt es kostenlos nicht zuverlässig).
 """
+import io
 import json
 import re
 
+import pandas as pd
+import requests
 import yaml
 
-from . import data, fx, universe
+from . import data, universe
 
 GLOBAL = [("MSCI World", "EUNL.DE", "€", "ETF"), ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
-          ("Gold", "4GLD.DE", "€", "je Gramm"), ("Bitcoin", "BTC-EUR", "€", "")]
-INDIZES = ["DAX", "MDAX", "SDAX", "S&P 500"]      # Nasdaq-100 und Dow sind in der Liste nicht vollständig getrennt
+          ("Bitcoin", "BTC-EUR", "€", "")]
+# Name, Symbol, Zusatz, notiert in US-Dollar
+ROHSTOFFE = [("Gold", "4GLD.DE", "je Gramm", False), ("Silber", "SI=F", "je Unze", True),
+             ("Öl Brent", "BZ=F", "je Fass", True), ("Erdgas Europa", "TTF=F", "je MWh", False),
+             ("Kupfer", "HG=F", "je Pfund", True)]
+INDIZES = ["DAX", "MDAX", "SDAX", "S&P 500"]      # aus dem Aktienuniversum
+STOXX_URL = "https://en.wikipedia.org/wiki/EURO_STOXX_50"
+
+# Asien: eigene Auswahl großer Aktien, kein Index. Kürzel wie bei Yahoo.
+ASIEN = {
+    "Technik": "2330.TW:TSMC 2317.TW:Foxconn 2454.TW:MediaTek 005930.KS:Samsung 000660.KS:SK-Hynix 6758.T:Sony "
+               "8035.T:Tokyo-Electron 6857.T:Advantest 6861.T:Keyence INFY.NS:Infosys TCS.NS:TCS 1810.HK:Xiaomi",
+    "Kommunikation & Medien": "0700.HK:Tencent 035420.KS:Naver 9984.T:SoftBank 9432.T:NTT 0941.HK:China-Mobile "
+                              "BHARTIARTL.NS:Bharti-Airtel 7974.T:Nintendo",
+    "Konsum": "9988.HK:Alibaba 3690.HK:Meituan 9618.HK:JD.com 7203.T:Toyota 7267.T:Honda 005380.KS:Hyundai "
+              "1211.HK:BYD 9983.T:Fast-Retailing HINDUNILVR.NS:Hindustan-Unilever ITC.NS:ITC",
+    "Finanzen": "8306.T:Mitsubishi-UFJ 8316.T:Sumitomo-Mitsui 1398.HK:ICBC 0939.HK:China-Construction-Bank "
+                "2318.HK:Ping-An 1299.HK:AIA HDFCBANK.NS:HDFC-Bank ICICIBANK.NS:ICICI-Bank 2881.TW:Fubon",
+    "Industrie": "6501.T:Hitachi 8058.T:Mitsubishi-Corp 7011.T:Mitsubishi-Heavy 6098.T:Recruit LT.NS:Larsen-Toubro",
+    "Gesundheit": "4502.T:Takeda 4568.T:Daiichi-Sankyo 207940.KS:Samsung-Biologics SUNPHARMA.NS:Sun-Pharma",
+    "Versorger & Energie": "RELIANCE.NS:Reliance 0883.HK:CNOOC 0857.HK:PetroChina 373220.KS:LG-Energy",
+}
+# Umrechnung des Handelsumsatzes in US-Dollar, damit die Kästchen vergleichbar sind
+DEVISEN = {"T": "JPY=X", "HK": "HKD=X", "KS": "KRW=X", "TW": "TWD=X", "NS": "INR=X"}
 BRANCHEN = [("Technik", r"tech|software|semicon|\bIT\b|information|computer"),
             ("Gesundheit", r"health|pharm|biotech|medical"),
             ("Finanzen", r"financ|bank|insur|invest|equity|holding"),
@@ -38,43 +63,90 @@ def reihe(sym):
     return df
 
 
+def karte_eintrag(sym, name, gruppe, faktor=1.0):
+    df = reihe(sym)
+    if df is None:
+        return None
+    c = df["close"]
+    umsatz = float((c * df["volume"]).iloc[-20:].mean()) * faktor
+    if not umsatz > 0:
+        return None
+    kurz = sym.rsplit(".", 1)[0]
+    return {"s": sym, "k": kurz, "n": name or kurz, "b": gruppe,
+            "t": round(float(c.iloc[-1] / c.iloc[-2] - 1), 4), "g": round(umsatz / 1e6, 2),
+            "d": str(df.index[-1].date())}
+
+
+def stoxx():
+    """Mitglieder des Euro Stoxx 50 aus Wikipedia: (Yahoo-Kürzel, Name, Branche)."""
+    r = requests.get(STOXX_URL, headers={"User-Agent": "Mozilla/5.0 (trading-agent, privat)"}, timeout=30)
+    r.raise_for_status()
+    for t in pd.read_html(io.StringIO(r.text)):
+        spalten = {str(c).lower(): c for c in t.columns}
+        if "ticker" in spalten and "name" in spalten and len(t) >= 45:
+            sektor = next((spalten[k] for k in spalten if "sector" in k or "industry" in k), None)
+            return [(str(z[spalten["ticker"]]).strip(), str(z[spalten["name"]]).strip(),
+                     branche(str(z[sektor]) if sektor is not None else "")) for _, z in t.iterrows()]
+    raise ValueError("keine passende Tabelle")
+
+
+def werte(name, c, einheit, zusatz, datum):
+    return {"name": name, "kurs": float(c.iloc[-1]), "einheit": einheit, "zusatz": zusatz,
+            "tag": float(c.iloc[-1] / c.iloc[-2] - 1), "monat": float(c.iloc[-1] / c.iloc[-22] - 1),
+            "datum": str(datum), "linie": [round(float(x), 3) for x in c.iloc[-60:]]}
+
+
 def lauf():
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     data.konfigurieren(cfg)
     uni = universe.laden()
-    data.vorladen([g[1] for g in GLOBAL] + [u["symbol"] for u in uni])
-    welt = []
+    try:
+        europa = stoxx()
+    except Exception as e:
+        print(f"Euro Stoxx 50 nicht geladen: {e.__class__.__name__} {e}")
+        europa = []
+    asien = [(t.split(":")[0], t.split(":")[1].replace("-", " "), g) for g, z in ASIEN.items() for t in z.split()]
+    data.vorladen([g[1] for g in GLOBAL] + [g[1] for g in ROHSTOFFE] + ["EURUSD=X", *DEVISEN.values()]
+                  + [u["symbol"] for u in uni] + [x[0] for x in europa + asien])
+    welt, rohstoffe = [], []
     for name, sym, einheit, zusatz in GLOBAL:
         df = reihe(sym)
-        if df is None:
+        if df is not None:
+            welt.append(werte(name, df["close"], einheit, zusatz, df.index[-1].date()))
+    kurs_usd = reihe("EURUSD=X")
+    for name, sym, zusatz, in_usd in ROHSTOFFE:
+        df = reihe(sym)
+        if df is None or (in_usd and kurs_usd is None):
             continue
         c = df["close"]
-        welt.append({"name": name, "kurs": float(c.iloc[-1]), "einheit": einheit, "zusatz": zusatz,
-                     "tag": float(c.iloc[-1] / c.iloc[-2] - 1), "monat": float(c.iloc[-1] / c.iloc[-22] - 1),
-                     "datum": str(df.index[-1].date()), "linie": [round(float(x), 2) for x in c.iloc[-60:]]})
+        if in_usd:
+            c = c / kurs_usd["close"].reindex(c.index.union(kurs_usd.index)).ffill().bfill().reindex(c.index)
+        rohstoffe.append(werte(name, c, "€", zusatz, df.index[-1].date()))
+
     karten = {i: [] for i in INDIZES}
     for u in uni:
         teile = [t.strip() for t in (u.get("index") or "").split(";")]
-        if not any(t in karten for t in teile):
-            continue
-        df = reihe(u["symbol"])
-        if df is None:
-            continue
-        c = df["close"]
-        umsatz = float((c * df["volume"]).iloc[-20:].mean())
-        if not umsatz > 0:
-            continue
-        kurz = u["symbol"].rsplit(".", 1)[0]
-        e = {"s": u["symbol"], "k": kurz, "n": u.get("name") or kurz, "b": branche(u.get("sector")),
-             "t": round(float(c.iloc[-1] / c.iloc[-2] - 1), 4), "g": round(umsatz / 1e6, 2),
-             "d": str(df.index[-1].date())}
-        for t in teile:
-            if t in karten:
-                karten[t].append(e)
+        if any(t in karten for t in teile):
+            e = karte_eintrag(u["symbol"], u.get("name"), branche(u.get("sector")))
+            for t in teile:
+                if e and t in karten:
+                    karten[t].append(e)
+    karten["Euro Stoxx 50"] = [e for e in (karte_eintrag(*x) for x in europa) if e]
+    devisen = {}
+    for ende, sym in DEVISEN.items():
+        df = reihe(sym)
+        if df is not None:
+            devisen[ende] = 1 / float(df["close"].iloc[-1])
+    karten["Asien"] = [e for e in (karte_eintrag(s, n, g, devisen[s.rsplit(".", 1)[1]]) for s, n, g in asien
+                                   if s.rsplit(".", 1)[1] in devisen) if e]
     data.meta_speichern()
-    json.dump({"welt": welt, "karten": {k: v for k, v in karten.items() if v}},
+    json.dump({"welt": welt, "rohstoffe": rohstoffe, "karten": {k: v for k, v in karten.items() if v}},
               open("docs/start.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print("Startseite: " + ", ".join(f"{k} {len(v)}" for k, v in karten.items()) + f", {len(welt)} globale Werte")
+    print("Startseite: " + ", ".join(f"{k} {len(v)}" for k, v in karten.items())
+          + f", {len(welt)} globale Werte, {len(rohstoffe)} Rohstoffe")
+    fehlt = [s for s, _, _ in asien + europa if not any(e["s"] == s for e in karten["Asien"] + karten["Euro Stoxx 50"])]
+    if fehlt:
+        print("Ohne Daten: " + " ".join(fehlt))
 
 
 if __name__ == "__main__":
