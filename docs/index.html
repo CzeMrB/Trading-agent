@@ -24,8 +24,8 @@ nav{display:flex;gap:6px}
 .welt canvas{width:100%;height:34px;display:block;margin-top:6px}
 @media(min-width:900px){.welt{grid-template-columns:repeat(4,1fr)}#roh{grid-template-columns:repeat(5,1fr)}#roh .card:first-child{grid-column:auto}}
 .reihe{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
-#map{position:relative;width:100%;height:520px;border-radius:12px;overflow:hidden}
-@media(min-width:900px){#map{height:640px}}
+#map{position:relative;width:100%;height:360px;border-radius:12px;overflow:hidden}
+@media(min-width:900px){#map{height:480px}}
 .f{position:absolute;overflow:hidden;border:1px solid var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--fg);line-height:1.15;text-align:center}
 .f span{font-weight:650}.f small{opacity:.85}
 .kopf{position:absolute;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);white-space:nowrap;overflow:hidden;padding:0 3px}
@@ -48,7 +48,7 @@ a.zeile:last-child{border:0}
 <h2>Globale Lage</h2><div class="welt" id="welt"><div class="card mut">Lade …</div></div>
 <div class="mut" id="regime" style="margin-top:10px"></div>
 <h2>Rohstoffe · in Euro</h2><div class="welt" id="roh"></div>
-<h2>Heatmap · heute</h2><div class="reihe" id="wahl"></div><div id="pfad" style="margin-bottom:8px"></div><div id="map"></div>
+<h2>Heatmap · heute</h2><div class="reihe" id="wahl"></div><div class="reihe" id="teil"></div><div id="pfad" style="margin-bottom:8px"></div><div id="map"></div>
 <div id="info" class="mut"></div>
 <div class="mut">Farbe: Änderung zum Vortag in Heimatwährung, voll ab ±3 %. Größe: Handelsumsatz der letzten 20 Tage, nicht Börsenwert. Branchenwert: einfacher Durchschnitt. Asien ist eine eigene Auswahl. Letzter Stand, nicht live.</div>
 <h2>Papierdepots · ohne echtes Geld</h2><div class="zwei" id="depots"></div>
@@ -59,8 +59,9 @@ const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentEl
 const nf=(x,n=2)=>x==null||isNaN(x)?'–':Number(x).toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
 const pc=(x,n=1)=>x==null?'–':(x>0?'+':'')+nf(100*x,n)+' %',kl=x=>x>0?'up':x<0?'dn':'';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S=null,D=null,MO=null,wahl='DAX';
-try{const t=localStorage.getItem('ta_theme');if(t)document.documentElement.dataset.theme=t;wahl=localStorage.getItem('ta_karte')||'DAX'}catch(e){}
+let S=null,D=null,MO=null,wahl='Deutschland',teil='Alle';
+const REGIONEN={Deutschland:['DAX','MDAX','SDAX'],USA:['S&P 500','Dow Jones','Nasdaq-100'],Europa:['Euro Stoxx 50'],Asien:['Asien']};
+try{const t=localStorage.getItem('ta_theme');if(t)document.documentElement.dataset.theme=t;wahl=localStorage.getItem('ta_karte')||'Deutschland';teil=localStorage.getItem('ta_index')||'Alle'}catch(e){}
 function dunkel(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
 function ansicht(){const t=dunkel()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('ta_theme',t)}catch(e){}alles()}
 const hole=f=>fetch(f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -84,9 +85,12 @@ function farbe(t){const a=Math.min(1,Math.abs(t)/0.03),p=Math.round(dunkel()?62+
 let LISTE=[],offen=null,GRUPPEN=[];
 function kachel(x,y,w,h,t,titel,unter,klick,tip){const fs=Math.max(8,Math.min(18,w/(titel.length>6?titel.length*.62:4.6),h/2.8));
  return `<div class="f" onclick="${klick}" title="${esc(tip)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${farbe(t)};font-size:${fs}px">${w>24&&h>13?`<span>${esc(titel)}</span>`:''}${w>34&&h>28?`<small>${unter}</small>`:''}</div>`}
-function karte(){const m=$('#map');if(!S){m.innerHTML='';return}const namen=Object.keys(S.karten);if(!S.karten[wahl])wahl=namen[0];
- $('#wahl').innerHTML=namen.map(n=>`<button class="pill ${n===wahl?'on':''}" onclick="nimm('${n}')">${n}</button>`).join('');
- LISTE=S.karten[wahl]||[];const gr={};LISTE.forEach((a,i)=>(gr[a.b]=gr[a.b]||[]).push({a,i}));
+function karte(){const m=$('#map');if(!S){m.innerHTML='';return}const da=n=>REGIONEN[n].filter(i=>S.karten[i]),namen=Object.keys(REGIONEN).filter(n=>da(n).length);if(!namen.includes(wahl))wahl=namen[0];
+ const idx=da(wahl);if(!idx.includes(teil))teil='Alle';
+ const knopf=(n,an,f)=>`<button class="pill ${an?'on':''}" onclick="${f}('${n}')">${n}</button>`;
+ $('#wahl').innerHTML=namen.map(n=>knopf(n,n===wahl,'nimm')).join('');
+ $('#teil').innerHTML=idx.length>1?['Alle',...idx].map(n=>knopf(n,n===teil,'nimmIndex')).join(''):'';
+ LISTE=[...new Map((teil==='Alle'?idx:[teil]).flatMap(i=>S.karten[i]).map(a=>[a.s,a])).values()];const gr={};LISTE.forEach((a,i)=>(gr[a.b]=gr[a.b]||[]).push({a,i}));
  GRUPPEN=Object.entries(gr).map(([b,l])=>({b,l,t:l.reduce((s,z)=>s+z.a.t,0)/l.length,v:Math.sqrt(l.reduce((s,z)=>s+z.a.g,0))})).sort((p,q)=>q.v-p.v);
  const g=GRUPPEN.find(x=>x.b===offen);if(!g)offen=null;
  const items=g?g.l.map(z=>({...z,v:Math.sqrt(z.a.g)})).sort((p,q)=>q.v-p.v):GRUPPEN.map((x,i)=>({...x,i}));
@@ -98,7 +102,8 @@ function karte(){const m=$('#map');if(!S){m.innerHTML='';return}const namen=Obje
  $('#info').innerHTML=`<span>${hoch} im Plus, ${tief} im Minus. ${g?'Kästchen antippen für Details.':'Branche antippen, um die Einzelwerte zu sehen.'}</span>`}
 function auf(i){offen=GRUPPEN[i].b;karte()}
 function zu(){offen=null;karte()}
-function nimm(n){wahl=n;offen=null;try{localStorage.setItem('ta_karte',n)}catch(e){}karte()}
+function nimm(n){wahl=n;teil='Alle';offen=null;try{localStorage.setItem('ta_karte',n);localStorage.setItem('ta_index',teil)}catch(e){}karte()}
+function nimmIndex(n){teil=n;offen=null;try{localStorage.setItem('ta_index',n)}catch(e){}karte()}
 const BOERSE={XETRA:'XETR',DE:'XETR',PA:'EURONEXT',AS:'EURONEXT',BR:'EURONEXT',LS:'EURONEXT',MI:'MIL',MC:'BME',HE:'OMXHEX',IR:'EURONEXT',T:'TSE',HK:'HKEX',KS:'KRX',TW:'TWSE',NS:'NSE'};
 function tv(sym){const i=sym.lastIndexOf('.');let k=sym.slice(0,i).replace(/-/g,'.'),b=sym.slice(i+1);if(b==='US')return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(k);
  if(b==='XETRA'||b==='DE')k=k.replace(/\./g,'_');if(b==='HK')k=k.replace(/^0+/,'');return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent((BOERSE[b]||b)+':'+k)}

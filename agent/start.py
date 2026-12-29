@@ -19,7 +19,7 @@ GLOBAL = [("MSCI World", "EUNL.DE", "€", "ETF"), ("S&P 500", "^GSPC", "", "Ind
 ROHSTOFFE = [("Gold", "4GLD.DE", "je Gramm", False), ("Silber", "SI=F", "je Unze", True),
              ("Öl Brent", "BZ=F", "je Fass", True), ("Erdgas Europa", "TTF=F", "je MWh", False),
              ("Kupfer", "HG=F", "je Pfund", True)]
-INDIZES = ["DAX", "MDAX", "SDAX", "S&P 500"]      # aus dem Aktienuniversum
+INDIZES = ["DAX", "MDAX", "SDAX", "S&P 500", "Dow Jones", "Nasdaq-100"]      # aus dem Aktienuniversum
 STOXX_URL = "https://en.wikipedia.org/wiki/EURO_STOXX_50"
 
 # Asien: eigene Auswahl großer Aktien, kein Index. Kürzel wie bei Yahoo.
