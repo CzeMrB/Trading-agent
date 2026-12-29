@@ -73,7 +73,10 @@ def paare(d):
 def aktuell(d):
     """(aktive Setups, heutige Auslöser, passende Paare) am letzten Handelstag."""
     s, t, p = paare(d)
-    aktiv = [x for x in s.columns if s[x].iloc[-1]]
-    trig = [x for x in t.columns if t[x].iloc[-1]]
-    treffer = [tuple(x.split("|")) for x in p.columns if p[x].iloc[-1]]
+    treffer = [tuple(x.split("|")) for x in p.columns if x != "keine" and p[x].iloc[-1]]
+    # Nur Muster und Auslöser, die in config.yaml aktiv sind. Ein Setup von gestern zählt mit,
+    # wenn heute sein Auslöser kommt (so rechnet auch der Backtest).
+    aktiv = [x for x in s.columns if PAARE.get(x) and (s[x].iloc[-1] or any(su == x for su, _ in treffer))]
+    erlaubt = {tr for x in aktiv for tr in PAARE[x]}
+    trig = [x for x in t.columns if x in erlaubt and t[x].iloc[-1]]
     return aktiv, trig, treffer

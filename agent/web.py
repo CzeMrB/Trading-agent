@@ -8,8 +8,7 @@ import pandas as pd
 from . import depot, signals
 
 PFAD = "docs/data.json"
-SPALTEN = ["open", "high", "low", "close", "volume", "bb_up", "bb_lo", "sma50", "sma200",
-           "rsi", "macd", "macd_sig", "stoch_k", "stoch_d", "cloud_top", "cloud_bot"]
+SPALTEN = ["open", "high", "low", "close", "volume", "vol20", "sma20", "sma50", "sma200", "hoch20", "rsi"]
 
 
 def _p(x, n=4):
@@ -75,6 +74,16 @@ def verlauf(trades, start):
     return {"d": [x.strftime("%Y-%m-%d") for x in summe.index], "stand": [round(start + float(v), 2) for v in summe]}
 
 
+def regeln(cfg):
+    """Die heute gültigen Parameter, für die Anzeige auf der Handy-Seite."""
+    p, d, a = cfg.get("plan") or {}, cfg.get("depot") or {}, cfg["account"]
+    return {"muster": [x.replace("|", " + ") for x in (cfg.get("signals") or {}).get("pairs") or signals.STANDARD],
+            "depot": a["size_eur"], "risiko": a["risk_pct"], "position": a["max_position_pct"],
+            "stop_atr": p.get("atr_mult"), "exit": p.get("exit", "ziel"), "trail_atr": p.get("trail_atr", 3.0),
+            "gesamt": d.get("max_risiko_gesamt_pct"), "branche": d.get("max_risiko_sektor_pct"),
+            "branche_wert": d.get("max_wert_sektor_pct"), "start": (cfg.get("journal") or {}).get("start")}
+
+
 def schreiben(ergebnisse, jr, stats, regionen, papier=None, frames=None, cfg=None, max_watch=60, max_charts=25):
     try:
         alt = json.load(open(PFAD, encoding="utf-8"))
@@ -98,5 +107,6 @@ def schreiben(ergebnisse, jr, stats, regionen, papier=None, frames=None, cfg=Non
         trades = trade_verlaeufe(jr, frames or {}, cfg, (alt.get("journal") or {}).get("trades") or {})
         out["journal"]["trades"] = trades
         out["journal"]["verlauf"] = verlauf(trades, cfg["account"]["size_eur"])
+        out["regeln"] = regeln(cfg)
     os.makedirs(os.path.dirname(PFAD), exist_ok=True)
     json.dump(out, open(PFAD, "w", encoding="utf-8"), ensure_ascii=False, default=str)

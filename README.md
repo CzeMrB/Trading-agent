@@ -10,6 +10,8 @@ Arbeitet wie ein Profi von oben nach unten, alle Beträge in Euro:
 6. **Depotsteuerung**: offenes Risiko aller Positionen höchstens 4 % des Depots, je Branche höchstens 2 % und höchstens 25 % des Depots investiert (`depot:` in config.yaml). Die stärksten Aktien kommen zuerst.
 7. **Journal**: jeder Alert wird automatisch bis Stop oder Ziel verfolgt (höchstens 30 Handelstage bei festem Ziel, 120 bei nachgezogenem Stop) und in R ausgewertet. Freitags kommt eine Wochenbilanz.
 
+Das Papierdepot wurde am 29.12.2026 neu gestartet. Die Trades nach den alten Regeln liegen unter `data/archiv/`.
+
 ## Datenquellen (kostenlos)
 - Kurse und Fundamentaldaten: Yahoo Finance über die Bibliothek yfinance (inoffiziell, für den privaten Gebrauch, kann zeitweise gedrosselt werden)
 - Indexlisten: Wikipedia, wöchentlich
