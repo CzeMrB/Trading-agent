@@ -1,0 +1,14 @@
+{
+ "kasse": 5000.0,
+ "halten": {},
+ "stichtag": "",
+ "orders": 0,
+ "verlauf": [
+  {
+   "d": "2026-12-24",
+   "wert": 5000.0,
+   "sp": 0.0
+  }
+ ],
+ "protokoll": []
+}
