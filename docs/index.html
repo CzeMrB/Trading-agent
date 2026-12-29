@@ -51,7 +51,7 @@ header{justify-content:flex-start}@media(min-width:700px){header nav{width:auto;
 </style><script src="depot.js"></script></head><body><main>
 <header><h1 class="logo" aria-label="Lynkeus by Valentin Fundus"><b>LYNKEUS</b><small>by Valentin Fundus</small></h1><div class="leit">Er sah, was unter der Oberfläche lag.</div><nav><a class="pill" href="app.html">Watchlist</a><a class="pill" href="app.html#depots">Depots</a><a class="pill" href="fonds.html">Fonds</a><button class="pill" onclick="ansicht()" aria-label="Hell oder dunkel">◐</button></nav></header>
 <div class="mut" id="stand"></div>
-<h2>Globale Lage</h2><div class="welt" id="welt"><div class="card mut">Lade …</div></div>
+<h2>Globale Lage <span id="signal"></span></h2><div class="welt" id="welt"><div class="card mut">Lade …</div></div>
 <div class="mut" id="regime" style="margin-top:10px"></div>
 <h2>Rohstoffe · in Euro</h2><div class="card tipp" id="rohkopf" onclick="rohAuf()"></div><div class="welt" id="roh" style="display:none;margin-top:10px"></div>
 <h2>Heatmap · heute</h2><div class="reihe" id="wahl"></div><div class="reihe" id="teil"></div><div id="pfad" style="margin-bottom:8px"></div><div id="map"></div>
@@ -81,12 +81,17 @@ function linie(cv,werte,farbe,basis){const r=devicePixelRatio||1,w=cv.clientWidt
 function karten(liste,ziel,id){$(ziel).innerHTML=liste.map((w,i)=>`<a class="card" href="${w.id?'app.html#m='+encodeURIComponent(w.id):'#'}"><div class="mut">${esc(w.name)}${w.zusatz?' · '+esc(w.zusatz):''}</div><b>${nf(w.kurs,w.kurs>1000?0:2)}${w.einheit?' '+w.einheit:''}</b><span class="${kl(w.tag)}">${pc(w.tag,2)}</span> <span class="mut" style="white-space:nowrap">Monat ${pc(w.monat)}</span><canvas id="${id}${i}"></canvas></a>`).join('');
  liste.forEach((w,i)=>linie($('#'+id+i),w.linie,css(w.linie.at(-1)>=w.linie[0]?'--up':'--dn')))}
 function welt(){if(!S){$('#welt').innerHTML='<div class="card mut">Noch keine Daten.</div>';return}
- karten(S.welt,'#welt','w');rohstoffe();
+ karten(S.welt,'#welt','w');rohstoffe();signal();
  $('#stand').textContent='Kurse vom '+S.welt.map(w=>w.datum).sort().at(-1).split('-').reverse().join('.')}
 function rohstoffe(){const r=S.rohstoffe||[];
  $('#rohkopf').innerHTML=`<div style="display:flex;justify-content:space-between"><b>Rohstoffe</b><span class="mut">${rohOffen?'zuklappen ▲':'aufklappen ▼'}</span></div><div class="mut">${r.map(w=>`<span style="white-space:nowrap;margin-right:10px">${esc(w.name)} <span class="${kl(w.tag)}">${pc(w.tag)}</span></span>`).join(' ')}</div>`;
  $('#roh').style.display=rohOffen?'':'none';if(rohOffen)karten(r,'#roh','r')}
 function rohAuf(){rohOffen=!rohOffen;rohstoffe()}
+/* Ein Zeichen für alle Börsen: wie viele Indizes liegen über ihrem 50- und 200-Tage-Schnitt */
+function signal(){hole('maerkte.json').then(m=>{if(!m)return;const l=S.welt.filter(w=>w.id!=='BTC-EUR'&&m[w.id]&&m[w.id].sma200!=null),n=l.length;if(!n)return;
+ const lang=l.filter(w=>m[w.id].sma200>0).length,kurz=l.filter(w=>m[w.id].sma50>0).length,
+ [gesicht,wort]=lang>=.7*n&&kurz>=.6*n?['😊','aufwärts']:lang<=.4*n||(lang<.7*n&&kurz<=.3*n)?['😠','abwärts']:['😐','gemischt'];
+ $('#signal').innerHTML=`<span style="font-size:26px;vertical-align:middle;letter-spacing:0">${gesicht}</span> <span style="text-transform:none;letter-spacing:0">${wort} · ${lang} von ${n} über dem 200-Tage-Schnitt, ${kurz} über dem 50er</span>`})}
 /* Flächen proportional, möglichst quadratisch */
 function teile(items,x,y,w,h,out){if(!items.length)return;if(items.length===1){out.push([items[0],x,y,w,h]);return}
  const sum=items.reduce((a,b)=>a+b.v,0);let acc=0,i=0;while(i<items.length-1&&acc+items[i].v/2<sum/2){acc+=items[i].v;i++}
