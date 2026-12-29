@@ -12,6 +12,11 @@ summary{cursor:pointer;font-size:13px;color:var(--mut);margin-top:8px;padding:4p
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,sans-serif}
 main{max-width:760px;margin:auto;padding:12px 16px 40px}
+.tv{display:inline-block;text-decoration:none;font-size:14px;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:6px 14px;margin-top:8px;font-weight:600}
+.spalten>div{min-width:0}
+@media(min-width:1000px){main{max-width:1500px;padding:16px 28px 40px}.spalten{display:grid;gap:18px;align-items:start}
+.spalten.start{grid-template-columns:minmax(360px,440px) 1fr}.spalten.start .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.spalten.start .wl .card{margin:0}
+.spalten.detail{grid-template-columns:1fr minmax(320px,380px);margin-top:10px}.spalten.detail .haupt{order:1}.spalten.detail .info{order:2}}
 h1{font-size:19px;margin:6px 0 2px}
 h2{font-size:12px;color:var(--mut);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.06em}
 .mut{color:var(--mut);font-size:13px}
@@ -58,22 +63,24 @@ function home(){
  const sek=r.sektoren.map(s=>`<div class="comp"><span>${esc(s.name)}</span><div><div class="bar"><i style="width:${s.perz}%"></i></div><div class="mut">${esc(s.quelle)}</div></div><b>${s.perz}</b></div>`).join('');
  const al=r.watch.filter(w=>w.alert),wl=r.watch.map((w,i)=>`<div class="card w ${w.alert?'al':''}" onclick="show(${i})"><div class="row"><b>${esc(w.name)}</b><span><span class="note">${w.note}</span> ${w.score}</span></div><div class="mut">${esc(w.symbol)} · ${eur(w.kurs)} · RS ${w.rs}${w.rs_steigt?' ↑':''} · Fund. ${w.fund==null?'–':nf(w.fund,1)+'/10'}</div>${w.alert?'<span class="tag alert">Alert</span>':''}${w.setups.map(s=>`<span class="tag">${esc(s.name)}</span>`).join('')}${w.paare.map(p=>`<span class="tag">${esc(p[1])}</span>`).join('')}${w.gesperrt?`<div class="mut warn">Kein Alert: ${esc(w.gesperrt)}</div>`:''}</div>`).join('');
  $('#app').innerHTML=`<h1>Trading-Agent</h1><div class="mut">Stand ${esc(r.stand)}</div>${tabs()}
- <div class="card"><div class="row"><div><div class="mut">Regime ${r.region}</div><div class="big">${g.score}<span class="mut" style="font-size:15px">/100</span></div></div><div style="text-align:right"><b class="${col}">${esc(g.stufe)}</b><div class="mut">Risiko-Faktor ${nf(g.faktor)}</div></div></div>${comps}${g.fehlend.length?`<div class="mut warn">Fehlend: ${g.fehlend.join(', ')}</div>`:''}</div>
+ <div class="spalten start"><div><div class="card"><div class="row"><div><div class="mut">Regime ${r.region}</div><div class="big">${g.score}<span class="mut" style="font-size:15px">/100</span></div></div><div style="text-align:right"><b class="${col}">${esc(g.stufe)}</b><div class="mut">Risiko-Faktor ${nf(g.faktor)}</div></div></div>${comps}${g.fehlend.length?`<div class="mut warn">Fehlend: ${g.fehlend.join(', ')}</div>`:''}</div>
  <h2>Sektoren nach relativer Stärke</h2><div class="card">${sek||'<span class="mut">keine Sektorangaben</span>'}</div>
- ${regeln()}<h2>Watchlist · ${r.watch.length} Werte · ${al.length} Alerts</h2>${wl||'<div class="card mut">Heute erfüllt kein Wert die Bedingungen.</div>'}
+ ${regeln()}</div><div><h2>Watchlist · ${r.watch.length} Werte · ${al.length} Alerts</h2><div class="wl">${wl||'<div class="card mut">Heute erfüllt kein Wert die Bedingungen.</div>'}</div></div></div>
  <p class="mut">Universum ${r.n} Werte${Object.keys(r.raus).length?', aussortiert: '+Object.entries(r.raus).map(([k,v])=>v+' '+k).join(', '):''}. Filter und Pläne, keine Anlageberatung.</p>`;
  scrollTo(0,0);
 }
+function tvLink(sym){const i=sym.lastIndexOf('.'),k=sym.slice(0,i).replace(/-/g,'.'),b=sym.slice(i+1);
+ const s=b==='XETRA'?'XETR:'+k.replace(/\./g,'_'):k;return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(s)}
 function show(i){
  view='detail';const w=D.regionen[R].watch[i],p=w.plan;
- $('#app').innerHTML=`<button class="back" onclick="home()">← Zurück</button><h1>${esc(w.name)}</h1><div class="mut">${esc(w.symbol)} · ${esc(w.sektor||'')} · ${esc(w.index||'')} · Schluss ${eur(w.kurs)} am ${w.datum}</div>
- <div class="card" style="margin-top:10px"><div class="row"><b>Note ${w.note} (${w.score})</b><span class="mut">RS ${w.rs}${w.rs_steigt?' ↑':''} · Sektor ${w.sektor_perz}</span></div>
+ $('#app').innerHTML=`<button class="back" onclick="home()">← Zurück</button><h1>${esc(w.name)}</h1><div class="mut">${esc(w.symbol)} · ${esc(w.sektor||'')} · ${esc(w.index||'')} · Schluss ${eur(w.kurs)} am ${w.datum}</div><a class="tv" href="${tvLink(w.symbol)}" target="_blank" rel="noopener">In TradingView öffnen ↗</a>
+ <div class="spalten detail" style="margin-top:10px"><div class="info"><div class="card"><div class="row"><b>Note ${w.note} (${w.score})</b><span class="mut">RS ${w.rs}${w.rs_steigt?' ↑':''} · Sektor ${w.sektor_perz}</span></div>
  <ul>${w.setups.map(s=>`<li><b>${esc(s.name)}</b>: ${esc(s.text)}</li>`).join('')}</ul>${w.paare.length?`<div>Auslöser heute: <b>${w.paare.map(p=>esc(p[1])).join(', ')}</b></div>`:w.ausloeser.length?`<div class="mut">Auslöser ohne passendes Setup: ${w.ausloeser.map(esc).join(', ')}</div>`:'<div class="mut">Noch kein Auslöser, Wert bleibt auf der Watchlist.</div>'}${w.gesperrt?`<div class="warn">Kein Alert: ${esc(w.gesperrt)}</div>`:''}</div>
  ${p?`<div class="card"><b>Handelsplan</b><table><tr><td>Einstieg</td><td>${eur(p.einstieg)}</td></tr><tr><td>Stop</td><td>${eur(p.stop)} (${pc(p.stop_pct)})</td></tr><tr><td>Verkauf</td><td>${D.regeln&&D.regeln.exit==='nachgezogen'?'Stop wird nachgezogen':eur(p.ziel)+' ('+nf(p.crv,1)+'R)'}</td></tr><tr><td>Stückzahl</td><td>${p.stueck} = ${eur(p.wert)}</td></tr><tr><td>Risiko</td><td>${eur(p.risiko)}</td></tr></table>${(p.hinweise||[]).map(h=>`<div class="mut">${esc(h)}</div>`).join('')}</div>`:''}
  <div class="card"><b>Fundamental ${w.fund==null?'–':nf(w.fund,1)+'/10'}</b>${w.zahlen?`<span class="mut"> · nächste Zahlen ${esc(w.zahlen.slice(0,10))}</span>`:''}<ul>${w.fund_details.map(d=>`<li class="${d[0]=='+'?'up':d[0]=='–'?'dn':''}">${esc(d.slice(d[0]=='+'||d[0]=='–'?2:0))}</li>`).join('')}</ul></div>
- ${szenarioKarte(w)}
- ${w.chart?'<div class="card"><div class="tabs"><button onclick="zeitraum(21)">1M</button><button onclick="zeitraum(63)">3M</button><button onclick="zeitraum(126)">6M</button><button onclick="zeitraum(999)">Alles</button><button onclick="stufe(.7)">+</button><button onclick="stufe(1.4)">−</button><button onclick="ansicht()">Hell / Dunkel</button></div><div class="mut" id="von"></div><canvas id="cv" style="touch-action:pan-y"></canvas><details><summary>Legende · antippen blendet ein oder aus</summary><div class="chips"><button data-an="s20" onclick="schalten(\'s20\')"><i style="background:#3b82f6"></i>20-Tage</button><button data-an="s50" onclick="schalten(\'s50\')"><i style="background:#f59e0b"></i>50-Tage</button><button data-an="s200" onclick="schalten(\'s200\')"><i style="background:#a855f7"></i>200-Tage</button><button data-an="hoch" onclick="schalten(\'hoch\')"><i style="background:var(--up)"></i>20-Tage-Hoch</button><button data-an="bb" onclick="schalten(\'bb\')"><i style="background:#14b8a6"></i>Bollinger</button><button data-an="wolke" onclick="schalten(\'wolke\')"><i style="background:#eab308"></i>Ichimoku</button><button data-an="stuetze" onclick="schalten(\'stuetze\')"><i style="background:#84cc16"></i>Unterstützung</button><button data-an="trend" onclick="schalten(\'trend\')"><i style="background:#ec4899"></i>Trendlinien</button><button data-an="fort" onclick="schalten(\'fort\')"><i style="background:var(--fg)"></i>Fortschreibung</button><button data-an="marken" onclick="schalten(\'marken\')"><i style="background:var(--acc)"></i>Ausbrüche</button><button data-an="vol" onclick="schalten(\'vol\')"><i style="background:var(--mut)"></i>Volumen</button><button data-an="rsi" onclick="schalten(\'rsi\')"><i style="background:var(--acc)"></i>RSI</button><button data-an="macd" onclick="schalten(\'macd\')"><i style="background:var(--acc)"></i>MACD</button><button data-an="stoch" onclick="schalten(\'stoch\')"><i style="background:var(--acc)"></i>Stochastik</button><button onclick="alle(true)">Alle ein</button><button onclick="alle(false)">Alle aus</button></div><div class="mut">Waagrecht gestrichelt: Ausbruchsmarke. Dreieck: Ausbruch mit Volumen. Rechts der senkrechten Linie: Fortschreibung des 40-Tage-Trends mit üblicher Schwankung, keine Vorhersage. RSI mit dem Bereich 40–62. Wischen verschiebt, zwei Finger zoomen. In Euro.</div></details></div>':'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}`;
- scrollTo(0,0);if(w.chart){akt={c:w.chart,plan:p};fenster=null;knoepfe();chart(w.chart,p);bedienen($('#cv'))}
+ ${szenarioKarte(w)}</div><div class="haupt">
+ ${w.chart?'<div class="card"><div class="tabs"><button onclick="zeitraum(21)">1M</button><button onclick="zeitraum(63)">3M</button><button onclick="zeitraum(126)">6M</button><button onclick="zeitraum(999)">Alles</button><button onclick="stufe(.7)">+</button><button onclick="stufe(1.4)">−</button><button onclick="ansicht()">Hell / Dunkel</button></div><div class="mut" id="von"></div><canvas id="cv" style="touch-action:pan-y"></canvas><details><summary>Legende · antippen blendet ein oder aus</summary><div class="chips"><button data-an="s20" onclick="schalten(\'s20\')"><i style="background:#3b82f6"></i>20-Tage</button><button data-an="s50" onclick="schalten(\'s50\')"><i style="background:#f59e0b"></i>50-Tage</button><button data-an="s200" onclick="schalten(\'s200\')"><i style="background:#a855f7"></i>200-Tage</button><button data-an="hoch" onclick="schalten(\'hoch\')"><i style="background:var(--up)"></i>20-Tage-Hoch</button><button data-an="bb" onclick="schalten(\'bb\')"><i style="background:#14b8a6"></i>Bollinger</button><button data-an="wolke" onclick="schalten(\'wolke\')"><i style="background:#eab308"></i>Ichimoku</button><button data-an="stuetze" onclick="schalten(\'stuetze\')"><i style="background:#84cc16"></i>Unterstützung</button><button data-an="trend" onclick="schalten(\'trend\')"><i style="background:#ec4899"></i>Trendlinien</button><button data-an="fort" onclick="schalten(\'fort\')"><i style="background:var(--fg)"></i>Fortschreibung</button><button data-an="marken" onclick="schalten(\'marken\')"><i style="background:var(--acc)"></i>Ausbrüche</button><button data-an="vol" onclick="schalten(\'vol\')"><i style="background:var(--mut)"></i>Volumen</button><button data-an="rsi" onclick="schalten(\'rsi\')"><i style="background:var(--acc)"></i>RSI</button><button data-an="macd" onclick="schalten(\'macd\')"><i style="background:var(--acc)"></i>MACD</button><button data-an="stoch" onclick="schalten(\'stoch\')"><i style="background:var(--acc)"></i>Stochastik</button><button onclick="alle(true)">Alle ein</button><button onclick="alle(false)">Alle aus</button></div><div class="mut">Waagrecht gestrichelt: Ausbruchsmarke. Dreieck: Ausbruch mit Volumen. Rechts der senkrechten Linie: Fortschreibung des 40-Tage-Trends mit üblicher Schwankung, keine Vorhersage. RSI mit dem Bereich 40–62. Wischen oder Ziehen verschiebt, zwei Finger oder das Mausrad zoomen. Antippen zeigt das Fadenkreuz mit Datum und Kurs, nochmal antippen blendet es aus. Das Etikett rechts ist der letzte Schlusskurs, kein Live-Kurs. In Euro.</div></details></div>':'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}</div></div>`;
+ scrollTo(0,0);if(w.chart){akt={c:w.chart,plan:p};fenster=null;if(matchMedia('(min-width:1000px)').matches){const d=document.querySelector('.haupt details');d.open=true}kreuz=null;knoepfe();chart(w.chart,p);bedienen($('#cv'))}
 }
 function stat(list){return list&&list.length?`<table><tr><th>Gruppe</th><th>n</th><th>Treffer</th><th>Ø R</th><th>${list[0].eur!=null?'Σ €':'Σ R'}</th></tr>${list.map(s=>`<tr><td>${esc(s.gruppe)}</td><td>${s.n}</td><td>${nf(100*s.treffer,0)} %</td><td class="${s.r_schnitt>0?'up':'dn'}">${nf(s.r_schnitt)}</td><td>${s.eur!=null?nf(s.eur,0):nf(s.r_summe,1)}</td></tr>`).join('')}</table>`:'<div class="mut">Noch keine abgeschlossenen Trades.</div>'}
 function journal(){
@@ -131,30 +138,38 @@ let fenster=null;
 function zoom(n,von,bis){const len=Math.min(n,Math.max(20,Math.round(bis-von)));let a=Math.round(von);a=Math.max(0,Math.min(n-len,a));fenster=[a,a+len]}
 function zeitraum(t){const c=akt.c,n=c.d.length;zoom(n,n-t,n);chart(c,akt.plan)}
 function stufe(f){const c=akt.c,[a,b]=fenster,len=(b-a)*f;zoom(c.d.length,b-len,b);chart(c,akt.plan)}
-let akt=null;
+let akt=null,kreuz=null,warBreit=matchMedia('(min-width:1000px)').matches;
+addEventListener('resize',()=>{const b=matchMedia('(min-width:1000px)').matches;if(view==='detail'&&akt&&$('#cv'))chart(akt.c,akt.plan);warBreit=b});
 const AN={s20:true,s50:true,s200:true,hoch:true,bb:true,wolke:true,stuetze:true,trend:true,fort:true,marken:true,vol:true,rsi:true,macd:true,stoch:true};try{Object.assign(AN,JSON.parse(localStorage.getItem('ta_an')||'{}'))}catch(e){}
 function knoepfe(){document.querySelectorAll('[data-an]').forEach(b=>{const an=AN[b.dataset.an];b.classList.toggle('aus',!an);b.setAttribute('aria-pressed',an)})}
 function merken(){try{localStorage.setItem('ta_an',JSON.stringify(AN))}catch(e){}knoepfe();chart(akt.c,akt.plan)}
 function schalten(k){AN[k]=!AN[k];merken()}
 function alle(an){for(const k in AN)AN[k]=an;merken()}
 function bedienen(cv){
- let start=null;
- const punkte=e=>[...e.touches].map(t=>t.clientX);
- cv.addEventListener('touchstart',e=>{start={x:punkte(e),f:fenster.slice()}},{passive:true});
- cv.addEventListener('touchmove',e=>{if(!start)return;const x=punkte(e),[a,b]=start.f,len=b-a,W=cv.clientWidth,n=akt.c.d.length;
+ let start=null,tipp=null,zug=null;
+ const punkte=e=>[...e.touches].map(t=>t.clientX),ort=(x,y)=>{const r=cv.getBoundingClientRect();return{x:x-r.left,y:y-r.top}};
+ const schieben=(von,dx,n)=>{const[a,b]=von,len=b-a,d=dx/(cv.clientWidth-50)*len;zoom(n,a-d,b-d)};
+ cv.addEventListener('touchstart',e=>{start={x:punkte(e),f:fenster.slice()};tipp=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+ cv.addEventListener('touchmove',e=>{if(!start)return;const x=punkte(e),[a,b]=start.f,len=b-a,n=akt.c.d.length,t=e.touches[0];
+  if(tipp&&Math.hypot(t.clientX-tipp.x,t.clientY-tipp.y)>8)tipp=null;if(tipp)return;
   if(x.length>1&&start.x.length>1){e.preventDefault();const f=Math.abs(start.x[0]-start.x[1])/Math.max(20,Math.abs(x[0]-x[1])),neu=len*f,mitte=(a+b)/2;zoom(n,mitte-neu/2,mitte+neu/2)}
-  else if(x.length===1&&start.x.length===1){const d=(x[0]-start.x[0])/W*len;zoom(n,a-d,b-d)}
+  else if(x.length===1&&start.x.length===1)schieben(start.f,x[0]-start.x[0],n);
   chart(akt.c,akt.plan)},{passive:false});
+ cv.addEventListener('touchend',e=>{if(!tipp)return;e.preventDefault();const o=ort(tipp.x,tipp.y);kreuz=kreuz&&Math.hypot(o.x-kreuz.x,o.y-kreuz.y)<18?null:o;tipp=null;chart(akt.c,akt.plan)});
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){zug={x:e.clientX,f:fenster.slice()};cv.setPointerCapture(e.pointerId)}});
+ cv.addEventListener('pointerup',()=>zug=null);
+ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(zug)schieben(zug.f,e.clientX-zug.x,akt.c.d.length);kreuz=ort(e.clientX,e.clientY);chart(akt.c,akt.plan)});
+ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){kreuz=null;chart(akt.c,akt.plan)}});
  cv.addEventListener('wheel',e=>{e.preventDefault();stufe(e.deltaY>0?1.15:.87)},{passive:false});
 }
 function chart(c,plan){
  // ältere Daten ohne diese Linien: aus den Kerzen nachrechnen
  const roll=(x,fn,v)=>x.map((_,i)=>i<19+v?null:fn(x.slice(i-19-v,i+1-v))),mittel=a=>a.reduce((s,y)=>s+y,0)/a.length;
  if(!c.sma20)c.sma20=roll(c.close,mittel,0);if(!c.vol20)c.vol20=roll(c.volume,mittel,0);if(!c.hoch20)c.hoch20=roll(c.high,a=>Math.max(...a),1);
- const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.parentElement.clientWidth-28,voll=c,L=linienAus(voll);
+ const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.parentElement.clientWidth-30,AX=50,WP=W-AX,hoehe=matchMedia('(min-width:1000px)').matches?460:280,voll=c,L=linienAus(voll);
  if(!fenster)fenster=[0,voll.d.length];
  const[a0,b0]=fenster;c={};for(const k in voll)c[k]=Array.isArray(voll[k])?voll[k].slice(a0,b0):voll[k];
- const n=c.d.length,F=b0===voll.d.length?20:0,bw=W/(n+F),X=i=>i*bw+bw/2;
+ const n=c.d.length,F=b0===voll.d.length?20:0,bw=WP/(n+F),X=i=>i*bw+bw/2;
  // Trendfortschreibung: Gerade durch die letzten 40 Schlusskurse, ab dem letzten Kurs verlängert
  const N=voll.d.length,K=Math.min(40,N),ys=voll.close.slice(-K),mx=(K-1)/2,my=ys.reduce((a,x)=>a+x,0)/K;
  const steig=ys.reduce((a,y,i)=>a+(i-mx)*(y-my),0)/ys.reduce((a,y,i)=>a+(i-mx)**2,0);
@@ -163,15 +178,20 @@ function chart(c,plan){
  const tag=(d,plus)=>{const x=new Date(d+'T12:00:00Z');for(let k=0;k<plus;){x.setUTCDate(x.getUTCDate()+1);if(x.getUTCDay()%6)k++}return x.toISOString().slice(0,10)};
  const kurz=d=>d.slice(8,10)+'.'+d.slice(5,7)+'.';
  $('#von').textContent=c.d[0]+' bis '+c.d[n-1]+' · '+n+' Handelstage';
- const H=296+16+[AN.vol&&60,AN.rsi&&80,AN.macd&&70,AN.stoch&&70].reduce((a,h)=>a+(h?h+16:0),0);
+ const H=hoehe+16+16+[AN.vol&&60,AN.rsi&&80,AN.macd&&70,AN.stoch&&70].reduce((a,h)=>a+(h?h+16:0),0);
  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';const g=cv.getContext('2d');g.scale(dpr,dpr);let y0=0;
- const panel=(t,h,lo,hi,fn)=>{y0+=16;g.fillStyle=css('--mut');g.font='11px system-ui';g.fillText(t,2,y0-4);const Y=v=>y0+h-(v-lo)/((hi-lo)||1)*h;g.save();g.beginPath();g.rect(0,y0,W,h);g.clip();fn(Y);g.restore();g.strokeStyle=css('--line');g.strokeRect(.5,y0+.5,W-1,h-1);y0+=h};
+ const panel=(t,h,lo,hi,fn)=>{y0+=16;g.fillStyle=css('--mut');g.font='11px system-ui';g.fillText(t,2,y0-4);const Y=v=>y0+h-(v-lo)/((hi-lo)||1)*h;g.save();g.beginPath();g.rect(0,y0,WP,h);g.clip();fn(Y);g.restore();g.strokeStyle=css('--line');g.strokeRect(.5,y0+.5,WP-1,h-1);y0+=h};
  const line=(a,Y,col,w=1.3)=>{g.beginPath();g.strokeStyle=col;g.lineWidth=w;let s=0;(a||[]).forEach((v,i)=>{if(v==null){s=0;return}s?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));s=1});g.stroke()};
- const hl=(v,Y,col)=>{g.save();g.setLineDash([4,4]);g.strokeStyle=col||css('--line');g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.restore()};
+ const hl=(v,Y,col)=>{g.save();g.setLineDash([4,4]);g.strokeStyle=col||css('--line');g.beginPath();g.moveTo(0,Y(v));g.lineTo(WP,Y(v));g.stroke();g.restore()};
  const v=[c.low,c.high,(AN.s200&&c.sma200)||[],(AN.bb&&c.bb_up)||[],(AN.bb&&c.bb_lo)||[],(AN.wolke&&c.cloud_top)||[],(AN.wolke&&c.cloud_bot)||[],plan?[plan.stop]:[],F&&AN.fort?[mitte(F)+spanne(F),mitte(F)-spanne(F)]:[]].flat().filter(x=>x!=null);
- panel('Kurs (€)',280,Math.min(...v),Math.max(...v),Y=>{
+ const lo=Math.min(...v),hi=Math.max(...v),oben=16,YP=x=>oben+hoehe-(x-lo)/((hi-lo)||1)*hoehe;
+ panel('Kurs (€)',hoehe,lo,hi,Y=>{
+  const roh=(hi-lo)/5||1,zehn=10**Math.floor(Math.log10(roh)),schritt=[1,2,5,10].map(f=>f*zehn).find(x=>x>=roh),gitter=[];
+  for(let x=Math.ceil(lo/schritt)*schritt;x<=hi;x+=schritt)gitter.push(x);
+  g.strokeStyle=css('--line');g.lineWidth=1;gitter.forEach(x=>{g.beginPath();g.moveTo(0,Y(x));g.lineTo(WP,Y(x));g.stroke()});
   if(F&&AN.fort){const t=[...Array(F+1).keys()];g.fillStyle=css('--mut')+'2e';g.beginPath();t.forEach((k,j)=>j?g.lineTo(X(n-1+k),Y(mitte(k)+spanne(k))):g.moveTo(X(n-1),Y(mitte(0))));[...t].reverse().forEach(k=>g.lineTo(X(n-1+k),Y(mitte(k)-spanne(k))));g.fill();
    g.save();g.setLineDash([6,4]);g.strokeStyle=css('--fg');g.lineWidth=1.6;g.beginPath();g.moveTo(X(n-1),Y(mitte(0)));g.lineTo(X(n-1+F),Y(mitte(F)));g.stroke();g.setLineDash([]);g.strokeStyle=css('--line');g.lineWidth=1;g.beginPath();g.moveTo(X(n-.5),0);g.lineTo(X(n-.5),H);g.stroke();g.restore()}
+  
   const ct=(AN.wolke&&c.cloud_top)||[],cb=(AN.wolke&&c.cloud_bot)||[];g.fillStyle='#eab30840';g.beginPath();let on=0;for(let i=0;i<n;i++){if(ct[i]==null)continue;on?g.lineTo(X(i),Y(ct[i])):g.moveTo(X(i),Y(ct[i]));on=1}for(let i=n-1;i>=0;i--)if(cb[i]!=null)g.lineTo(X(i),Y(cb[i]));g.fill();
   if(AN.bb){line(c.bb_up,Y,'#14b8a6',1);line(c.bb_lo,Y,'#14b8a6',1)}
   if(AN.s20)line(c.sma20,Y,'#3b82f6',2);if(AN.s50)line(c.sma50,Y,'#f59e0b');if(AN.s200)line(c.sma200,Y,'#a855f7');if(AN.hoch)line(c.hoch20,Y,css('--up'),1);
@@ -184,8 +204,8 @@ function chart(c,plan){
   g.fillStyle=css('--acc');(AN.marken?L.aus:[]).map(i=>i-a0).filter(i=>i>=0&&i<n).forEach(i=>{const y=Y(c.low[i])+6;g.beginPath();g.moveTo(X(i),y);g.lineTo(X(i)-4,y+7);g.lineTo(X(i)+4,y+7);g.fill()})});
  g.fillStyle=css('--mut');g.font='11px system-ui';
  [0,.33,.66].forEach(q=>{const i=Math.round((n-1)*q);if(F&&q>.6&&X(n-1)-X(i)<80)return;g.textAlign=q?'center':'left';g.fillText(kurz(c.d[i]),q?X(i):0,y0+12)});
- g.textAlign=F?'center':'right';g.fillText(kurz(c.d[n-1]),F?X(n-1):W,y0+12);
- if(F){g.textAlign='right';g.fillText('≈'+kurz(tag(c.d[n-1],F)),W,y0+12)}
+ g.textAlign=F?'center':'right';g.fillText(kurz(c.d[n-1]),F?X(n-1):WP,y0+12);
+ if(F){g.textAlign='right';g.fillText('≈'+kurz(tag(c.d[n-1],F)),WP,y0+12)}
  g.textAlign='left';y0+=16;
  const schwelle=(c.vol20||[]).map(x=>x==null?null:1.5*x);
  if(AN.vol)panel('Volumen',60,0,Math.max(...c.volume,...schwelle.filter(x=>x!=null)),Y=>{c.volume.forEach((v,i)=>{g.fillStyle=schwelle[i]!=null&&v>=schwelle[i]?css('--acc'):css('--mut')+'88';g.fillRect(X(i)-bw*.35,Y(v),Math.max(1,bw*.7),Y(0)-Y(v))});line(schwelle,Y,'#f59e0b',1)});
@@ -193,5 +213,20 @@ function chart(c,plan){
  const m=c.macd||[],ms=c.macd_sig||[],mv=[0,...m,...ms,...m.map((v,i)=>v==null||ms[i]==null?null:v-ms[i])].filter(x=>x!=null);
  if(AN.macd)panel('MACD',70,Math.min(...mv),Math.max(...mv),Y=>{hl(0,Y);m.forEach((v,i)=>{if(v==null||ms[i]==null)return;const h=v-ms[i];g.fillStyle=(h>=0?css('--up'):css('--dn'))+'88';g.fillRect(X(i)-bw*.35,Math.min(Y(0),Y(h)),Math.max(1,bw*.7),Math.abs(Y(h)-Y(0)))});line(m,Y,css('--acc'));line(ms,Y,'#f59e0b')});
  if(AN.stoch)panel('Stochastik',70,0,100,Y=>{hl(20,Y);hl(80,Y);line(c.stoch_k,Y,css('--acc'));line(c.stoch_d,Y,'#f59e0b')});
+ const stellen=hi>=1000?0:2,schild=(y,text,farbe,schrift)=>{g.fillStyle=farbe;g.fillRect(WP+1,y-8,AX-1,16);g.fillStyle=schrift;g.textAlign='left';g.font='bold 11px system-ui';g.fillText(text,WP+5,y+4)};
+ g.font='11px system-ui';g.textAlign='left';g.fillStyle=css('--mut');
+ const roh=(hi-lo)/5||1,zehn=10**Math.floor(Math.log10(roh)),schritt=[1,2,5,10].map(f=>f*zehn).find(x=>x>=roh);
+ for(let x=Math.ceil(lo/schritt)*schritt;x<=hi;x+=schritt)g.fillText(nf(x,stellen),WP+5,YP(x)+4);
+ // letzter Schlusskurs
+ const zuletzt=voll.close[N-1],steigt=zuletzt>=voll.close[N-2];
+ if(zuletzt>=lo&&zuletzt<=hi){g.save();g.setLineDash([2,3]);g.strokeStyle=steigt?css('--up'):css('--dn');g.beginPath();g.moveTo(0,YP(zuletzt));g.lineTo(WP,YP(zuletzt));g.stroke();g.restore();schild(YP(zuletzt),nf(zuletzt,stellen),steigt?css('--up'):css('--dn'),css('--bg'))}
+ if(kreuz){
+  const i=Math.max(0,Math.min(n+F-1,Math.floor(kreuz.x/bw))),x=X(i),y=Math.max(oben,Math.min(oben+hoehe,kreuz.y));
+  g.save();g.setLineDash([3,3]);g.strokeStyle=css('--fg');g.lineWidth=1;g.beginPath();g.moveTo(x,oben);g.lineTo(x,H);g.moveTo(0,y);g.lineTo(WP,y);g.stroke();g.restore();
+  schild(y,nf(lo+(oben+hoehe-y)/hoehe*(hi-lo),stellen),css('--fg'),css('--bg'));
+  const d=i<n?c.d[i]:tag(c.d[n-1],i-n+1),txt=(i<n?'':'≈')+kurz(d)+d.slice(2,4)+(i<n?' · Schluss '+nf(c.close[i],stellen):'');
+  g.font='bold 11px system-ui';const b=g.measureText(txt).width+10,xx=Math.max(0,Math.min(WP-b,x-b/2));
+  g.fillStyle=css('--fg');g.fillRect(xx,oben+hoehe+1,b,15);g.fillStyle=css('--bg');g.textAlign='left';g.fillText(txt,xx+5,oben+hoehe+12);
+ }
 }
 </script></body></html>
