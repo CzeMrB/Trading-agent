@@ -155,6 +155,10 @@ def lauf():
             except Exception as e:
                 print(f"  {sym}: {e.__class__.__name__}: {e}")
                 df = None
+        if df is None and sym == "CC=F":        # Ersatz: börsengehandelter Kakao-Fonds in London
+            df = reihe("COCO.L")
+            if df is not None:
+                zusatz = "Fonds-Anteil"
         if df is None or (in_usd and kurs_usd is None):
             continue
         if in_usd:
