@@ -1,0 +1,11 @@
+  DAX: 40 Werte
+  MDAX: 52 Werte
+    https://en.wikipedia.org/wiki/SDAX: 68 Firmennamen, Kürzel werden über die Yahoo-Suche ermittelt
+  SDAX: 68 Werte
+  S&P 500: 503 Werte
+    https://en.wikipedia.org/wiki/Nasdaq-100: keine passende Tabelle (größte Tabelle 41 Zeilen, Spalten ['year', 'closing level', 'change in index in points', 'change in index in %'])
+    Nasdaq-Daten: ReadTimeout
+  Nasdaq-100: keine Liste erhalten, bisherige Werte bleiben
+    https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average: keine passende Tabelle (größte Tabelle 131 Zeilen, Spalten ['year', 'closing value', 'net change', 'percentage change'])
+  Dow Jones: keine Liste erhalten, bisherige Werte bleiben
+  universe.csv: 669 Werte
