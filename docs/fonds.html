@@ -9,7 +9,7 @@
 main{max-width:760px;margin:auto;padding:12px 16px 40px}a{color:var(--acc)}.mut{color:var(--mut);font-size:13px}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}summary{cursor:pointer;font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}
-td:nth-child(-n+2),th:nth-child(-n+2){text-align:left}th{color:var(--mut);font-weight:500}.up{color:var(--up)}.dn{color:var(--dn)}
+td:nth-child(-n+2),th:nth-child(-n+2){text-align:left}h3{font-size:13px;margin:14px 0 4px}th{color:var(--mut);font-weight:500}.up{color:var(--up)}.dn{color:var(--dn)}
 @font-face{font-family:'Elite';src:url(logo.woff2) format('woff2');font-display:swap}
 .logo{display:inline-block;margin:0;font-weight:400;line-height:1;white-space:nowrap}
 .logo b{display:block;position:relative;font:400 28px/1 'Elite','Courier New',monospace;letter-spacing:.07em;border-top:1.5px solid var(--fg);padding-top:6px;margin-top:11px}
@@ -23,8 +23,13 @@ try{const t=localStorage.getItem('ta_theme');if(t)document.documentElement.datas
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pz=(x,n=1)=>(100*x).toLocaleString('de-DE',{maximumFractionDigits:n})+' %',$=document.getElementById('app');
 fetch('fonds.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-$.innerHTML=`<p class="mut">Geladen am ${esc(d.geladen)}${d.fehler.length?' · nicht geladen: '+d.fehler.map(esc).join(', '):''}</p>`+d.fonds.map(f=>`<details><summary>${esc(f.name)} <span class="mut">Stand ${esc(f.stand)} · ${f.zeilen.length} Änderungen</span></summary>
-<div class="mut">Meldet als ${esc(f.sec_name)}, eingereicht ${esc(f.eingereicht)}</div>${f.hinweis?`<p>${esc(f.hinweis)}</p>`:f.zeilen.length?`<table><tr><th>Änderung</th><th>Aktie</th><th>Stück</th><th>Anteil</th></tr>${f.zeilen.map(z=>`<tr><td class="${z.was==='neu'||z.was==='aufgestockt'?'up':'dn'}">${z.was}</td><td>${z.watch?'★ ':''}${esc(z.name)} ${esc(z.option)}</td><td>${z.stueck==null?'':(z.stueck>0?'+':'')+pz(z.stueck,0)}</td><td>${pz(z.anteil)}</td></tr>`).join('')}</table>`:'<p>Keine großen Änderungen.</p>'}</details>`).join('')+
-'<p class="mut">★ steht in deiner Watchlist oder im Momentum-Depot. Anteil am gemeldeten Depot, bei verkauft aus dem Vorquartal. PUT und CALL sind Optionen. Aktiensplits können als Aufstockung erscheinen.</p>'
+const geld=x=>x>=1e9?(x/1e9).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mrd. $':(x/1e6).toLocaleString('de-DE',{maximumFractionDigits:0})+' Mio. $';
+const aktie=z=>`${z.watch?'★ ':''}${esc(z.name)} ${esc(z.option)}`;
+const alt=f=>(new Date(d.geladen)-new Date(f.stand))/864e5>150;
+$.innerHTML=`<p class="mut">Geladen am ${esc(d.geladen)}${d.fehler.length?' · nicht geladen: '+d.fehler.map(esc).join(', '):''}</p>`+d.fonds.map(f=>`<details><summary>${esc(f.name)} <span class="mut">${f.wert?geld(f.wert)+' · ':''}Stand ${esc(f.stand)}${alt(f)?' · veraltet':''}</span></summary>
+<div class="mut">Meldet als ${esc(f.sec_name)}, eingereicht ${esc(f.eingereicht)} · ${f.positionen??'–'} Positionen</div>
+${f.top?`<h3>Größte Positionen</h3><table><tr><th>#</th><th>Aktie</th><th>Wert</th><th>Anteil</th></tr>${f.top.map((z,i)=>`<tr><td>${i+1}</td><td>${aktie(z)}</td><td>${geld(z.wert)}</td><td>${pz(z.anteil)}</td></tr>`).join('')}</table>`:''}
+<h3>Wichtige Änderungen</h3>${f.hinweis?`<p>${esc(f.hinweis)}</p>`:f.zeilen.length?`<table><tr><th>Änderung</th><th>Aktie</th><th>Stück</th><th>Wirkung</th><th>Jetzt</th></tr>${f.zeilen.map(z=>{const w=z.wirkung??0,auf=w>0;return `<tr><td class="${auf?'up':'dn'}">${z.was}</td><td>${aktie(z)}</td><td>${z.stueck==null?'':(z.stueck>0?'+':'')+pz(z.stueck,0)}</td><td class="${auf?'up':'dn'}">${(auf?'+':'')+(100*w).toLocaleString('de-DE',{maximumFractionDigits:1})}</td><td>${pz(z.anteil)}</td></tr>`}).join('')}</table>`:'<p>Keine Änderung ab 0,5 Prozentpunkten.</p>'}</details>`).join('')+
+'<p class="mut">Gezeigt wird nur, was im 13F steht: US-notierte Aktien und Optionen, ohne Bargeld, Anleihen, Short-Positionen und Auslandsaktien. Wirkung: gehandelte Stückzahl zum Quartalsendkurs in Prozentpunkten des gemeldeten Depots. Jetzt: Gewicht am Quartalsende. Aktiensplits können als Aufstockung erscheinen. ★ steht in deiner Watchlist oder im Momentum-Depot.</p>'
 }).catch(()=>$.textContent='Noch keine Fonds-Daten geladen.');
 </script></body></html>

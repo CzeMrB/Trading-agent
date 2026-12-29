@@ -10,7 +10,8 @@ from pathlib import Path
 
 LISTE = Path(__file__).with_name("fonds.csv")
 ZIEL = Path("docs/fonds.json")
-GROSS = 0.25          # ab +/-25 % Stückzahl gilt es als große Änderung
+MIN_WIRKUNG = 0.005   # Änderungen ab 0,5 Prozentpunkten des gemeldeten Depots
+TOP = 10
 
 
 def get(url):
@@ -37,8 +38,8 @@ def lies_tabelle(xml):
         stueck, wert = float(feld(t, "sshPrnamt") or 0), float(feld(t, "value") or 0)
         if stueck == 0 and wert == 0:     # Leermeldung
             continue
-        alt = pos.get(key, (feld(t, "nameOfIssuer"), 0, 0))
-        pos[key] = (alt[0], alt[1] + stueck, alt[2] + wert)
+        alt = pos.get(key, (feld(t, "nameOfIssuer"), 0, 0, feld(t, "titleOfClass")))
+        pos[key] = (alt[0], alt[1] + stueck, alt[2] + wert, alt[3])
     return pos
 
 
@@ -62,8 +63,8 @@ def meldung(cik, filings):
             tab.update(lies_tabelle(get(basis + n)))
         if form.endswith("/A") and feld(ET.fromstring(get(basis + "primary_doc.xml")), "amendmentType") == "NEW HOLDINGS":
             for k, v in tab.items():
-                a = pos.get(k, (v[0], 0, 0))
-                pos[k] = (a[0], a[1] + v[1], a[2] + v[2])
+                a = pos.get(k, (v[0], 0, 0, v[3]))
+                pos[k] = (a[0], a[1] + v[1], a[2] + v[2], a[3])
         else:
             pos = tab
     return pos
@@ -74,26 +75,42 @@ def norm(name):
     return " ".join(re.sub(weg, " ", re.sub(r"[^A-Z0-9 ]", " ", name.upper())).split())
 
 
+def bezeichnung(eintrag, *bestaende):
+    """Name, bei mehreren Gattungen desselben Emittenten (A/B-Aktien, ETFs) mit Gattung."""
+    mehrfach = any(sum(k[1] == "" and v[0] == eintrag[0] for k, v in b.items()) > 1 for b in bestaende)
+    return f"{eintrag[0]} ({eintrag[3]})" if mehrfach and eintrag[3] else eintrag[0]
+
+
+def groesste(neu, watch=()):
+    summe = sum(v[2] for v in neu.values()) or 1
+    top = sorted(neu.items(), key=lambda kv: -kv[1][2])[:TOP]
+    return [{"name": bezeichnung(v, neu), "option": k[1], "wert": v[2], "anteil": v[2] / summe,
+             "watch": norm(v[0]) in watch} for k, v in top]
+
+
 def aenderungen(alt, neu, watch=()):
+    """wirkung = gehandelte Stückzahl x Kurs, gemessen am Depot; reine Kursbewegung zählt nicht."""
     summe = {"alt": sum(v[2] for v in alt.values()) or 1, "neu": sum(v[2] for v in neu.values()) or 1}
     out = []
     for k in alt.keys() | neu.keys():
         a, n = alt.get(k), neu.get(k)
         d = None
         if not a:
-            was = "neu"
+            was, wirkung = "neu", n[2] / summe["neu"]
         elif not n:
-            was = "verkauft"
+            was, wirkung = "verkauft", -a[2] / summe["alt"]
         else:
-            d = n[1] / a[1] - 1 if a[1] else 0
-            if abs(d) < GROSS:
+            if not a[1] or not n[1] or n[1] == a[1]:
                 continue
+            d = n[1] / a[1] - 1
             was = "aufgestockt" if d > 0 else "reduziert"
-        name = (n or a)[0]
-        anteil = n[2] / summe["neu"] if n else a[2] / summe["alt"]
-        out.append({"was": was, "name": name, "option": k[1], "stueck": d, "anteil": anteil,
-                    "watch": norm(name) in watch})
-    return sorted(out, key=lambda x: (not x["watch"], ["neu", "aufgestockt", "reduziert", "verkauft"].index(x["was"]), -x["anteil"]))
+            wirkung = (n[1] - a[1]) * (n[2] / n[1]) / summe["neu"]
+        watched = norm((n or a)[0]) in watch
+        if abs(wirkung) < MIN_WIRKUNG and not watched:
+            continue
+        out.append({"was": was, "name": bezeichnung(n or a, alt, neu), "option": k[1], "stueck": d,
+                    "wirkung": wirkung, "anteil": n[2] / summe["neu"] if n else 0, "watch": watched})
+    return sorted(out, key=lambda x: (not x["watch"], -abs(x["wirkung"])))
 
 
 def watchliste():
@@ -119,10 +136,11 @@ def fonds_daten(f, watch):
     neu = max(je)
     alt = vorquartal(neu)
     out = {"name": f["name"], "sec_name": sub["name"], "stand": neu, "eingereicht": min(je[neu])[0]}
+    n = meldung(cik, je[neu])
+    out.update(positionen=len(n), wert=sum(v[2] for v in n.values()), top=groesste(n, watch))
     if alt not in je:
         return {**out, "hinweis": "Kein Vorquartal vorhanden, daher kein Vergleich.", "zeilen": []}
-    n, a = meldung(cik, je[neu]), meldung(cik, je[alt])
-    return {**out, "positionen": len(n), "zeilen": aenderungen(a, n, watch)}
+    return {**out, "zeilen": aenderungen(meldung(cik, je[alt]), n, watch)}
 
 
 def lauf():
