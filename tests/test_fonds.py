@@ -25,7 +25,14 @@ class Namen(unittest.TestCase):
         self.assertEqual(fonds.bezeichnung(a, beide, namen={}), "Alphabet (Class A)")
         self.assertEqual(fonds.bezeichnung(a, {("1", "", "SH"): a}, namen={}), "Alphabet")
         self.assertEqual(fonds.bezeichnung(("RIOT PLATFORMS INC", 1, 1, "NOTE 0.750% 1/1"), {}, namen={}), "Riot Platforms (Anleihe)")
-        self.assertEqual(fonds.bezeichnung(("ISHARES TR", 1, 1, "RUSSELL 2000 ETF"), {}, namen={}), "iShares Trust (RUSSELL 2000 ETF)")
+
+    def test_etf_heisst_nach_seinem_inhalt(self):
+        for huelle, gattung, klar in (("ISHARES TR", "RUSSELL 2000 ETF", "iShares Russell 2000 ETF"), ("ISHARES TR", "ISHARES SEMICDTR", "iShares Semiconductor"),
+                                      ("ISHARES INC", "MSCI STH KOR ETF", "iShares MSCI South Korea ETF"), ("VANECK ETF TRUST", "SEMICONDUCTR ETF", "VanEck Semiconductor ETF"),
+                                      ("GLOBAL X FDS", "GB MSCI AR ETF", "Global X MSCI Argentina ETF"),
+                                      ("INVESCO EXCHANGE TRADED FD T", "S&P500 EQL WGT", "Invesco S&P 500 Equal Weight"),
+                                      ("STATE STR SPDR S&P 500 ETF T", "TR UNIT", "State Street SPDR S&P 500 ETF")):
+            self.assertEqual(fonds.bezeichnung((huelle, 1, 1, gattung), {}, namen={}), klar)
 
 
 class Euro(unittest.TestCase):
