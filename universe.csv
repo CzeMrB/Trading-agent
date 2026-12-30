@@ -150,6 +150,202 @@ WCH.XETRA,Wacker Chemie,DE,Chemistry,MDAX
 WUW.XETRA,Wüstenrot & Württembergische AG,DE,Financial services,SDAX
 YSN.XETRA,Secunet Security Networks,DE,Information security,SDAX
 ZAL.XETRA,Zalando,DE,E-Commerce,DAX
+A2A.MI,A2A,EURO,Utilities,FTSE MIB
+ABI.BR,Anheuser-Busch InBev,EURO,Consumer Defensive,Euro Stoxx 50; BEL 20
+ABN.AS,ABN AMRO,EURO,Financial Services,AEX
+AC.PA,Accor,EURO,Consumer Cyclical,CAC 40
+ACA.PA,Crédit Agricole,EURO,Financial Services,CAC 40
+ACKB.BR,Ackermans & van Haaren,EURO,Industrials,BEL 20
+ACS.MC,ACS,EURO,Industrials,IBEX 35
+ACX.MC,Acerinox,EURO,Basic Materials,IBEX 35
+AD.AS,Ahold Delhaize,EURO,Consumer Defensive,Euro Stoxx 50; AEX
+ADYEN.AS,Adyen,EURO,Technology,Euro Stoxx 50; AEX
+AED.BR,Aedifica,EURO,Real Estate,BEL 20
+AENA.MC,AENA,EURO,Industrials,IBEX 35
+AGN.AS,Aegon,EURO,Financial Services,AEX
+AGS.BR,Ageas,EURO,Financial Services,BEL 20
+AI.PA,Air Liquide,EURO,Basic Materials,Euro Stoxx 50; CAC 40
+AKZA.AS,AkzoNobel,EURO,Basic Materials,AEX
+ALTR.LS,Altri,EURO,Basic Materials,PSI
+AMP.MI,Amplifon,EURO,Healthcare,FTSE MIB
+AMS.MC,Amadeus IT Group,EURO,Technology,IBEX 35
+ANA.MC,Acciona,EURO,Industrials,IBEX 35
+ANE.MC,Acciona Energía,EURO,Utilities,IBEX 35
+APAM.BR,Aperam,EURO,,BEL 20
+ARGX.BR,Argenx,EURO,Healthcare,Euro Stoxx 50; BEL 20
+ASM.AS,ASM International,EURO,Technology,AEX
+ASML.AS,ASML Holding,EURO,Technology,Euro Stoxx 50; AEX
+ASRNL.AS,ASR Nederland,EURO,Financial Services,AEX
+AVIO.MI,Avio,EURO,Industrials,FTSE MIB
+AZE.BR,Azelis Group,EURO,Basic Materials,BEL 20
+AZM.MI,Azimut,EURO,Financial Services,FTSE MIB
+BAMI.MI,Banco BPM,EURO,Financial Services,FTSE MIB
+BBVA.MC,BBVA,EURO,Financial Services,Euro Stoxx 50; IBEX 35
+BC.MI,Brunello Cucinelli,EURO,Consumer Cyclical,FTSE MIB
+BCP.LS,Banco Comercial Português,EURO,Financial Services,PSI
+BESI.AS,BE Semiconductors,EURO,Technology,AEX
+BGN.MI,Banca Generali,EURO,Financial Services,FTSE MIB
+BKT.MC,Bankinter,EURO,Financial Services,IBEX 35
+BMED.MI,Banca Mediolanum,EURO,Financial Services,FTSE MIB
+BMPS.MI,Banca Monte dei Paschi di Siena,EURO,Financial Services,FTSE MIB
+BN.PA,Danone,EURO,Consumer Defensive,Euro Stoxx 50; CAC 40
+BNP.PA,BNP Paribas,EURO,Financial Services,Euro Stoxx 50; CAC 40
+BPE.MI,BPER Banca,EURO,Financial Services,FTSE MIB
+BVI.PA,Bureau Veritas,EURO,Industrials,CAC 40
+BZU.MI,Buzzi,EURO,Basic Materials,FTSE MIB
+CA.PA,Carrefour,EURO,Consumer Defensive,CAC 40
+CABK.MC,CaixaBank,EURO,Financial Services,IBEX 35
+CAP.PA,Capgemini,EURO,Technology,CAC 40
+CLNX.MC,Cellnex Telecom,EURO,Real Estate,IBEX 35
+COL.MC,Inmobiliaria Colonial,EURO,Real Estate,IBEX 35
+COR.LS,Corticeira Amorim,EURO,Basic Materials,PSI
+CPR.MI,Campari,EURO,Consumer Defensive,FTSE MIB
+CS.PA,Axa,EURO,Financial Services,Euro Stoxx 50; CAC 40
+CTT.LS,CTT Correios de Portugal,EURO,Industrials,PSI
+DG.PA,Vinci SA,EURO,Industrials,Euro Stoxx 50; CAC 40
+DIE.BR,D'Ieteren,EURO,Consumer Cyclical,BEL 20
+DSFIR.AS,DSM Firmenich AG,EURO,Basic Materials,AEX
+DSY.PA,Dassault Systèmes,EURO,Technology,CAC 40
+EDP.LS,Energias de Portugal,EURO,Utilities,PSI
+EDPR.LS,EDP Renováveis,EURO,Utilities,PSI
+EGL.LS,Mota-Engil,EURO,Industrials,PSI
+EL.PA,EssilorLuxottica,EURO,Healthcare,Euro Stoxx 50; CAC 40
+ELE.MC,Endesa,EURO,Utilities,IBEX 35
+ELI.BR,Elia Group,EURO,Utilities,BEL 20
+ELISA.HE,Elisa,EURO,Communication Services,OMX Helsinki 25
+EN.PA,Bouygues,EURO,Industrials,CAC 40
+ENEL.MI,Enel,EURO,Utilities,Euro Stoxx 50; FTSE MIB
+ENG.MC,Enagás,EURO,Utilities,IBEX 35
+ENGI.PA,Engie,EURO,Utilities,Euro Stoxx 50; CAC 40
+ENI.MI,Eni,EURO,Energy,Euro Stoxx 50; FTSE MIB
+ENX.PA,Euronext,EURO,Financial Services,CAC 40
+ERF.PA,Eurofins Scientific,EURO,Healthcare,CAC 40
+EXO.AS,Exor,EURO,Financial Services,AEX
+FBK.MI,FinecoBank,EURO,Financial Services,FTSE MIB
+FCT.MI,Fincantieri,EURO,Industrials,FTSE MIB
+FDR.MC,Fluidra,EURO,Consumer Cyclical,IBEX 35
+FER.MC,Ferrovial,EURO,Industrials,IBEX 35
+FGR.PA,Eiffage,EURO,Industrials,CAC 40
+FORTUM.HE,Fortum,EURO,Utilities,OMX Helsinki 25
+G.MI,Generali,EURO,Financial Services,FTSE MIB
+GALP.LS,Galp Energia,EURO,Energy,PSI
+GBLB.BR,GBL,EURO,Financial Services,BEL 20
+GLE.PA,Société Générale,EURO,Financial Services,CAC 40
+GRF.MC,Grifols,EURO,Healthcare,IBEX 35
+HEIA.AS,Heineken,EURO,Consumer Defensive,AEX
+HER.MI,Hera,EURO,Utilities,FTSE MIB
+HIAB.HE,Hiab,EURO,Industrials,OMX Helsinki 25
+HO.PA,Thales,EURO,Industrials,CAC 40
+HUH1V.HE,Huhtamäki,EURO,Consumer Cyclical,OMX Helsinki 25
+IAG.MC,International Airlines Group,EURO,Industrials,IBEX 35
+IBE.MC,Iberdrola,EURO,Utilities,Euro Stoxx 50; IBEX 35
+IBS.LS,Ibersol,EURO,Consumer Cyclical,PSI
+IDR.MC,Indra,EURO,Technology,IBEX 35
+IG.MI,Italgas,EURO,Utilities,FTSE MIB
+IMCD.AS,IMCD,EURO,Basic Materials,AEX
+INGA.AS,ING Group,EURO,Financial Services,Euro Stoxx 50; AEX
+INW.MI,INWIT,EURO,Real Estate,FTSE MIB
+ISP.MI,Intesa Sanpaolo,EURO,Financial Services,Euro Stoxx 50; FTSE MIB
+ITX.MC,Inditex,EURO,Consumer Cyclical,Euro Stoxx 50; IBEX 35
+JMT.LS,Jerónimo Martins,EURO,Consumer Defensive,PSI
+KALMAR.HE,Kalmar  B,EURO,Industrials,OMX Helsinki 25
+KBC.BR,KBC,EURO,Financial Services,BEL 20
+KCR.HE,Konecranes,EURO,Industrials,OMX Helsinki 25
+KEMIRA.HE,Kemira,EURO,Basic Materials,OMX Helsinki 25
+KER.PA,Kering,EURO,Consumer Cyclical,CAC 40
+KESKOB.HE,Kesko B,EURO,Consumer Defensive,OMX Helsinki 25
+KNEBV.HE,KONE,EURO,Industrials,OMX Helsinki 25
+KOJAMO.HE,Kojamo,EURO,,OMX Helsinki 25
+KPN.AS,KPN,EURO,Communication Services,AEX
+LDO.MI,Leonardo,EURO,Industrials,FTSE MIB
+LOG.MC,Logista,EURO,Industrials,IBEX 35
+LOTB.BR,Lotus Bakeries,EURO,Consumer Defensive,BEL 20
+LR.PA,Legrand,EURO,Industrials,CAC 40
+LTMC.MI,Lottomatica Group,EURO,Consumer Cyclical,FTSE MIB
+MANTA.HE,Mandatum,EURO,Financial Services,OMX Helsinki 25
+MAP.MC,Mapfre,EURO,Financial Services,IBEX 35
+MB.MI,Mediobanca,EURO,Financial Services,FTSE MIB
+MC.PA,LVMH Moët Hennessy Louis Vuitton,EURO,Consumer Cyclical,Euro Stoxx 50; CAC 40
+MELE.BR,Melexis,EURO,Technology,BEL 20
+METSO.HE,Metso,EURO,Industrials,OMX Helsinki 25
+ML.PA,Michelin,EURO,,CAC 40
+MONC.MI,Moncler,EURO,Consumer Cyclical,FTSE MIB
+MONT.BR,Montea,EURO,Real Estate,BEL 20
+MRL.MC,Merlin Properties,EURO,Real Estate,IBEX 35
+MT.AS,ArcelorMittal,EURO,Basic Materials,CAC 40; AEX
+NDA-FI.HE,Nordea,EURO,Financial Services,Euro Stoxx 50; OMX Helsinki 25
+NESTE.HE,Neste,EURO,Energy,OMX Helsinki 25
+NEXI.MI,Nexi,EURO,Technology,FTSE MIB
+NN.AS,NN Group,EURO,Financial Services,AEX
+NOKIA.HE,Nokia,EURO,Technology,Euro Stoxx 50; OMX Helsinki 25
+NOS.LS,NOS,EURO,Communication Services,PSI
+NTGY.MC,Naturgy,EURO,Utilities,IBEX 35
+NVG.LS,The Navigator Company,EURO,Basic Materials,PSI
+OR.PA,L'Oréal,EURO,Consumer Defensive,Euro Stoxx 50; CAC 40
+ORA.PA,Orange,EURO,Communication Services,CAC 40
+ORNBV.HE,Orion,EURO,Healthcare,OMX Helsinki 25
+OUT1V.HE,Outokumpu,EURO,Basic Materials,OMX Helsinki 25
+PHIA.AS,Philips,EURO,Healthcare,AEX
+PIRC.MI,Pirelli & C.,EURO,Consumer Cyclical,FTSE MIB
+PRX.AS,Prosus,EURO,Consumer Cyclical,Euro Stoxx 50; AEX
+PRY.MI,Prysmian,EURO,Industrials,FTSE MIB
+PST.MI,Poste italiane,EURO,Industrials,FTSE MIB
+PUB.PA,Publicis,EURO,Communication Services,CAC 40
+PUIG.MC,Puig,EURO,Consumer Defensive,IBEX 35
+QTCOM.HE,Qt Group,EURO,Technology,OMX Helsinki 25
+RACE.MI,Ferrari,EURO,Consumer Cyclical,Euro Stoxx 50; FTSE MIB
+RAND.AS,Randstad,EURO,Industrials,AEX
+RED.MC,Redeia Corporación,EURO,Utilities,IBEX 35
+REN.AS,RELX,EURO,Industrials,AEX
+RENE.LS,Redes Energéticas Nacionais,EURO,Utilities,PSI
+REP.MC,Repsol,EURO,Energy,IBEX 35
+RI.PA,Pernod Ricard,EURO,Consumer Defensive,CAC 40
+RMS.PA,Hermès,EURO,Consumer Cyclical,Euro Stoxx 50; CAC 40
+RNO.PA,Renault,EURO,Consumer Cyclical,CAC 40
+ROVI.MC,Laboratorios Rovi,EURO,Healthcare,IBEX 35
+SAB.MC,Banco Sabadell,EURO,Financial Services,IBEX 35
+SAF.PA,Safran,EURO,Industrials,Euro Stoxx 50; CAC 40
+SAMPO.HE,Sampo A,EURO,Financial Services,OMX Helsinki 25
+SAN.MC,Banco Santander,EURO,Financial Services,Euro Stoxx 50; IBEX 35
+SAN.PA,Sanofi,EURO,Healthcare,Euro Stoxx 50; CAC 40
+SCYR.MC,Sacyr,EURO,Industrials,IBEX 35
+SEM.LS,Semapa,EURO,Basic Materials,PSI
+SGO.PA,Saint-Gobain,EURO,Industrials,Euro Stoxx 50; CAC 40
+SHELL.AS,Shell plc,EURO,Energy,AEX
+SLR.MC,Solaria,EURO,Utilities,IBEX 35
+SOF.BR,Sofina,EURO,Financial Services,BEL 20
+SOLB.BR,Solvay,EURO,Basic Materials,BEL 20
+SON.LS,Sonae,EURO,Consumer Defensive,PSI
+SPM.MI,Saipem,EURO,Energy,FTSE MIB
+SRG.MI,Snam,EURO,Utilities,FTSE MIB
+STERV.HE,Stora Enso R,EURO,Consumer Cyclical,OMX Helsinki 25
+STLAM.MI,Stellantis,EURO,Consumer Cyclical,FTSE MIB
+STMMI.MI,STMicroelectronics,EURO,Technology,FTSE MIB
+SU.PA,Schneider Electric,EURO,Industrials,Euro Stoxx 50; CAC 40
+SYENS.BR,Syensqo,EURO,Basic Materials,BEL 20
+TDSA.LS,Teixeira Duarte,EURO,Industrials,PSI
+TEF.MC,Telefónica,EURO,Communication Services,IBEX 35
+TEN.MI,Tenaris,EURO,Energy,FTSE MIB
+TIETO.HE,TietoEVRY,EURO,Technology,OMX Helsinki 25
+TIT.MI,Telecom Italia,EURO,Communication Services,FTSE MIB
+TPRO.MI,Technoprobe,EURO,Technology,FTSE MIB
+TRN.MI,Terna,EURO,Utilities,FTSE MIB
+TTE.PA,TotalEnergies,EURO,Energy,Euro Stoxx 50; CAC 40
+TYRES.HE,Nokian Tyres,EURO,Consumer Cyclical,OMX Helsinki 25
+UCB.BR,UCB,EURO,Healthcare,BEL 20
+UCG.MI,UniCredit,EURO,Financial Services,Euro Stoxx 50; FTSE MIB
+UMG.AS,Universal Music Group,EURO,Communication Services,AEX
+UMI.BR,Umicore,EURO,Industrials,BEL 20
+UNA.AS,Unilever,EURO,Consumer Defensive,AEX
+UNI.MC,Unicaja,EURO,Financial Services,IBEX 35
+UNI.MI,Unipol,EURO,Financial Services,FTSE MIB
+UPM.HE,UPM-Kymmene,EURO,Basic Materials,OMX Helsinki 25
+URW.PA,Unibail-Rodamco-Westfield,EURO,Real Estate,CAC 40
+VALMT.HE,Valmet,EURO,Industrials,OMX Helsinki 25
+VIE.PA,Veolia,EURO,Industrials,CAC 40
+WDP.BR,WDP,EURO,Real Estate,BEL 20
+WKL.AS,Wolters Kluwer,EURO,Industrials,AEX
+WRT1V.HE,Wärtsilä,EURO,Industrials,OMX Helsinki 25
 A.US,Agilent Technologies,US,Healthcare,S&P 500
 AAPL.US,Apple Inc.,US,Technology,S&P 500; Nasdaq-100; Dow Jones
 ABBV.US,AbbVie,US,Healthcare,S&P 500
