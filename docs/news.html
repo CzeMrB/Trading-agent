@@ -36,6 +36,7 @@ const zahl=x=>Number(x).toLocaleString('de-DE'),tag=d=>d.slice(8,10)+'.'+d.slice
 const her=z=>{const m=Math.max(0,Math.round((Date.now()-new Date(z))/6e4));return m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:m<2880?'gestern':m<14400?`vor ${Math.floor(m/1440)} Tagen`:new Date(z).toLocaleDateString('de-DE')};
 let D,id;
 const TEXT={wissen:'Fachleute mit eigener Analyse. Manche Artikel sind nur für Abonnenten.',
+labore:'Direkt von den Laboren, also ihre eigene Darstellung.',
 newsletter:'Von jedem Newsletter die neueste Ausgabe.',
 insider:'Vorstände und Verwaltungsräte, die Aktien der eigenen Firma an der Börse gekauft haben. US-Werte aus deinen Indizes, letzte 30 Tage, ab 25.000 €, umgerechnet zum aktuellen EZB-Kurs. Keine Signale.'};
 const meldung=m=>`<div class="m">${a(m.u,esc(m.t))}<div class="mut">${esc(m.q)} · ${her(m.z)}${m.auch?' · auch bei '+m.auch.map(x=>a(x.u,esc(x.q))).join(', '):''}</div></div>`;

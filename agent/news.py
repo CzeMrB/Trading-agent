@@ -34,6 +34,9 @@ FEEDS = {
              ("The Stack", "https://www.thestack.technology/rss/", 3, 7),
              ("TechCrunch", "https://techcrunch.com/feed/", 3, 3),
              ("404 Media", "https://www.404media.co/rss/", 2, 10)],
+    "labore": [("OpenAI", "https://openai.com/news/rss.xml", 4, 21),
+               ("Google DeepMind", "https://deepmind.google/blog/rss.xml", 4, 21),
+               ("Mistral", "https://mistral.ai/news/rss", 3, 30)],
     "startups": [("Trending Topics", "https://www.trendingtopics.eu/feed/", 5, 5),
                  ("brutkasten", "https://brutkasten.com/feed", 4, 5),
                  ("EU-Startups", "https://www.eu-startups.com/feed/", 4, 7)],
@@ -55,9 +58,12 @@ LINKS = {
                ("Bloomberg", "https://www.bloomberg.com", "Märkte und Wirtschaft")],
     "wirtschaft": [("Seeking Alpha", "https://seekingalpha.com/market-news", "Aktien-News und Analysen"),
                    ("Der Standard", "https://www.derstandard.at/wirtschaft", "Wirtschaft aus Österreich")],
+    "labore": [("Anthropic", "https://www.anthropic.com/news", "Neues zu Claude"),
+               ("Meta AI", "https://ai.meta.com/blog/", "Forschung und Modelle"),
+               ("xAI", "https://x.ai/news", "Neues zu Grok")],
     "insider": [("InsiderScreener", "https://www.insiderscreener.com/en/markets/de", "Insiderkäufe Deutschland")],
 }
-TITEL = {"global": "Breaking & Global", "wirtschaft": "Wirtschaft & Börse", "tech": "Tech",
+TITEL = {"global": "Breaking & Global", "wirtschaft": "Wirtschaft & Börse", "tech": "Tech", "labore": "KI-Labore",
          "startups": "Startups Europa", "wissen": "Insider-Wissen", "newsletter": "Newsletter", "insider": "Insiderkäufe"}
 # finanzen.net mischt Pressemitteilungen und Werbung unter die Nachrichten
 WERBUNG = re.compile(r"^(GNW|EQS|DGAP|PTA|APA[ -]ots|OTS|Werbung|Anzeige)\b|\b(Webinar|Werbung|Anzeige)\b|^Um \d+ Uhr live", re.I)
@@ -236,7 +242,11 @@ def insider(alt, heute):
             if e.code in (403, 404):                # Feiertag oder Liste noch nicht da
                 continue
             raise
+        fertig = True
         for z in idx.decode("latin-1").splitlines():
+            if time.monotonic() > ende:
+                fertig = False                      # Tag beim nächsten Lauf noch einmal lesen
+                break
             f = z.split("|")
             if len(f) != 5 or f[2] != "4" or f[0] not in cik:
                 continue
@@ -248,7 +258,8 @@ def insider(alt, heute):
                 continue
             if k and k["cik"] in cik:              # die Liste nennt auch den Käufer, der selbst Index-Mitglied sein kann
                 liste[u] = {**k, "firma": cik[k["cik"]], "u": u.replace(".txt", "-index.htm")}
-        tage.add(d.isoformat())
+        if fertig:
+            tage.add(d.isoformat())
     ab = (heute - dt.timedelta(days=30)).isoformat()
     neu = {k["u"]: k for k in liste.values() if k["d"] >= ab}
     return {"tage": sorted(t for t in tage if t >= ab),
