@@ -64,6 +64,9 @@ class News(unittest.TestCase):
         l = themen.pruefe(a, p)
         self.assertEqual([x["t"] for x in l], ["Eins", "N3", "N4", "N5", "N6"])
         self.assertEqual((l[0]["u"], l[0]["auch"]), ("https://s0.example/", [{"q": "s1.example", "u": "https://s1.example/"}]))
+        p[2]["q"] = p[1]["q"]                       # dieselbe Seite steht nur einmal unter "auch bei"
+        a["themen"][0]["nummern"] = [0, 1, 2]
+        self.assertEqual([x["u"] for x in themen.pruefe(a, p)[0]["auch"]], ["https://s1.example/"])
         with self.assertRaises(RuntimeError):
             themen.pruefe({"themen": []}, p)
 

@@ -30,6 +30,7 @@ Wähle bis zu {ANZAHL} Themen, das wichtigste zuerst.
 - Wichtig ist, worüber mehrere Quellen berichten, und was KI, Technologie, Börse, große Unternehmen, Notenbanken oder die Weltpolitik betrifft.
 - Lass Werbung, Gewinnspiele, Lokales ohne Tragweite, Rückblicke, Sport und Ratgeber weg.
 - Berichten mehrere Meldungen über dasselbe Ereignis, fasse sie zu einem Thema zusammen. Nenne zuerst die Nummer der besten Meldung.
+  Dasselbe Land oder dieselbe Firma genügt nicht: Im Zweifel bleibt eine Meldung ein eigenes Thema oder fällt weg.
 - Achte auf verschiedene Quellen, höchstens {JE_SEITE} Themen je Webseite.
 - Podcast-Themen zeigen nur, was Fachleute gerade beschäftigt. Übernimm ihre Formulierungen nicht.
 
@@ -120,7 +121,7 @@ def pruefe(antwort, meldungen):
             continue
         benutzt.update(nr)
         m, *rest = [meldungen[n] for n in nr]
-        out.append({**m, "t": titel, "auch": [{"q": x["q"], "u": x["u"]} for x in rest if x["q"] != m["q"]]})
+        out.append({**m, "t": titel, "auch": list({x["q"]: {"q": x["q"], "u": x["u"]} for x in reversed(rest) if x["q"] != m["q"]}.values())[::-1]})
     if len(out) < 5:
         raise RuntimeError(f"nur {len(out)} Themen")
     return begrenzt(out)
