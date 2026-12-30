@@ -83,18 +83,24 @@ def holen(symbole):
     return out
 
 
-def nachholen(symbole, kurse):
-    """Einzelne Terminkontrakte fallen im Sammelabruf manchmal aus, hier einzeln noch einmal versuchen."""
-    for s in symbole:
-        if s in kurse:
-            continue
-        try:
+def nachholen(symbole, kurse, abruf=None):
+    """Was im Sammelabruf fehlt, einzeln noch einmal versuchen. Für Terminkontrakte liefert Yahoo bei kurzen
+    Zeiträumen zeitweise gar nichts, bei längeren schon, deshalb erst ein Monat und dann fünf Jahre."""
+    if abruf is None:
+        def abruf(s, zeitraum):
             import yfinance as yf
-            df = data._norm(yf.Ticker(data.yahoo_symbol(s)).history(period="5d", auto_adjust=True))
-            if df is not None and len(df):
-                kurse[s] = df
-        except Exception as e:
-            print(f"  {s}: {e.__class__.__name__}: {e}")
+            return data._norm(yf.Ticker(data.yahoo_symbol(s)).history(period=zeitraum, auto_adjust=True))
+    for s in symbole:
+        for zeitraum in ("1mo", "5y"):
+            if s in kurse and len(kurse[s]) >= 2:
+                break
+            try:
+                df = abruf(s, zeitraum)
+                if df is not None and len(df) >= 2:
+                    kurse[s] = df
+                    print(f"  {s}: mit Zeitraum {zeitraum} nachgeholt")
+            except Exception as e:
+                print(f"  {s}: {e.__class__.__name__}: {e}")
 
 
 def lauf(pfad="live.json", jetzt=None):

@@ -75,6 +75,17 @@ class Live(unittest.TestCase):
             df = df.iloc[-4:]
             self.assertNotIn("w", live.start.karte_eintrag("SAP.XETRA", "SAP", "Technik"))
 
+    def test_nachholen_mit_laengerem_zeitraum(self):
+        voll = kerzen(pd.bdate_range("2026-12-28", periods=3), [1.0, 2.0, 3.0])
+        kurse, rufe = {"GC=F": voll, "HG=F": voll.iloc[-1:]}, []
+
+        def abruf(s, zeitraum):
+            rufe.append((s, zeitraum))
+            return voll if zeitraum == "5y" or s == "HG=F" else None
+        live.nachholen(["GC=F", "HG=F", "SI=F"], kurse, abruf)
+        self.assertEqual(rufe, [("HG=F", "1mo"), ("SI=F", "1mo"), ("SI=F", "5y")])
+        self.assertEqual([len(kurse[s]) for s in ("GC=F", "HG=F", "SI=F")], [3, 3, 3])
+
     def test_us_stand_bleibt_wenn_nur_europa_offen(self):
         alt = {"US": {"zeit": "x", "tag": "2026-12-29", "k": {"AAPL.US": [1, 0]}}}
         with tempfile.TemporaryDirectory() as d:

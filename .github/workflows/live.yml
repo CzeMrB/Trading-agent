@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}          # neuester Stand; ein wartender Lauf nähme sonst den von seinem Auslösen
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -35,6 +37,8 @@ jobs:
           git fetch -q origin live && git show FETCH_HEAD:live.json > live.json || rm -f live.json
           for runde in $(seq "$RUNDEN"); do
             beginn=$(date +%s)
+            # Tagesstand und Code können sich zwischen zwei Runden geändert haben
+            if [ "$runde" -gt 1 ]; then git fetch -q origin main && git reset -q --hard FETCH_HEAD || true; fi
             if python -m agent.live live.json && [ -f live.json ]; then
               head -c 300 live.json; echo
               if [ "$SPEICHERN" = true ]; then
