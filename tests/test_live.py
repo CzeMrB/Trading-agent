@@ -56,12 +56,17 @@ class Live(unittest.TestCase):
         yf.Ticker.assert_called_once_with("SI=F")
         self.assertEqual(kurse["SI=F"]["close"].iloc[-1], 2.0)
 
-    def test_heatmap_woche_und_monat(self):
+    def test_heatmap_woche_monat_und_jahr(self):
         df = kerzen(pd.bdate_range("2026-11-02", periods=30), [100.0] * 8 + [80.0] * 16 + [90.0] + [100.0] * 4 + [110.0])
         df["volume"] = 1e6
         with mock.patch.object(live.start, "reihe", lambda s: df):
             e = live.start.karte_eintrag("SAP.XETRA", "SAP", "Technik")
             self.assertEqual([e[k] for k in ("t", "w", "w1", "m", "m1")], [0.1, 0.2222, 0.1, 0.375, 0.375])
+            self.assertNotIn("j", e)
+            df = kerzen(pd.bdate_range("2025-11-03", periods=253), [50.0, 80.0] + [100.0] * 251)
+            df["volume"] = 1e6
+            e = live.start.karte_eintrag("SAP.XETRA", "SAP", "Technik")
+            self.assertEqual([e[k] for k in ("j", "j1")], [1.0, 0.25])
             df = df.iloc[-4:]
             self.assertNotIn("w", live.start.karte_eintrag("SAP.XETRA", "SAP", "Technik"))
 

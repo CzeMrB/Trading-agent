@@ -81,12 +81,12 @@ Promise.all([hole('start.json'),hole('data.json'),hole('momentum_depot.json'),ho
 /* Zwischenstände (live.js). Fehlen sie oder sind sie älter als der Tageslauf, gilt der Tageslauf. */
 let gewaehlt=null;
 /* Zeiträume der Heatmap: Feld in start.json, volle Farbe ab, Text */
-const ZEITEN={Heute:['t',.03,'Änderung zum Vortag'],Woche:['w',.06,'Änderung über 5 Handelstage'],Monat:['m',.1,'Änderung über 21 Handelstage']};
+const ZEITEN={Heute:['t',.03,'Änderung zum Vortag'],Woche:['w',.06,'Änderung über 5 Handelstage'],Monat:['m',.1,'Änderung über 21 Handelstage'],Jahr:['j',.3,'Änderung über zwölf Monate']};
 let zeit='Heute';try{zeit=localStorage.getItem('ta_zeit')||zeit}catch(e){}if(!ZEITEN[zeit])zeit='Heute';
 const wert=a=>a[ZEITEN[zeit][0]]??null;
 function nimmZeit(n){zeit=n;try{localStorage.setItem('ta_zeit',n)}catch(e){}const i=gewaehlt;karte();if(i!=null&&LISTE[i])info(i)}
 async function live(){if(!S||!await liveHolen(S.zeit))return;
- for(const a of Object.values(S.karten).flat()){const l=kursJetzt(a.s,a.d);if(l){for(const f of ['w','m']){const b=l[2]>a.d?a[f+'1']:a[f]==null?null:(1+a[f])/(1+a.t)-1;if(b!=null)a[f]=(1+b)*(1+l[1])-1;else delete a[f];if(l[2]>a.d)delete a[f+'1']}a.e=l[0];a.t=l[1];a.d=l[2]}}
+ for(const a of Object.values(S.karten).flat()){const l=kursJetzt(a.s,a.d);if(l){for(const f of ['w','m','j']){const b=l[2]>a.d?a[f+'1']:a[f]==null?null:(1+a[f])/(1+a.t)-1;if(b!=null)a[f]=(1+b)*(1+l[1])-1;else delete a[f];if(l[2]>a.d)delete a[f+'1']}a.e=l[0];a.t=l[1];a.d=l[2]}}
  const text=[['EU','Europa'],['US','USA']].filter(([m])=>LV[m]&&LV[m].zeit>LVZ).map(([m,n])=>n+' '+liveUhr(LV[m].zeit)).join(' · ');
  $('#live').textContent=text?`Zwischenstand abgerufen: ${text}. Europa rund 15 Minuten verzögert.`:'';
  const i=gewaehlt;welt();karte();if(i!=null&&LISTE[i])info(i);depots()}
