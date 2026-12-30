@@ -104,7 +104,7 @@ def lauf():
     data.LANG = True
     uni = universe.laden()
     trades, kandidaten = [], {n: [] for n in NAMEN}
-    for r in cfg["regions"]:
+    for r in markt.handelsregionen(cfg):
         region_test(cfg, r, uni, trades, kandidaten)
     data.meta_speichern()
     t = pd.DataFrame(trades)

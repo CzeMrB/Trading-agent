@@ -1,0 +1,22 @@
+name: euro-probelauf
+on:
+  push:
+    branches: [claude/project-thread-xblxve]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: python -m unittest discover tests
+      - run: time python -u -m agent.scan --region DE,EURO
+      - run: grep ',EURO,' universe.csv
+      - run: time python -u -m agent.start
+      - run: git status --short | head -60; git diff --stat -- data | cat; git diff data/journal.csv | cat
+      - uses: actions/upload-artifact@v4
+        with: {name: seite, path: "docs"}

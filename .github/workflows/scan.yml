@@ -12,7 +12,7 @@ on:
         default: scan
       region:
         type: choice
-        options: [ALL, DE, US]
+        options: [ALL, DE, US, EURO, "DE,EURO"]
         default: ALL
       symbols:
         default: "AAPL.US SAP.XETRA"
@@ -43,12 +43,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MODE: ${{ inputs.mode || (github.event.schedule == '0 7 16-20 2,5,8,11 *' && 'fonds') || 'scan' }}
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
-          REGION: ${{ inputs.region || (github.event.schedule == '30 17 * * 1-5' && 'DE' || 'US') }}
+          REGION: ${{ inputs.region || (github.event.schedule == '30 17 * * 1-5' && 'DE,EURO' || 'US') }}
           SYMBOLS: ${{ inputs.symbols }}
         run: |
           case "$MODE" in
             scan) python -m agent.scan --region "$REGION"
-                  if [ "$REGION" != DE ]; then python -m agent.momentum || echo "::warning::Momentum-Depot fehlgeschlagen"; fi
+                  if [ "$REGION" = ALL ] || [ "$REGION" = US ]; then python -m agent.momentum || echo "::warning::Momentum-Depot fehlgeschlagen"; fi
                   python -m agent.start || echo "::warning::Startseite fehlgeschlagen" ;;
             start) python -m agent.start | tee data/start.log ;;
             fonds) python -m agent.fonds ;;

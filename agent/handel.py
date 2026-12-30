@@ -102,6 +102,7 @@ def lauf(cfg, uni, europa, reihe):
     for sym, _, b in europa:
         if sym.rsplit(".", 1)[-1] in ("DE", "PA", "AS", "BR", "LS", "MI", "MC", "HE", "IR"):
             zwilling = werte.get(sym[:-3] + ".XETRA") if sym.endswith(".DE") else None
-            werte[sym] = zwilling or ("DE", BRANCHE.get(b, b))
+            if zwilling or sym not in werte:            # Euro-Länder stehen mit eigener Marktlage schon im Universum
+                werte[sym] = zwilling or ("DE", BRANCHE.get(b, b))
     regionen = json.load(open(web.PFAD, encoding="utf-8"))["regionen"]
     schreiben(cfg, werte, reihe, {r["region"]: [r["regime"]["faktor"], r["regime"]["stufe"]] for r in regionen})

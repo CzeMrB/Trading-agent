@@ -155,7 +155,7 @@ function depots(){const pp=autoJetzt(D&&D.journal),mo=momJetzt(MO),v=D&&D.journa
  if($('#d1'))linie($('#d1'),v&&v.stand.length?v.stand:[pp.stand],css('--fg'),pp.start);
  if($('#d2'))linie($('#d2'),(MO.verlauf||[]).map(z=>z.wert),css('--fg'),MO.startwert)}
 function lage(){if(!D)return;
- $('#regime').innerHTML='Marktlage für Signale: '+D.regionen.map(r=>{const f=r.regime.faktor;return `<span style="margin-right:12px;white-space:nowrap"><span class="ampel" style="background:var(${f>=1?'--up':f>0?'--mut':'--dn'})"></span>${r.region} ${r.regime.score}/100 ${esc(r.regime.stufe)}</span>`}).join('');
+ $('#regime').innerHTML='Marktlage für Signale: '+D.regionen.filter(r=>!r.nur_watchlist).map(r=>{const f=r.regime.faktor;return `<span style="margin-right:12px;white-space:nowrap"><span class="ampel" style="background:var(${f>=1?'--up':f>0?'--mut':'--dn'})"></span>${r.region} ${r.regime.score}/100 ${esc(r.regime.stufe)}</span>`}).join('');
  const al=D.regionen.flatMap(r=>r.watch.filter(w=>w.alert).map(w=>({...w,region:r.region})));
  $('#alerts').innerHTML=al.length?al.map(w=>`<a class="zeile" href="app.html#w=${encodeURIComponent(w.symbol)}"><span>${esc(w.name)}</span><span class="mut">Note ${w.note} · ${nf(w.kurs)} €</span></a>`).join(''):'<div class="mut">Heute kein Alert.</div>'}
 window.nachStops=()=>{if(S)depots()};

@@ -131,7 +131,7 @@ def region_scan(cfg, region, uni, state, stand_depot):
     positionen = stand_depot({s: d for s, (u, d) in frames.items()})
     gesperrt = state.setdefault("alerts", {})
     for k in sorted(watch, key=lambda x: -x["rs"]):
-        if not k["paare"]:
+        if not k["paare"] or cfg["regions"][region].get("nur_watchlist"):
             continue
         grund = None
         if reg["faktor"] == 0:
@@ -180,12 +180,12 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
     data.konfigurieren(cfg)
     signals.aktivieren(cfg)
     state = _state()
-    if data.online() and universe.faellig(state, cfg):
+    if data.online() and universe.faellig(state, cfg, universe.laden(uni_pfad)):
         print("Indexlisten werden aktualisiert …")
         if universe.aktualisieren(cfg, uni_pfad):
             state["universe_aktualisiert"] = dt.date.today().isoformat()
     uni = universe.laden(uni_pfad)
-    regionen = list(cfg["regions"]) if region_arg == "ALL" else [region_arg]
+    regionen = list(cfg["regions"]) if region_arg == "ALL" else region_arg.split(",")
 
     jr = journal.laden()
     ergebnisse = []
@@ -199,9 +199,17 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
         return depot.offene(jr, sektoren)
 
     for region in regionen:
-        res = region_scan(cfg, region, uni, state, stand_depot)
+        beobachten = bool(cfg["regions"][region].get("nur_watchlist"))
+        try:
+            res = region_scan(cfg, region, uni, state, stand_depot)
+        except Exception as e:
+            if not beobachten:
+                raise
+            print(f"::warning::Region {region} fehlgeschlagen ({e.__class__.__name__}: {e})")     # darf das Autodepot nicht aufhalten
+            continue
         if not res:
             continue
+        res["nur_watchlist"] = beobachten
         ergebnisse.append(res)
         zeilen = []
         for k in res["alerts"]:
@@ -219,6 +227,8 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
 
     wochenbilanz = dt.date.today().weekday() == 4 and region_arg in ("ALL", "US")
     for res in ergebnisse:
+        if res["nur_watchlist"]:                    # nur auf der Seite, keine Telegram-Nachricht
+            continue
         if cfg["digest"]["daily"] or res["alerts"]:
             alert.senden(texte.digest(res, cfg, papier))
         for k in res["alerts"]:
@@ -235,6 +245,6 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--region", default="ALL")
+    p.add_argument("--region", default="ALL", help="ALL oder Regionen mit Komma, z. B. DE,EURO")
     a = p.parse_args()
     lauf(a.region or "ALL")

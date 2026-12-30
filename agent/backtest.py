@@ -149,7 +149,7 @@ def lauf(region_arg="ALL"):
     signals.aktivieren(cfg)
     data.LANG = True
     uni = universe.laden()
-    regionen = list(cfg["regions"]) if region_arg == "ALL" else [region_arg]
+    regionen = markt.handelsregionen(cfg) if region_arg == "ALL" else region_arg.split(",")
     alle, kandidaten = [], []
     for r in regionen:
         alle += [dict(t, region=r) for t in region_test(cfg, r, uni, kandidaten)]
