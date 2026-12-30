@@ -76,7 +76,7 @@ def reihe(sym):
     return df
 
 
-def karte_eintrag(sym, name, gruppe, faktor=1.0):
+def karte_eintrag(sym, name, gruppe, faktor=1.0, eur=None):
     df = reihe(sym)
     if df is None:
         return None
@@ -85,9 +85,12 @@ def karte_eintrag(sym, name, gruppe, faktor=1.0):
     if not umsatz > 0:
         return None
     kurz = sym.rsplit(".", 1)[0]
-    return {"s": sym, "k": kurz, "n": name or kurz, "b": gruppe,
-            "t": round(float(c.iloc[-1] / c.iloc[-2] - 1), 4), "g": round(umsatz / 1e6, 2),
-            "d": str(df.index[-1].date())}
+    e = {"s": sym, "k": kurz, "n": name or kurz, "b": gruppe,
+         "t": round(float(c.iloc[-1] / c.iloc[-2] - 1), 4), "g": round(umsatz / 1e6, 2),
+         "d": str(df.index[-1].date())}
+    if eur:                                     # Kurs in Euro, nur für Werte, die nicht in kurse.json stehen
+        e["e"] = round(float(c.iloc[-1]) * eur, 2)
+    return e
 
 
 def stoxx():
@@ -220,8 +223,10 @@ def lauf():
         df = reihe(sym)
         if df is not None:
             devisen[ende] = 1 / float(df["close"].iloc[-1])
-    karten["Asien"] = [e for e in (karte_eintrag(s, n, g, devisen[s.rsplit(".", 1)[1]]) for s, n, g in asien
-                                   if s.rsplit(".", 1)[1] in devisen) if e]
+    # Eurokurs nur für die Anzeige: Asien bleibt aus kurse.json heraus, damit es nicht im manuellen Depot auftaucht
+    eur = {k: v / float(kurs_usd["close"].iloc[-1]) for k, v in devisen.items()} if kurs_usd is not None else {}
+    karten["Asien"] = [e for e in (karte_eintrag(s, n, g, devisen[s.rsplit(".", 1)[1]], eur.get(s.rsplit(".", 1)[1]))
+                                   for s, n, g in asien if s.rsplit(".", 1)[1] in devisen) if e]
     aktien_lang()
     data.meta_speichern()
     # Letzte Kurse in Euro für das manuelle Depot
