@@ -19,7 +19,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m unittest discover tests
+      - name: Alle Tests bei Änderungen
+        if: github.event_name == 'pull_request'
+        run: |
+          pip install -q -r requirements.txt
+          python -m unittest discover tests
+      - run: python -m unittest tests.test_news      # der tägliche Lauf hängt nicht an fremden Teilen
       - run: pip install -q anthropic==2.25.0
       - name: News laden
         env:
