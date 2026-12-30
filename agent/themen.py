@@ -1,6 +1,6 @@
 """Themen des Tages: aus allen Meldungen der News-Seite eine kurze, kuratierte Liste. Nur Anzeige, keine Signale.
 
-Mit Secret ANTHROPIC_API_KEY wählt eine KI aus und schreibt kurze Titel (kostet je Lauf Bruchteile eines Cents).
+Mit Secret ANTHROPIC_API_KEY wählt eine KI aus und schreibt kurze deutsche Titel (kostet je Lauf Bruchteile eines Cents).
 Ohne Schlüssel oder bei einem Fehler zählen feste Regeln, die Titel bleiben dann im Original. Die Links kommen
 immer aus den Feeds, nie von der KI.
 """
@@ -33,7 +33,7 @@ Wähle bis zu {ANZAHL} Themen, das wichtigste zuerst.
 - Achte auf verschiedene Quellen, höchstens {JE_SEITE} Themen je Webseite.
 - Podcast-Themen zeigen nur, was Fachleute gerade beschäftigt. Übernimm ihre Formulierungen nicht.
 
-Titel: höchstens 70 Zeichen, sachlich, ohne Punkt am Ende, ohne Quellenname. In der Sprache der Meldung: Englisch bleibt Englisch.
+Titel: deutsch, höchstens 70 Zeichen, sachlich, ohne Punkt am Ende, ohne Quellenname.
 Schreib nur, was in der Meldung steht, und ergänze nichts aus deinem Wissen. Gerüchte und Berichte bleiben als solche erkennbar.
 Übernimm Beträge in fremder Währung nicht, lass sie weg."""
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["themen"], "properties": {"themen": {
