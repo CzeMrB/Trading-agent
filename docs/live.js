@@ -11,8 +11,8 @@ function autoJetzt(j){const p=j&&j.papier;if(!p)return null;const je={};let plus
  for(const t of j.letzte||[]){const l=t.status==='offen'&&+t.kurs>0&&kursJetzt(t.symbol);if(!l)continue;const d=t.stueck*(l[0]-t.kurs);plus+=d;je[t.symbol+'|'+t.datum]=+t.offen_eur+d;zeit=l[3]}
  return{...p,stand:p.stand+plus,offen:p.offen+plus,je,zeit}}
 /* Momentum-Depot: Positionen im Verhältnis Zwischenstand zu Tagesschluss */
-function momJetzt(m,ku){if(!m)return m;let plus=0,zeit=null;
- const positionen=m.positionen.map(p=>{const l=p.s&&ku[p.s]&&kursJetzt(p.s);if(!l)return p;const f=l[0]/ku[p.s][1];plus+=p.wert*(f-1);zeit=l[3];return{...p,wert:p.wert*f,plus:(1+p.plus)*f-1}});
+function momJetzt(m){if(!m)return m;let plus=0,zeit=null;
+ const positionen=m.positionen.map(p=>{const l=p.kurs&&kursJetzt(p.s);if(!l)return p;const f=l[0]/p.kurs;plus+=p.wert*(f-1);zeit=l[3];return{...p,wert:p.wert*f,plus:(1+p.plus)*f-1}});
  return{...m,positionen,wert:m.wert+plus,zeit}}
 /* Kürzel der Indizes und Rohstoffe bei TradingView */
 const TV_WELT={'^GSPC':'SP:SPX','^GDAXI':'XETR:DAX','EXW1.DE':'XETR:EXW1','^N225':'TVC:NI225','^HSI':'HSI:HSI','000001.SS':'SSE:000001','^NSEI':'NSE:NIFTY','^KS11':'KRX:KOSPI','^TWII':'INDEX:TAIEX','BTC-EUR':'COINBASE:BTCEUR',

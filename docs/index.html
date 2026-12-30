@@ -145,7 +145,7 @@ function tv(sym){const i=sym.lastIndexOf('.');let k=sym.slice(0,i).replace(/-/g,
  if(b==='XETRA'||b==='DE')k=k.replace(/\./g,'_');if(b==='HK')k=k.replace(/^0+/,'');return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent((BOERSE[b]||b)+':'+k)}
 function info(i){const a=LISTE[i],da=D&&D.regionen.some(r=>r.watch.some(w=>w.symbol===a.s&&w.chart)),kurs=a.e??(KU[a.s]?KU[a.s][1]:null);gewaehlt=i;
  $('#info').innerHTML=`<span style="color:var(--fg);font-size:14px"><b>${esc(a.n)}</b> ${kurs==null?'':`<span style="white-space:nowrap">${nf(kurs)} €</span> `}<span class="${kl(a.t)}">${pc(a.t,2)}</span></span><span>${da?`<a class="pill" href="app.html#w=${encodeURIComponent(a.s)}">Chart</a> `:''}<a class="pill" href="${tv(a.s)}" target="_blank" rel="noopener">TradingView ↗</a> ${KU[a.s]?mdKnoepfe(a.s,a.n,KU[a.s][1]):''}</span>`;window.nachHandel=()=>{info(i);depots()}}
-function depots(){const pp=autoJetzt(D&&D.journal),mo=momJetzt(MO,KU),v=D&&D.journal&&D.journal.verlauf,m=mdStand();
+function depots(){const pp=autoJetzt(D&&D.journal),mo=momJetzt(MO),v=D&&D.journal&&D.journal.verlauf,m=mdStand();
  const k=(ziel,titel,wert,start,unten,id)=>{const g=wert/start-1;return `<a class="card" href="app.html#${ziel}"><div class="mut">${titel} ›</div><div class="big">${nf(wert)} €</div><span class="${kl(g)}">${pc(g)}</span> <span class="mut">${unten}</span><canvas id="${id}"></canvas></a>`},out=[];
  if(pp)out.push(k('auto','Autodepot',pp.stand,pp.start,pp.trades_offen+' offen · '+pp.trades_zu+' abgeschlossen','d1'));
  if(MO)out.push(k('momentum','Momentum-Depot',mo.wert,MO.startwert,(MO.positionen.length?MO.positionen.length+' Werte':'noch in bar')+' · S&P-500-ETF '+pc(MO.sp500),'d2'));
