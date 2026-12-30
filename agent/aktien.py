@@ -140,12 +140,54 @@ def sec_anfang(url):
         return r.read(1_500_000).decode("utf-8", "replace")
 
 
+def aktuelle(xml):
+    """Laufende Liste der SEC: (Firmennummer, Pfad wie in den Tageslisten, Zeit)."""
+    out = []
+    for e in ET.fromstring(xml.strip()).iter():
+        m = re.search(r"/data/(\d+)/\d+/(\d{10}-\d\d-\d{6})-index", news.adresse(e)) if news.name(e) == "entry" else None
+        z = news.zeit(news.text(e, "updated")) if m else None
+        if z:
+            out.append((m.group(1), f"edgar/data/{m.group(1)}/{m.group(2)}.txt", z))
+    return out
+
+
 def usa(liste, tage, gesehen, heute):
     je = {re.sub(r"[.-]", "-", s[:-3]): f for f in liste for s in f["s"] if s.endswith(".US")}
     cik = {str(z["cik_str"]): je[z["ticker"]] for z in json.loads(news.sec(news.SEC + "/files/company_tickers.json")).values() if z["ticker"] in je}
     if not cik:
         raise RuntimeError("keine US-Aktien zum Abgleich")
-    out, fertig = [], set()
+    out, fertig, da = [], set(), set()
+
+    def lies(nr, pfad, ersatz):
+        u = f"{news.SEC}/Archives/{pfad}"
+        link = u.replace(".txt", "-index.htm")
+        if link in gesehen or link in da:
+            return
+        da.add(link)
+        try:
+            txt = sec_anfang(u)
+        except OSError as e:
+            print(f"::warning::8-K {pfad}: {e}")
+            return
+        t, b = achtk(txt)
+        am = re.search(r"<ACCEPTANCE-DATETIME>(\d{14})", txt)
+        zeit = dt.datetime.strptime(am.group(1), "%Y%m%d%H%M%S").replace(tzinfo=ZoneInfo("America/New_York")) if am else ersatz
+        out.append((cik[nr], {"t": t, "u": link, "q": "SEC", "z": zeit.astimezone(news.UTC).isoformat(timespec="seconds"), "_b": b}))
+
+    # Die Tageslisten kommen erst nach Börsenschluss oder später, die laufende Liste zeigt die jüngsten Meldungen sofort.
+    try:
+        n = 0
+        for start in range(0, 800, 100):
+            neu = aktuelle(news.sec(f"{news.SEC}/cgi-bin/browse-edgar?action=getcurrent&type=8-K&owner=include&count=100&start={start}&output=atom"))
+            n += len(neu)
+            for nr, pfad, z in neu:
+                if nr in cik:
+                    lies(nr, pfad, z)
+            if not neu or neu[-1][2].date() < heute - dt.timedelta(days=4):
+                break
+        print(f"SEC laufend: {n} Einträge, {len(out)} zu unseren Aktien")
+    except Exception as e:                          # die Tageslisten holen es nach
+        print(f"::warning::SEC laufend: {e.__class__.__name__}: {e}")
     for i in range(1, HOLEN + 1):
         d = heute - dt.timedelta(days=i)
         if d.isoformat() in tage or d.weekday() > 4:
@@ -161,20 +203,7 @@ def usa(liste, tage, gesehen, heute):
             f = z.split("|")
             if len(f) != 5 or f[2] not in ("8-K", "8-K/A") or f[0] not in cik:
                 continue
-            u = f"{news.SEC}/Archives/{f[4].strip()}"
-            link = u.replace(".txt", "-index.htm")
-            if link in gesehen:
-                continue
-            try:
-                txt = sec_anfang(u)
-            except OSError as e:
-                print(f"::warning::8-K {f[4]}: {e}")
-                continue
-            t, b = achtk(txt)
-            am = re.search(r"<ACCEPTANCE-DATETIME>(\d{14})", txt)
-            zeit = dt.datetime.strptime(am.group(1), "%Y%m%d%H%M%S").replace(tzinfo=ZoneInfo("America/New_York")) if am \
-                else dt.datetime(d.year, d.month, d.day, 21, tzinfo=news.UTC)
-            out.append((cik[f[0]], {"t": t, "u": link, "q": "SEC", "z": zeit.astimezone(news.UTC).isoformat(timespec="seconds"), "_b": b}))
+            lies(f[0], f[4].strip(), dt.datetime(d.year, d.month, d.day, 21, tzinfo=news.UTC))
         fertig.add(d.isoformat())
     return out, fertig
 
@@ -230,6 +259,15 @@ def feeds(liste, roh, gesehen, ab):
 
 
 # --- Zusammenfassen ---
+FREMD = re.compile(r"\$|\bUSD\b|Dollar|\d\s*(Milliarden|Millionen|Mrd\.?|Mio\.?)(?!\s*(€|Euro|EUR|Aktien|Stück|Kunden|Nutzer|Menschen|Tonnen))", re.I)
+
+
+def nur_euro(text, ersatz):
+    """Sätze mit fremder oder fehlender Währung fallen weg, zur Not bleibt der Titel."""
+    saetze = re.split(r"(?<=[a-zäöüß)][.!?])\s+(?=[A-ZÄÖÜ])", text)
+    return " ".join(s for s in saetze if not FREMD.search(s)) or ersatz + "."
+
+
 def pruefe(antwort, pakete):
     """Nur Firmen und Nummern, die es gibt. Adresse, Quelle und Zeit kommen aus der Meldung."""
     out = {}
@@ -240,11 +278,11 @@ def pruefe(antwort, pakete):
         text, ml, da = " ".join(a["text"].split()), [], set()
         for x in a["meldungen"]:
             t = " ".join(x["titel"].split())
-            if 0 <= x["nummer"] < len(neu) and x["nummer"] not in da and t and len(t) <= 110 and "http" not in t:
+            if not FREMD.search(t) and 0 <= x["nummer"] < len(neu) and x["nummer"] not in da and t and len(t) <= 110 and "http" not in t:
                 da.add(x["nummer"])
                 ml.append({**news.ohne(neu[x["nummer"]]), "t": t})
         if ml and text and len(text) <= 450 and "http" not in text:
-            out[a["firma"]] = (f, text, ml)
+            out[a["firma"]] = (f, nur_euro(text, ml[0]["t"]), ml)
     return list(out.values())
 
 

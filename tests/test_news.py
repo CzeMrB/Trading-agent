@@ -114,6 +114,14 @@ class News(unittest.TestCase):
                            {"firma": 3, "text": "Fremd.", "meldungen": [{"nummer": 0, "titel": "A"}]}], p)
         self.assertEqual([(f["n"], t, [x["t"] for x in ml]) for f, t, ml in l], [("Sixt", "Gut.", ["B"])])
         self.assertNotIn("_b", l[0][2][0])
+        self.assertEqual(aktien.nur_euro("Oracle leiht rund 16 Milliarden bei Broadcom. Die Schulden steigen.", "X"), "Die Schulden steigen.")
+        self.assertEqual(aktien.nur_euro("Der Kauf kostet 3 Mrd. Euro und 5 Millionen Aktien.", "X"), "Der Kauf kostet 3 Mrd. Euro und 5 Millionen Aktien.")
+        self.assertEqual(aktien.nur_euro("Kosten: 3 Mrd. Dollar.", "Kauf"), "Kauf.")
+
+    def test_sec_laufend(self):
+        x = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>8-K - X INC (0000123) (Filer)</title><updated>2026-12-29T17:28:42-05:00</updated>
+<link rel="alternate" href="https://www.sec.gov/Archives/edgar/data/123/000012326000001/0000123-26-000001-index.htm"/></entry></feed>"""
+        self.assertEqual(aktien.aktuelle(x)[0][:2], ("123", "edgar/data/123/0000123-26-000001.txt"))
 
 
 if __name__ == "__main__":
