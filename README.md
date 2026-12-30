@@ -38,8 +38,8 @@ Das Papierdepot wurde am 29.12.2026 neu gestartet. Die Trades nach den alten Reg
 - Gezeigt werden nur Überschrift, Quelle und Link. Axios, Reuters, Bloomberg, finanzen.net, Seeking Alpha und Der Standard stehen nur als Link da, weil ihre Feeds gesperrt, eingestellt oder nur privat nutzbar sind.
 - Insiderkäufe kommen aus den Form-4-Meldungen der SEC und brauchen das Secret `SEC_CONTACT`.
 
-## Zwischenstände der Heatmap
-Workflow `live` holt zu Börsenzeiten etwa alle 15 Minuten Kurse für Europa und die USA und legt sie als `live.json` auf den Zweig `live` (wird jedes Mal überschrieben). Nur Anzeige: Signale und Depots rechnen weiter mit dem Tagesschluss.
+## Zwischenstände
+Workflow `live` holt etwa alle 15 Minuten Aktienkurse für Europa und die USA (zu Börsenzeiten) sowie Indizes, Rohstoffe und Bitcoin (auch nachts, am Wochenende stündlich). Er legt sie als `live.json` auf den Zweig `live` (wird jedes Mal überschrieben). Nur Anzeige: Signale, Stops und Buchungen rechnen weiter mit dem Tagesschluss. `docs/live.js` liest die Datei für alle Seiten.
 
 ## Dateien
 - `data/journal.csv` Journal aller Alerts, `data/state.json` Sperrfristen
