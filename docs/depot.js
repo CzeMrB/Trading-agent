@@ -71,11 +71,14 @@ function mdNachfuehren(liste,dateien,bis){let neu=false;
   if(aus)liste.push({d:aus.d,art:'verkauf',s:p.s,n:p.n,stk,kurs:aus.kurs,kos:mdKosten(stk,aus.kurs),auto:aus.auto})}
  return neu}
 async function mdHolen(f){try{const r=await fetch(f);return r.ok?await r.json():null}catch(e){return null}}
-async function mdLaden1(){const h=await mdHolen('handel.json?'+Date.now());if(!h||!h.regeln)return;MH=h;
+let mdZeit=0;
+async function mdLaden1(){const h=await mdHolen('handel.json?'+Date.now());if(!h||!h.regeln)return;MH=h;mdZeit=Date.now();
  const ab=Math.min(h.nr,...mdStand().offen.filter(p=>p.r).map(p=>p.r.nr)),nrn=[];for(let i=ab+1;i<=h.nr;i++)nrn.push(i);
  const dateien={};await Promise.all(nrn.map(async i=>{const x=await mdHolen(`tage/${i}.json`);if(x)dateien[i]=x}));
  const l=mdLesen();if(mdNachfuehren(l,dateien,h.nr))mdSchreiben(l);if(window.nachStops)window.nachStops()}
-const mdBereit=typeof document==='undefined'?null:mdLaden1();
+let mdBereit=typeof document==='undefined'?null:mdLaden1();
+// Offen gelassene Seite: beim Zurückkehren neue Tagesdaten holen
+if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-mdZeit>18e5)mdBereit=mdLaden1()});
 function mdKnoepfe(s,n,kurs){const d=`data-s="${mdEsc(s)}" data-n="${mdEsc(n)}" data-k="${kurs}"`,hat=mdStand().offen.find(p=>p.s===s);
  return `<button class="md-k" ${d} onclick="mdHandel(this,'kauf')">Kaufen</button>${hat?`<button class="md-k" ${d} onclick="mdHandel(this,'verkauf')">Verkaufen (${mdStk(hat.stk)})</button>`:''}`}
 async function mdHandel(b,art){const{s,n,k}=b.dataset;b.disabled=true;await mdBereit;b.disabled=false;

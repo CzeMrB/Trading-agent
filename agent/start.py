@@ -76,6 +76,15 @@ def reihe(sym):
     return df
 
 
+def rohstoff_eur(df, sym, kurs_usd):
+    """In US-Dollar oder US-Cent notierte Kerzen mit dem Tageskurs in Euro umrechnen."""
+    f = kurs_usd["close"].reindex(df.index.union(kurs_usd.index)).ffill().bfill().reindex(df.index)
+    df = df.copy()
+    for spalte in ("open", "high", "low", "close"):
+        df[spalte] = df[spalte] / f / (100 if sym in CENT else 1)
+    return df
+
+
 def karte_eintrag(sym, name, gruppe, faktor=1.0, eur=None):
     df = reihe(sym)
     if df is None:
@@ -194,10 +203,7 @@ def lauf():
         if df is None or (in_usd and kurs_usd is None):
             continue
         if in_usd:
-            f = kurs_usd["close"].reindex(df.index.union(kurs_usd.index)).ffill().bfill().reindex(df.index)
-            df = df.copy()
-            for spalte in ("open", "high", "low", "close"):
-                df[spalte] = df[spalte] / f / (100 if sym in CENT else 1)
+            df = rohstoff_eur(df, sym, kurs_usd)
         rohstoffe.append({**werte(name, df["close"].dropna(), "€", zusatz, df.index[-1].date()), "id": sym})
         maerkte[sym] = markt(df, name, "€")
         lang_schreiben(sym, df)

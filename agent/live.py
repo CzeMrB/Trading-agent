@@ -1,7 +1,8 @@
-"""Zwischenstände für die Heatmap, alle 15 Minuten zu Börsenzeiten. Nur Anzeige, keine Signale und keine Depots.
+"""Zwischenstände etwa alle 15 Minuten. Nur Anzeige, Signale und Regeln rechnen mit dem Tagesschluss.
 
 Schreibt live.json: je Markt Abrufzeit, Handelstag und Werte {Kürzel: [Kurs in Euro, Änderung zum Vortag]}.
-Yahoo liefert Xetra und Euronext etwa 15 Minuten verzögert. Der Workflow legt die Datei auf den Zweig
+Unter "WELT" stehen Indizes, Rohstoffe und Bitcoin bei jedem Lauf, als {Kürzel: [Kurs, Änderung, Handelstag]},
+in derselben Einheit wie in start.json. Yahoo liefert je nach Börse 0 bis 30 Minuten verzögert. Der Workflow legt die Datei auf den Zweig
 "live", damit main und die Handy-Seite nicht viertelstündlich neu gebaut werden.
 """
 import datetime as dt
@@ -10,7 +11,7 @@ import sys
 import time
 from zoneinfo import ZoneInfo
 
-from . import data
+from . import data, start
 
 # Zeitzone und Abruffenster: ab Handelsbeginn plus Verzögerung, nach Schluss mit Luft für verspätete Läufe
 MAERKTE = {"EU": ("Europe/Berlin", dt.time(9, 15), dt.time(18, 30)),
@@ -41,6 +42,22 @@ def eintrag(df, tag, usd=None):
     return [round(float(c.iloc[-1]) / (usd or 1), 2), round(float(c.iloc[-1] / c.iloc[-2] - 1), 4)]
 
 
+def welt(kurse, fx, bisher):
+    """Indizes, Rohstoffe und Bitcoin. bisher: Kurs je Kürzel aus dem Tageslauf, als Schutz vor falschen Einheiten."""
+    out = {}
+    for sym, usd in [(g[1], False) for g in start.GLOBAL] + [(r[1], r[3]) for r in start.ROHSTOFFE]:
+        df = kurse.get(sym)
+        if df is None or len(df) < 2 or sym not in bisher or (usd and fx is None):
+            continue
+        c = (start.rohstoff_eur(df, sym, fx) if usd else df)["close"]
+        kurs = float(c.iloc[-1])
+        if not 0.7 < kurs / bisher[sym] < 1.3:
+            print(f"  {sym}: {kurs:.4g} passt nicht zum Tageslauf ({bisher[sym]:.4g}), ausgelassen")
+            continue
+        out[sym] = [round(kurs, 4), round(kurs / float(c.iloc[-2]) - 1, 4), str(df.index[-1].date())]
+    return out
+
+
 def holen(symbole):
     out = {}
     namen = {}                                  # SAP.XETRA (DAX) und SAP.DE (Euro Stoxx) sind bei Yahoo derselbe Wert
@@ -61,16 +78,15 @@ def holen(symbole):
 def lauf(pfad="live.json", jetzt=None):
     jetzt = jetzt or dt.datetime.now(dt.timezone.utc)
     maerkte = offen(jetzt)
-    if not maerkte:
-        print("Keine Börse offen, nichts zu tun.")
-        return
     try:
         stand = json.load(open(pfad, encoding="utf-8"))
     except (OSError, ValueError):
         stand = {}
-    karten = json.load(open("docs/start.json", encoding="utf-8"))["karten"]
-    symbole = sorted({a["s"] for l in karten.values() for a in l if markt(a["s"]) in maerkte})
-    kurse = holen(symbole + (["EURUSD=X"] if "US" in maerkte else []))
+    seite = json.load(open("docs/start.json", encoding="utf-8"))
+    aktien = {a["s"] for l in seite["karten"].values() for a in l} | set(json.load(open("docs/kurse.json", encoding="utf-8")))
+    symbole = sorted(s for s in aktien if markt(s) in maerkte)
+    global_ = [g[1] for g in start.GLOBAL] + [r[1] for r in start.ROHSTOFFE]
+    kurse = holen(symbole + global_ + ["EURUSD=X"])
     fx = kurse.pop("EURUSD=X", None)
     usd = None if fx is None else float(fx["close"].iloc[-1])
     for name, tag in maerkte.items():
@@ -86,6 +102,10 @@ def lauf(pfad="live.json", jetzt=None):
         print(f"{name}: {len(werte)} von {sum(markt(s) == name for s in symbole)} Werten mit Kurs vom {tag}")
         if werte:
             stand[name] = {"zeit": jetzt.strftime("%Y-%m-%dT%H:%M:%SZ"), "tag": str(tag), "k": werte}
+    werte = welt(kurse, fx, {w["id"]: w["kurs"] for w in seite["welt"] + seite["rohstoffe"]})
+    print(f"Welt: {len(werte)} von {len(global_)} Werten, ohne: {' '.join(s for s in global_ if s not in werte) or '–'}")
+    if werte:
+        stand["WELT"] = {"zeit": jetzt.strftime("%Y-%m-%dT%H:%M:%SZ"), "k": werte}
     json.dump(stand, open(pfad, "w", encoding="utf-8"), separators=(",", ":"), allow_nan=False)
 
 

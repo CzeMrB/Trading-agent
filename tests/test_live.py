@@ -15,7 +15,7 @@ UTC = dt.timezone.utc
 
 
 def kerzen(tage, kurse):
-    return pd.DataFrame({"close": kurse}, index=pd.to_datetime(tage))
+    return pd.DataFrame({s: kurse for s in ("open", "high", "low", "close")}, index=pd.to_datetime(tage))
 
 
 class Live(unittest.TestCase):
@@ -39,6 +39,12 @@ class Live(unittest.TestCase):
         with mock.patch.object(live.data, "_yahoo_paket", lambda ys, **kw: {y: y for y in ys}), \
                 mock.patch.object(live.time, "sleep"):
             self.assertEqual(live.holen(["SAP.DE", "SAP.XETRA"]), {"SAP.DE": "SAP.DE", "SAP.XETRA": "SAP.DE"})
+
+    def test_welt_in_euro_und_mit_schutz(self):
+        voll = lambda k: kerzen(["2026-12-29", "2026-12-30"], k)
+        kurse = {"^GDAXI": voll([26000.0, 26260.0]), "KC=F": voll([300.0, 330.0]), "SI=F": voll([1.0, 1.0])}
+        w = live.welt(kurse, voll([1.2, 1.1]), {"^GDAXI": 26000, "KC=F": 2.5, "SI=F": 60})
+        self.assertEqual(w, {"^GDAXI": [26260.0, 0.01, "2026-12-30"], "KC=F": [3.0, 0.2, "2026-12-30"]})
 
     def test_us_stand_bleibt_wenn_nur_europa_offen(self):
         alt = {"US": {"zeit": "x", "tag": "2026-12-29", "k": {"AAPL.US": [1, 0]}}}

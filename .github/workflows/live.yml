@@ -1,10 +1,11 @@
 name: live
 on:
   schedule:
-    - cron: "4,19,34,49 7-21 * * 1-5"   # UTC; welche Börse offen ist, prüft agent/live.py
+    - cron: "4,19,34,49 * * * 1-5"      # UTC, auch nachts für Asien; welche Aktien dran sind, prüft agent/live.py
+    - cron: "4 * * * 0,6"               # am Wochenende stündlich, für Bitcoin
   workflow_dispatch:
   pull_request:                         # Probelauf ohne Speichern
-    paths: [agent/live.py, tests/test_live.py, .github/workflows/live.yml]
+    paths: [agent/live.py, agent/start.py, tests/test_live.py, .github/workflows/live.yml]
 permissions:
   contents: write
 concurrency:
