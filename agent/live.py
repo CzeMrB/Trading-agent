@@ -43,14 +43,17 @@ def eintrag(df, tag, usd=None):
 
 def holen(symbole):
     out = {}
-    for i in range(0, len(symbole), data.PAKET):
-        teil = {data.yahoo_symbol(s): s for s in symbole[i:i + data.PAKET]}
+    namen = {}                                  # SAP.XETRA (DAX) und SAP.DE (Euro Stoxx) sind bei Yahoo derselbe Wert
+    for s in symbole:
+        namen.setdefault(data.yahoo_symbol(s), []).append(s)
+    ys = list(namen)
+    for i in range(0, len(ys), data.PAKET):
         try:
-            res = data._yahoo_paket(list(teil), period="5d")
+            res = data._yahoo_paket(ys[i:i + data.PAKET], period="5d")
         except Exception as e:
             print(f"  Yahoo-Abruf fehlgeschlagen ({e.__class__.__name__}: {e})")
             res = {}
-        out.update({teil[y]: df for y, df in res.items()})
+        out.update({s: df for y, df in res.items() for s in namen[y]})
         time.sleep(1.0)
     return out
 
