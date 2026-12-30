@@ -24,11 +24,12 @@ jobs:
       - name: News laden
         env:
           ANTHROPIC_API_KEY: ${{ github.event_name != 'pull_request' && secrets.ANTHROPIC_API_KEY || '' }}   # Probeläufe kosten nichts
+          THEMEN_NEU: ${{ github.event_name == 'workflow_dispatch' }}
           SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
-          INSIDER_SEKUNDEN: ${{ github.event_name == 'pull_request' && 40 || 480 }}
+          INSIDER_SEKUNDEN: ${{ github.ref != 'refs/heads/main' && 40 || 480 }}
         run: python -m agent.news
       - name: Probelauf anzeigen
-        if: github.event_name == 'pull_request'
+        if: github.ref != 'refs/heads/main'
         run: cat docs/news.json
       - name: Ergebnisse speichern
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -1,6 +1,7 @@
 """python -m unittest discover tests"""
 import datetime as dt
 import unittest
+from unittest import mock
 
 from agent import news, themen
 
@@ -59,13 +60,26 @@ class News(unittest.TestCase):
 
     def test_ki_antwort(self):
         p = [{"t": f"T{i}", "u": f"https://s{i}.example/", "q": f"s{i}.example", "z": "", "_b": "", "_top": False} for i in range(7)]
-        a = {"themen": [{"titel": "Eins", "nummern": [0, 1, 99]}, {"titel": "Doppelt", "nummern": [1]}, {"titel": "Siehe http://x", "nummern": [2]}]
-             + [{"titel": f"N{i}", "nummern": [i]} for i in range(3, 7)]}
+        a = [{"titel": "Eins", "nummern": [0, 1, 99]}, {"titel": "Doppelt", "nummern": [1]}, {"titel": "Siehe http://x", "nummern": [2]}] \
+            + [{"titel": f"N{i}", "nummern": [i]} for i in range(3, 7)]
         l = themen.pruefe(a, p)
         self.assertEqual([x["t"] for x in l], ["Eins", "N3", "N4", "N5", "N6"])
         self.assertEqual((l[0]["u"], l[0]["auch"]), ("https://s0.example/", [{"q": "s1.example", "u": "https://s1.example/"}]))
-        with self.assertRaises(RuntimeError):
-            themen.pruefe({"themen": []}, p)
+        self.assertEqual([x["t"] for x in themen.pruefe(a, p, {3, 4})], ["N3", "N4"])
+        p[2]["q"] = p[1]["q"]                       # dieselbe Seite steht nur einmal unter "auch bei"
+        a[0]["nummern"] = [0, 1, 2]
+        self.assertEqual([x["u"] for x in themen.pruefe(a, p)[0]["auch"]], ["https://s1.example/"])
+
+    def test_rubriken(self):
+        k = [{**m(f"T{i}", "ORF" if i < 6 else "TechCrunch"), "u": f"https://x.example/{i}", "_rubrik": "wirtschaft" if i < 6 else "tech"} for i in range(12)]
+        antwort = {r: [] for r in themen.RUBRIKEN} | {"global": [{"titel": "G", "nummern": [7]}], "wirtschaft": [{"titel": "falsch", "nummern": [8]}],
+                                                       "tech": [{"titel": f"Ü{i}", "nummern": [i]} for i in range(12)]}
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "x"}), mock.patch.object(themen, "frage", return_value=antwort):
+            self.assertEqual(themen.rubriken(k), {})   # zu wenige Meldungen: lieber ungeprüft zeigen
+            antwort["wirtschaft"] = [{"titel": f"W{i}", "nummern": [i]} for i in range(6)]
+            g = themen.rubriken(k)
+        self.assertEqual((len(g["tech"]), len(g["wirtschaft"]), g["global"][0]["t"], g["labore"]), (6, 6, "G", []))
+        self.assertFalse(any(x[0] == "_" for x in g["tech"][0]))
 
     def test_shownotes(self):
         x = b"""<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><item><title>Folge #1</title><pubDate>Tue, 29 Dec 2026 23:05:00 GMT</pubDate>
