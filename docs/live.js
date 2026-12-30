@@ -1,7 +1,10 @@
 /* Zwischenstände zu Handelszeiten, nur für die Anzeige. kurse.json und data.json bleiben der Tagesschluss. */
-const LIVE_URL='https://raw.githubusercontent.com/valentin-fundus/trading-agent/live/live.json';
+/* Benutzer- und Projektname kommen aus der Seitenadresse (name.github.io/projekt/), damit eine Umbenennung nichts bricht.
+   Ohne diese Adresse, etwa lokal, gibt es keine Zwischenstände. */
+const liveUrl=(host,pfad)=>{const n=/^([^.]+)\.github\.io$/.exec(host),r=pfad.split('/')[1];return n&&r?`https://raw.githubusercontent.com/${n[1]}/${r}/live/live.json`:null};
+const LIVE_URL=typeof location==='undefined'?null:liveUrl(location.hostname,location.pathname);
 let LV=null,LVZ='';                     // LVZ: Start des letzten Tageslaufs, ältere Zwischenstände zählen nicht
-async function liveHolen(zeit){LVZ=zeit||'';const z=await fetch(LIVE_URL+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+async function liveHolen(zeit){LVZ=zeit||'';if(!LIVE_URL)return false;const z=await fetch(LIVE_URL+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
  if(!z)return false;const neu=JSON.stringify(z)!==JSON.stringify(LV);LV=z;return neu}
 /* [Kurs, Änderung zum Vortag, Handelstag, Abrufzeit] oder null */
 function kursJetzt(s,ab=''){for(const m of ['EU','US','WELT']){const b=LV&&LV[m],k=b&&b.zeit>LVZ&&b.k[s];if(k){const tag=k[2]||b.tag;return tag>=ab?[k[0],k[1],tag,b.zeit]:null}}return null}
