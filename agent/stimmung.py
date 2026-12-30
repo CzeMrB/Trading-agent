@@ -1,4 +1,4 @@
-"""Stimmung im Kopf der Seite: Durchschnitt der Marktlage der Länder, in denen der Agent handelt. Nur Anzeige."""
+"""Stimmung im Kopf der Seite: Durchschnitt der Marktlage der Länder, in denen der Agent handelt, dazu der VIX. Nur Anzeige."""
 import datetime as dt
 import json
 
@@ -20,12 +20,24 @@ def fortschreiben(tage, punkte, jetzt):
             "woche": _mittel(frueher[-1]) if frueher else None, "teile": punkte, "tage": [list(t) for t in tage]}
 
 
+def _lesen():
+    try:
+        return json.load(open(PFAD, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
 def schreiben(regionen):
     punkte = {r["region"]: r["regime"]["score"] for r in regionen if not r.get("nur_watchlist")}
     if not punkte:
         return
-    try:
-        tage = json.load(open(PFAD, encoding="utf-8"))["tage"]
-    except Exception:
-        tage = []
-    json.dump(fortschreiben(tage, punkte, dt.datetime.now(dt.timezone.utc)), open(PFAD, "w", encoding="utf-8"))
+    alt = _lesen()
+    neu = fortschreiben(alt.get("tage") or [], punkte, dt.datetime.now(dt.timezone.utc))
+    json.dump({"vix": alt.get("vix"), **neu}, open(PFAD, "w", encoding="utf-8"))
+
+
+def vix(kurs, tag):
+    """Letzter Tagesstand des VIX. Zwischenstände kommen aus live.json."""
+    alt = _lesen()
+    if alt:
+        json.dump({**alt, "vix": [round(kurs, 2), str(tag)]}, open(PFAD, "w", encoding="utf-8"))
