@@ -1,0 +1,287 @@
+"""News-Seite: Schlagzeilen aus freien Feeds und Insiderkäufe aus SEC-Meldungen. Nur Anzeige, keine Signale.
+
+Gespeichert werden nur Überschrift, Quelle, Zeit und Link, keine Artikeltexte. Quellen, deren Feed die
+öffentliche Wiedergabe oder den automatischen Abruf verbietet, stehen nur als Link auf der Seite (LINKS).
+Schreibt docs/news.json. Fällt eine Quelle aus, bleiben ihre letzten Meldungen stehen.
+"""
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+ZIEL = Path("docs/news.json")
+JE_RUBRIK = 12
+UTC = dt.timezone.utc
+
+# Rubrik: (Quelle, Feed, höchstens so viele Meldungen, höchstens so viele Tage alt)
+FEEDS = {
+    "global": [("ORF", "https://rss.orf.at/news.xml", 12, 2)],
+    "wirtschaft": [("finanzen.net", "https://www.finanzen.net/rss/news", 8, 2),
+                   ("EZB", "https://www.ecb.europa.eu/rss/press.html", 2, 14),
+                   ("Fed", "https://www.federalreserve.gov/feeds/press_all.xml", 2, 14)],
+    "tech": [("Techmeme", "https://www.techmeme.com/feed.xml", 5, 2),
+             ("The Stack", "https://www.thestack.technology/rss/", 3, 7),
+             ("TechCrunch", "https://techcrunch.com/feed/", 3, 3),
+             ("404 Media", "https://www.404media.co/rss/", 2, 10)],
+    "startups": [("Trending Topics", "https://www.trendingtopics.eu/feed/", 5, 5),
+                 ("brutkasten", "https://brutkasten.com/feed", 4, 5),
+                 ("EU-Startups", "https://www.eu-startups.com/feed/", 4, 7)],
+    "wissen": [("SemiAnalysis", "https://newsletter.semianalysis.com/feed", 2, 45),
+               ("Net Interest", "https://www.netinterest.co/feed", 2, 45),
+               ("Stratechery", "https://stratechery.com/feed/", 2, 30),
+               ("Aswath Damodaran", "https://aswathdamodaran.blogspot.com/feeds/posts/default", 1, 90),
+               ("Krebs on Security", "https://krebsonsecurity.com/feed/", 2, 30),
+               ("Hacker News", "https://news.ycombinator.com/rss", 3, 2),
+               ("Abnormal Returns", "https://abnormalreturns.com/feed/", 1, 5)],
+}
+LINKS = {
+    "global": [("Axios", "https://www.axios.com", "Kurze Meldungen aus den USA"),
+               ("Reuters", "https://www.reuters.com", "Weltnachrichten"),
+               ("Bloomberg", "https://www.bloomberg.com", "Märkte und Wirtschaft")],
+    "wirtschaft": [("Seeking Alpha", "https://seekingalpha.com/market-news", "Aktien-News und Analysen"),
+                   ("Der Standard", "https://www.derstandard.at/wirtschaft", "Wirtschaft aus Österreich")],
+    "insider": [("InsiderScreener", "https://www.insiderscreener.com/en/markets/de", "Insiderkäufe Deutschland")],
+}
+TITEL = {"global": "Breaking & Global", "wirtschaft": "Wirtschaft & Börse", "tech": "Tech",
+         "startups": "Startups Europa", "wissen": "Insider-Wissen", "insider": "Insiderkäufe"}
+# finanzen.net mischt Pressemitteilungen und Werbung unter die Nachrichten
+WERBUNG = re.compile(r"^(GNW|EQS|DGAP|PTA|APA[ -]ots|OTS|Werbung|Anzeige)\b|\b(Webinar|Werbung|Anzeige)\b|^Um \d+ Uhr live", re.I)
+DEUTSCH = {"der", "die", "das", "und", "ist", "mit", "für", "von", "ein", "eine", "im", "auf", "den", "zu", "nicht", "wird"}
+ENGLISCH = {"the", "and", "is", "with", "for", "of", "a", "an", "in", "on", "to", "from", "are", "its", "by", "has"}
+FUELL = DEUTSCH | ENGLISCH | {"as", "at", "it", "new", "how", "why", "what", "after", "that", "this", "says", "will",
+                              "bei", "nach", "aus", "wie", "sich", "auch", "neue", "über", "vor", "des", "dem"}
+
+
+def get(url, agent="Mozilla/5.0 (compatible; Lynkeus-Newsreader/1.0)"):
+    req = urllib.request.Request(url, headers={"User-Agent": agent})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read()
+
+
+def name(e):
+    return e.tag.rsplit("}", 1)[-1] if isinstance(e.tag, str) else ""
+
+
+def text(e, *namen):
+    for n in namen:
+        for k in e:
+            if name(k) == n and "".join(k.itertext()).strip():
+                return " ".join("".join(k.itertext()).split())
+    return ""
+
+
+def zeit(s):
+    try:
+        d = parsedate_to_datetime(s)
+    except (TypeError, ValueError):
+        try:
+            d = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return (d if d.tzinfo else d.replace(tzinfo=UTC)).astimezone(UTC)
+
+
+def adresse(e):
+    for k in e:
+        if name(k) == "link":
+            if k.get("href") and k.get("rel", "alternate") == "alternate":
+                return k.get("href")
+            if (k.text or "").strip():
+                return k.text.strip()
+    return ""
+
+
+def lies(xml, quelle):
+    """RSS, RDF und Atom zu Meldungen. Ohne Titel, Datum oder Webadresse fällt ein Eintrag weg."""
+    import html
+    out = []
+    for e in ET.fromstring(xml.strip()).iter():
+        if name(e) not in ("item", "entry"):
+            continue
+        t, url = html.unescape(text(e, "title")), adresse(e)
+        d = zeit(text(e, "pubDate", "published", "date", "updated"))
+        if not t or not d or not re.match(r"https?://", url):
+            continue
+        out.append({"t": t, "u": url, "q": quelle, "z": d.isoformat(timespec="seconds"),
+                    "_b": re.sub(r"<[^>]+>", " ", text(e, "description", "summary"))[:400]})
+    return out
+
+
+def deutsch(m):
+    w = re.findall(r"[a-zäöüß]+", (m["t"] + " " + m["_b"]).lower())
+    return sum(x in DEUTSCH for x in w) >= sum(x in ENGLISCH for x in w)
+
+
+def auswahl(liste, quelle, hoechstens, tage, jetzt):
+    ab = (jetzt - dt.timedelta(days=tage)).isoformat(timespec="seconds")
+    bis = (jetzt + dt.timedelta(hours=1)).isoformat(timespec="seconds")
+    l = [m for m in liste if ab <= m["z"] <= bis]
+    if quelle == "finanzen.net":
+        l = [m for m in l if not WERBUNG.search(m["t"]) and not re.match(r"\W*(Werbung|Anzeige)\b", m["_b"], re.I)]
+    if quelle == "Trending Topics":                 # jeder Artikel steht deutsch und englisch im Feed
+        l = [m for m in l if deutsch(m)]
+    if quelle != "Hacker News":                     # dort ist die Reihenfolge die Rangliste
+        l.sort(key=lambda m: m["z"], reverse=True)
+    return [{k: v for k, v in m.items() if k != "_b"} for m in l[:hoechstens]]
+
+
+def worte(titel):
+    w = re.findall(r"[\wäöüß]+", re.sub(r"\([^)]*\)\s*$", "", titel).lower().replace("’", "'").replace("'s", ""))
+    return {x[:-1] if len(x) > 4 and x.endswith("s") else x for x in w if len(x) > 2 and x not in FUELL}
+
+
+def gleich(a, b):
+    if a["q"] == b["q"]:
+        return False
+    x, y = worte(a["t"]), worte(b["t"])
+    n, klein = len(x & y), min(len(x), len(y)) or 1
+    return n >= 4 and n / klein >= .5 or n >= 3 and n / klein >= .6
+
+
+def zusammen(liste):
+    """Dasselbe Thema aus mehreren Quellen: die erste Quelle der Rubrik führt, die anderen hängen an."""
+    out = []
+    for m in liste:
+        da = next((o for o in out if gleich(o, m)), None)
+        if da:
+            da.setdefault("auch", []).append({"q": m["q"], "u": m["u"]})
+        else:
+            out.append(dict(m))
+    return sorted(out, key=lambda m: m["z"], reverse=True)
+
+
+# --- Insiderkäufe: SEC Formular 4, nur echte Käufe an der Börse (Code P) ---
+SEC = "https://www.sec.gov"
+MIN_EUR = 25_000
+
+
+def sec(url):
+    time.sleep(0.2)                                 # unter dem SEC-Limit von 10 Anfragen je Sekunde
+    return get(url, f"Trading-agent {os.environ['SEC_CONTACT']}")
+
+
+def wert(e, pfad):
+    k = e.find(pfad)
+    return (k.text or "").strip() if k is not None else ""
+
+
+def kauf(txt, eurusd):
+    """Eine Form-4-Meldung. None, wenn kein Kauf darin steht."""
+    m = re.search(r"<ownershipDocument>.*?</ownershipDocument>", txt, re.S)
+    if not m:
+        return None
+    x = ET.fromstring(m.group(0))
+    stueck = usd = 0.0
+    tag = ""
+    for t in x.iter("nonDerivativeTransaction"):
+        if wert(t, "transactionCoding/transactionCode") != "P":
+            continue
+        n = float(wert(t, "transactionAmounts/transactionShares/value") or 0)
+        p = float(wert(t, "transactionAmounts/transactionPricePerShare/value") or 0)
+        stueck, usd = stueck + n, usd + n * p
+        tag = max(tag, wert(t, "transactionDate/value")[:10])
+    if not usd or usd / eurusd < MIN_EUR:
+        return None
+    o = x.find("reportingOwner")
+    rolle = wert(o, "reportingOwnerRelationship/officerTitle")
+    if not rolle:
+        ja = lambda f: wert(o, "reportingOwnerRelationship/" + f).lower() in ("1", "true")
+        rolle = "Verwaltungsrat" if ja("isDirector") else "Großaktionär" if ja("isTenPercentOwner") else ""
+    return {"d": tag, "firma": wert(x, "issuer/issuerName"), "k": wert(x, "issuer/issuerTradingSymbol"),
+            "wer": wert(o, "reportingOwnerId/rptOwnerName"), "rolle": rolle,
+            "stueck": round(stueck), "eur": round(usd / eurusd)}
+
+
+def insider(alt, heute):
+    """Neue Tageslisten der SEC lesen. Merkt sich erledigte Tage, damit nichts doppelt geladen wird."""
+    kurs = re.search(rb"currency='USD' rate='([\d.]+)'", get("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"))
+    if not kurs:
+        raise RuntimeError("EUR/USD-Kurs fehlt")
+    eurusd = float(kurs.group(1))
+    karten = json.loads(Path("docs/start.json").read_text(encoding="utf-8"))["karten"]
+    namen = {a["s"][:-3]: a["n"] for l in karten.values() for a in l if a["s"].endswith(".US")}
+    cik = {str(z["cik_str"]): namen[z["ticker"]] for z in json.loads(sec(SEC + "/files/company_tickers.json")).values()
+           if z["ticker"] in namen}
+    if not cik:
+        raise RuntimeError("keine US-Aktien zum Abgleich")
+    tage, liste = set(alt.get("tage", [])), {k["u"]: k for k in alt.get("liste", [])}
+    for i in range(7, 0, -1):
+        d = heute - dt.timedelta(days=i)
+        if d.isoformat() in tage or d.weekday() > 4:
+            continue
+        try:
+            idx = sec(f"{SEC}/Archives/edgar/daily-index/{d.year}/QTR{(d.month + 2) // 3}/master.{d:%Y%m%d}.idx")
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):                # Feiertag oder Liste noch nicht da
+                continue
+            raise
+        for z in idx.decode("latin-1").splitlines():
+            f = z.split("|")
+            if len(f) != 5 or f[2] != "4" or f[0] not in cik:
+                continue
+            u = f"{SEC}/Archives/{f[4].strip()}"
+            try:
+                k = kauf(sec(u).decode("utf-8", "replace"), eurusd)
+            except (OSError, ET.ParseError, ValueError) as e:
+                print(f"::warning::Insider {f[4]}: {e}")
+                continue
+            if k:
+                liste[u] = {**k, "firma": cik[f[0]], "u": u.replace(".txt", "-index.htm")}
+        tage.add(d.isoformat())
+    ab = (heute - dt.timedelta(days=30)).isoformat()
+    neu = {k["u"]: k for k in liste.values() if k["d"] >= ab}
+    return {"tage": sorted(t for t in tage if t >= ab),
+            "liste": sorted(neu.values(), key=lambda k: (k["d"], k["eur"]), reverse=True)[:40]}
+
+
+def lauf(jetzt=None):
+    jetzt = jetzt or dt.datetime.now(UTC)
+    try:
+        alt = json.loads(ZIEL.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        alt = {}
+    quellen, fehler, geladen = {}, [], 0
+    for rubrik, feeds in FEEDS.items():
+        for q, url, n, tage in feeds:
+            try:
+                roh = lies(get(url), q)
+                if not roh:
+                    raise ValueError("keine Einträge")
+                quellen[q] = auswahl(roh, q, n, tage, jetzt)
+                geladen += 1
+                print(f"{rubrik:10} {q}: {len(roh)} im Feed, {len(quellen[q])} gezeigt")
+            except Exception as e:
+                fehler.append(q)
+                quellen[q] = alt.get("quellen", {}).get(q, [])
+                print(f"::warning::{q}: {e.__class__.__name__}: {e}")
+    if not geladen:
+        sys.exit("Keine Quelle geladen, docs/news.json bleibt unverändert.")
+    ins = alt.get("insider", {})
+    if os.environ.get("SEC_CONTACT"):
+        try:
+            ins = insider(ins, jetzt.date())
+            print(f"Insiderkäufe: {len(ins['liste'])} aus {len(ins['tage'])} Tagen")
+        except Exception as e:
+            fehler.append("SEC")
+            print(f"::warning::SEC: {e.__class__.__name__}: {e}")
+    else:
+        fehler.append("SEC")
+        print("::warning::Secret SEC_CONTACT fehlt, keine Insiderkäufe geladen.")
+    rubriken = [{"id": r, "titel": t,
+                 "links": [{"q": q, "u": u, "was": w} for q, u, w in LINKS.get(r, [])],
+                 "meldungen": zusammen([m for q, *_ in FEEDS.get(r, []) for m in quellen[q]])[:JE_RUBRIK]}
+                for r, t in TITEL.items()]
+    ZIEL.write_text(json.dumps({"stand": jetzt.isoformat(timespec="seconds"), "fehler": fehler, "rubriken": rubriken,
+                                "insider": ins, "quellen": quellen}, ensure_ascii=False, separators=(",", ":")),
+                    encoding="utf-8")
+
+
+if __name__ == "__main__":
+    lauf()
