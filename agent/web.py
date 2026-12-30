@@ -5,7 +5,7 @@ import os
 
 import pandas as pd
 
-from . import depot, signals
+from . import depot, signals, stimmung
 
 PFAD = "docs/data.json"
 SPALTEN = ["open", "high", "low", "close", "volume", "vol20", "sma20", "sma50", "sma200", "hoch20", "rsi",
@@ -111,3 +111,4 @@ def schreiben(ergebnisse, jr, stats, regionen, papier=None, frames=None, cfg=Non
         out["regeln"] = regeln(cfg)
     os.makedirs(os.path.dirname(PFAD), exist_ok=True)
     json.dump(out, open(PFAD, "w", encoding="utf-8"), ensure_ascii=False, default=str)
+    stimmung.schreiben(out["regionen"])

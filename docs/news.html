@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lynkeus · News</title><link rel="apple-touch-icon" href="icon.png?v=3"><link rel="icon" href="icon.png?v=3"><link rel="stylesheet" href="stil.css?v=3">
+<title>Lynkeus · News</title><link rel="apple-touch-icon" href="icon.png?v=3"><link rel="icon" href="icon.png?v=3"><link rel="stylesheet" href="stil.css?v=4">
 <style>
 /* Handy: Rubriken als Zeile zum Wischen, darunter Hinweis, Meldungen, Links. Computer: drei Spalten. */
 .nw{display:grid;gap:14px}.nw>div{min-width:0}
@@ -17,7 +17,7 @@
  #wahl{flex-direction:column;gap:0;margin:0;padding:0;border:0;grid-row:1/3;position:sticky;top:20px;align-self:start;overflow:visible}
  #wahl button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}#wahl button:first-child{padding-top:4px}#wahl .on{border-color:var(--line)}#wahl .on:after{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--rot)}#wahl button:hover{color:var(--fg)}
  #hinweis{grid-column:3}#liste{grid-column:2;grid-row:1/3}#links{grid-column:3}}
-</style><script src="live.js?v=2"></script></head><body><main><script src="kopf.js?v=2" data-seite="News"></script>
+</style><script src="live.js?v=2"></script></head><body><main><script src="kopf.js?v=3" data-seite="News"></script>
 <div class="ot"><h1>News</h1><span class="mut" id="stand"></span></div>
 <div class="nw"><div id="wahl" role="tablist" aria-label="Rubriken"></div><div id="hinweis" class="mut"></div><div id="liste"></div><div id="links"></div></div></main>
 <script>
