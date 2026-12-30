@@ -24,7 +24,11 @@ ANDERS = {"SPACE EXPLORATION TECHNOLOGIES": "SPACEX", "UBER TECHNOLOGIES": "UBER
           "AIR PRODUCTS AND CHEMICALS I": "AIR PRODUCTS", "CASEYS GENERAL STORES": "CASEYS",
           "MID AMER APARTMENT COMMUNITIES": "MID AMERICA APARTMENT COMMUNITIES"}
 RECHTSFORM = r"INC|CORP|COR|CORPORATION|INCORPORATED|CO|COMPANY|PLC|LTD|LIMITED|LP|L P|NV|N V|SA|S A|SAB DE CV|AG|SPA|HL|DEL|NEW|CL(ASS)? [ABC]"
-GROSS = {"UBS", "BCE", "API", "ATI", "ETF", "US", "USA"}
+GROSS = {"UBS", "BCE", "API", "ATI", "ETF", "US", "USA", "MSCI"}
+MARKEN = {"ISHARES": "iShares", "VANECK": "VanEck"}
+# Kürzel in den Namen von ETFs. GB steht für Global und gehört zur Marke Global X.
+GATTUNG = {"SEMICDTR": "Semiconductor", "SEMICONDUCTR": "Semiconductor", "STH": "South", "KOR": "Korea", "AR": "Argentina",
+           "EQL": "Equal", "WGT": "Weight", "S&P500": "S&P 500", "GB": "", "COM": "", "SHS": "", "TR": "", "UNIT": ""}
 
 
 def ohne_eigene(pos, fonds):
@@ -133,8 +137,18 @@ def klarname(name, namen):
     if app:
         return app
     kurz = re.sub(rf"( ({RECHTSFORM}|[IT]))+$", "", ausschreiben(name))
-    wort = lambda w: w if w in GROSS or not re.search("[AEIOUY]", w) else {"ISHARES": "iShares"}.get(w, w.capitalize())
     return re.sub(r"[A-Z0-9]+", lambda m: wort(m[0]), kurz)
+
+
+def wort(w):
+    return w if w in GROSS or not re.search("[AEIOUY]", w) else MARKEN.get(w, w.capitalize())
+
+
+def etf(name, art):
+    """ETFs heißen bei der SEC nach ihrer Hülle, der eigentliche Name steht gekürzt in der Gattung."""
+    marke = re.sub(r"( ETF)? (Trust|Exchange Traded Fund|Funds?)$", "", name)
+    teile = [GATTUNG.get(w, wort(w)) for w in art.split() if w != marke.upper()]
+    return " ".join([marke, *filter(None, teile)]) if any(teile) else name
 
 
 def bezeichnung(eintrag, *bestaende, namen):
@@ -142,8 +156,10 @@ def bezeichnung(eintrag, *bestaende, namen):
     name, art = klarname(eintrag[0], namen), eintrag[3].upper()
     if re.search(r"\b(NOTE|DEBT|BOND)", art):
         return name + " (Anleihe)"
+    if re.search(r"iShares|\bETF\b|Exchange Traded|\bFunds?\b", name):
+        return etf(name, art)
     mehrfach = any(sum(k[1] == "" and v[0] == eintrag[0] for k, v in b.items()) > 1 for b in bestaende)
-    if not art or not (mehrfach or re.search(r"iShares|\bETF\b|Exchange Traded|\bFunds?\b", name)):
+    if not art or not mehrfach:
         return name
     klasse = re.search(r"\bCL(?:ASS)? ([A-C])\b", art)
     return f"{name} ({'Class ' + klasse[1] if klasse else 'Vorzugsaktie' if 'DEP SHS' in art else eintrag[3]})"
