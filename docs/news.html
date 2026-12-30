@@ -22,11 +22,12 @@ nav a{background:var(--tab);border-color:var(--tabr)}@media(min-width:700px){nav
 .pill{font:inherit;font-size:14px;background:none;color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;white-space:nowrap}
 .pill.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 h1{font-size:24px;margin:22px 0 0}
-.m{padding:12px 0;border-bottom:1px solid var(--line)}.m>a{display:block;color:var(--fg);text-decoration:none;font-weight:600;overflow-wrap:anywhere}.m .mut{margin-top:3px}.kt{margin:3px 0 5px}
+.m{padding:12px 0;border-bottom:1px solid var(--line)}.m>a{display:block;color:var(--fg);text-decoration:none;font-weight:600;overflow-wrap:anywhere}.m .mut{margin-top:3px}.kz{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;margin-top:6px;font-size:14px}.kl{display:inline-block;font-size:13px;padding:5px 11px;text-decoration:none}.kt{margin:3px 0 5px}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
 .links a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--fg);text-decoration:none;font-weight:600}.links .mut{display:block;font-weight:400}
 </style></head><body><main><a href="./" style="text-decoration:none;color:inherit"><div class="logo" aria-label="Lynkeus"><b>LYNKEUS</b></div></a><nav><a href="./">← Start</a><a href="app.html#depots">Depots</a><a href="app.html">Watchlist</a><a href="fonds.html">Fonds</a></nav><h1>News</h1>
 <div class="reihe" id="wahl" role="tablist"></div><div id="app">Lade …</div></main>
+<script src="live.js"></script>
 <script>
 try{const t=localStorage.getItem('ta_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),$=s=>document.querySelector(s);
@@ -51,13 +52,23 @@ const TEXT={wissen:'Fachleute mit eigener Analyse. Manche Artikel sind nur für 
 labore:'Direkt von den Laboren, also ihre eigene Darstellung.',
 newsletter:'Die neueste Ausgabe.',
 insider:'Vorstände und Verwaltungsräte, die Aktien der eigenen Firma an der Börse gekauft haben. US-Werte aus deinen Indizes, letzte 30 Tage, ab 25.000 €, umgerechnet zum aktuellen EZB-Kurs. Keine Signale.'};
+/* Kurse und Links zu den Insiderkäufen: Zwischenstand, sonst letzter Tagesschluss. Die eigene Aktienansicht gibt es für Werte der Watchlist. */
+let K=null,KZ='',laedt=false;
+const lade=u=>fetch(u+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+async function kurse(){if(laedt)return;laedt=true;const[k,s]=await Promise.all([lade('kurse.json'),lade('start.json'),A||lade('aktien.json').then(d=>{A=A||d})]);K=k||K||{};KZ=s&&s.zeit||KZ;if(KZ)await liveHolen(KZ);laedt=false;if(id==='insider')zeig()}
+setInterval(()=>{if(id==='insider'&&!document.hidden)kurse()},3e5);
+const pz=x=>(x>=0?'+':'−')+Math.abs(x*100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
+const eu=x=>Number(x).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+function kursZeile(k){if(!k.s)return '';const l=kursJetzt(k.s),z=K&&K[k.s],w=A&&A.gruppen&&A.gruppen.watch.includes(k.s);
+return `<div class="kz">${l?`<span>Kurs ${eu(l[0])} <span class="${l[1]>=0?'up':'dn'}">${pz(l[1])}</span> <span class="mut">${liveUhr(l[3])}</span></span>`:z?`<span>Kurs ${eu(z[1])} <span class="mut">Tagesschluss</span></span>`:''}<span>${w?`<a class="pill kl" href="app.html#w=${encodeURIComponent(k.s)}">Aktienansicht</a> `:''}<a class="pill kl" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(k.s.slice(0,-3).replace(/-/g,'.'))}" target="_blank" rel="noopener">TradingView ↗</a></span></div>`}
 const meldung=m=>`<div class="m">${a(m.u,esc(m.t))}<div class="mut">${esc(m.q)} · ${her(m.z)}${m.auch&&m.auch.length?' · auch bei '+m.auch.map(x=>a(x.u,esc(x.q))).join(', '):''}</div></div>`;
-const kauf=k=>`<div class="m">${a(k.u,`${esc(k.firma)} <span class="up">${zahl(k.eur)} €</span>`)}<div class="mut">${esc(k.wer)}${k.rolle?', '+esc(k.rolle):''} · ${zahl(k.stueck)} Aktien · ${tag(k.d)}</div></div>`;
+const kauf=k=>`<div class="m">${a(k.u,`${esc(k.firma)} <span class="up">${zahl(k.eur)} €</span>`)}<div class="mut">${esc(k.wer)}${k.rolle?', '+esc(k.rolle):''} · ${zahl(k.stueck)} Aktien · ${tag(k.d)}</div>${kursZeile(k)}</div>`;
 const thema=m=>`<div class="m">${a(m.u,`${esc(m.t)} <span class="mut" style="font-weight:400">– ${esc(m.q)}</span>`)}${m.auch&&m.auch.length?`<div class="mut">auch bei ${m.auch.map(x=>a(x.u,esc(x.q))).join(', ')}</div>`:''}</div>`;
 const themenText=t=>`Vom ${tag(t.tag)}, jeden Morgen neu. ${t.ki?'Auswahl und Titel stammen von einer KI, es gilt der verlinkte Artikel.':'Automatisch nach festen Regeln ausgewählt, Titel im Original.'}`;
 function zeig(){const r=D.rubriken.find(r=>r.id===id)||D.rubriken[0];id=r.id;
 $('#wahl').innerHTML=D.rubriken.map(x=>`<button class="pill ${x.id===id?'on':''}" role="tab" aria-selected="${x.id===id}" onclick="nimm('${esc(x.id)}')">${esc(x.titel)}</button>`).join('');
 if(id==='aktien'){$('#app').innerHTML=aktien();mitte();return}
+if(id==='insider'&&!K)kurse();
 const T=D.themen||{},l=id==='themen'?T.liste.map(thema):id==='insider'?(D.insider.liste||[]).map(kauf):r.meldungen.map(meldung);
 $('#app').innerHTML=(['themen','newsletter','insider'].includes(id)?'':D.geprueft?'<p class="mut">Von einer KI ausgewählt und betitelt, es gilt der verlinkte Artikel.</p>':'<p class="mut">Gerade ohne KI-Prüfung, neueste Meldungen im Original.</p>')+(TEXT[id]||id==='themen'?`<p class="mut">${id==='themen'?themenText(T):TEXT[id]}</p>`:'')+(l.join('')||'<p class="mut">Gerade keine Meldungen.</p>')
 +(r.links.length?`<h3>Direkt zur Seite</h3><div class="links">${r.links.map(x=>a(x.u,`${esc(x.q)} ↗<span class="mut">${esc(x.was)}</span>`)).join('')}</div>`:'')
