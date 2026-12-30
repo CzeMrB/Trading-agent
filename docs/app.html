@@ -212,12 +212,12 @@ async function dreiJahre(knopf){const a=akt;
   const l=await fetch('lang/'+a.id.replace(/[^A-Za-z0-9.-]/g,'_')+'.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
   knopf.textContent='3J';if(a!==akt)return;
   if(!l){$('#von').textContent='Für diesen Wert kommen die 3 Jahre mit dem nächsten Datenlauf.';return}
-  a.c=linien(zusammen(l,a.c));a.lang=true}
+  a.c=nachrechnen(zusammen(l,a.c));a.lang=true}
  const c=a.c,d=c.d[c.d.length-1],ab=(d.slice(0,4)-3)+d.slice(4),von=c.d.findIndex(x=>x>=ab);
  kreuz=null;zeitraum(c.d.length-Math.max(0,von))}
 // lange Reihe bis zum Beginn der kurzen, danach die aktuellen Kerzen
 function zusammen(l,k){const o={},n=l.d.filter(x=>x<k.d[0]).length;for(const f of ['d','open','high','low','close','volume'])o[f]=l[f].slice(0,n).concat(k[f]);return o}
-function linien(c){const x=c.close,n=x.length;
+function nachrechnen(c){const x=c.close,n=x.length;
  const roll=(a,p,fn)=>a.map((_,i)=>{if(i<p-1)return null;const t=a.slice(i-p+1,i+1);return t.some(v=>v==null)?null:fn(t)});
  const mw=a=>a.reduce((s,v)=>s+v,0)/a.length,mx=a=>Math.max(...a),mi=a=>Math.min(...a);
  const ema=(a,al)=>{let e=null;return a.map(v=>e=e==null?v:e+al*(v-e))};
