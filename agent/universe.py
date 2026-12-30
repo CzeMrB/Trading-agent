@@ -36,7 +36,7 @@ EURO = {"FCHI.INDX": ("CAC_40", "PA", 40), "AEX.INDX": ("AEX_index", "AS", 25), 
         "OMXH25.INDX": ("OMX_Helsinki_25", "HE", 25), "PSI.INDX": ("PSI-20", "LS", 16)}
 EURO_ENDUNGEN = ("PA", "AS", "MI", "MC", "BR", "HE", "LS")
 # Zweitnotierungen von Aktien, die unter einem anderen Kürzel schon dabei sind
-DOPPELT = {"AIR.PA", "STMPA.PA", "STLAP.PA"}
+DOPPELT = {"AIR.PA", "STMPA.PA", "STLAP.PA", "MTS.MC"}
 
 # GICS-Sektoren (Wikipedia) auf die Yahoo-Bezeichnungen der Sektor-ETFs in config.yaml
 GICS = {"Information Technology": "Technology", "Financials": "Financial Services", "Health Care": "Healthcare",
