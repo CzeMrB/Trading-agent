@@ -74,7 +74,7 @@ function lage(){if(D===undefined)return;const n={DE:'Deutschland',US:'USA'},el=$
  const k=S&&MK?S.welt.filter(w=>w.id!=='BTC-EUR'&&MK[w.id]&&MK[w.id].sma50!=null):[],h=k.filter(w=>MK[w.id].sma50>0).length;
  el.innerHTML=(al.length?`<span class="punkt"></span><b>${al.length===1?'Ein Alert':al.length+' Alerts'}${al.every(w=>w.datum===heute)?' heute':''}</b>`:`<b>${tage.has(heute)?'Heute kein Alert.':'Kein neuer Alert.'}</b>`)
   +(k.length?` <span class="mut">Börsen ${h>=.6*k.length?'aufwärts':h<=.4*k.length?'abwärts':'gemischt'}, ${h} von ${k.length} über ihrem 50-Tage-Schnitt</span>`:'')
-  +` <span class="mut">Marktlage${eins?' '+kurz([...tage][0]):''}: ${r.map(r=>`${n[r.region]||r.region}\u00a0${esc(r.regime.stufe)}\u00a0${r.regime.score}${eins?'':`\u00a0(${kurz(tag(r))})`}`).join(' · ')}</span>`;
+  +` <span class="mut">Marktlage${eins?' '+kurz([...tage][0]):''}: ${r.map(r=>`${n[r.region]||r.region}\u00a0${esc(r.regime.stufe)}\u00a0${r.regime.score}${eins?'':`\u00a0(${kurz(tag(r))})`}`).join(', ')}</span>`;
  $('#alertliste').innerHTML=al.map(w=>`<a class="meldung" href="app.html#w=${encodeURIComponent(w.symbol)}"><b>${esc(kn(w.name))}</b><span class="mut">Note ${w.note} · ${eur(w.kurs)} am ${kurz(w.datum)}</span></a>`).join('')}
 
 const ORT={'^GSPC':'USA','^GDAXI':'Deutschland','EXW1.DE':'Europa, ETF','BTC-EUR':'Krypto'};
