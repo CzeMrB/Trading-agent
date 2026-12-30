@@ -1,170 +1,151 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lynkeus</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>Lynkeus</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="stil.css?v=1">
 <style>
-:root{--bg:#fafaf9;--fg:#15171b;--mut:#7a7f87;--line:#ececea;--card:#fff;--up:#15803d;--dn:#c2410c;--null:#e4e4e1;--hu:#15803d;--hd:#c2410c}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c0e11;--fg:#eceef1;--mut:#8b9199;--line:#22262d;--card:#14171c;--up:#4ade80;--dn:#fb923c;--null:#2a2e36;--hu:#15a34a;--hd:#e5201f}}
-:root[data-theme=dark]{--bg:#0c0e11;--fg:#eceef1;--mut:#8b9199;--line:#22262d;--card:#14171c;--up:#4ade80;--dn:#fb923c;--null:#2a2e36;--hu:#15a34a;--hd:#e5201f}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1280px;margin:auto;padding:16px 16px 48px}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-h1{font-size:20px;margin:0;font-weight:650;white-space:nowrap}
-h2{font-size:11px;color:var(--mut);margin:30px 0 10px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
-nav{display:flex;gap:6px}
-.pill{font:inherit;font-size:13px;background:none;color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
-.pill.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.mut{color:var(--mut);font-size:12px}
-.up{color:var(--up)}.dn{color:var(--dn)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}
-.welt{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-#roh .card:first-child{grid-column:1/-1}
-.welt b{display:block;font-size:20px;font-weight:650;margin-top:2px}
-.welt canvas{width:100%;height:34px;display:block;margin-top:6px}
-@media(min-width:900px){.welt{grid-template-columns:repeat(4,1fr)}#roh{grid-template-columns:repeat(5,1fr)}#roh .card:first-child{grid-column:auto}}
-.reihe{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
-#map{position:relative;width:100%;height:520px;border-radius:12px;overflow:hidden}
-@media(min-width:900px){#map{height:480px}}
-.f{position:absolute;overflow:hidden;border:1px solid var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--fg);line-height:1.15;text-align:center}
-.f span{font-weight:650}.f small{opacity:.85}
-.kopf{position:absolute;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);white-space:nowrap;overflow:hidden;padding:0 3px}
-#info{min-height:44px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.zwei{display:grid;gap:10px}
-@media(min-width:700px){.zwei{grid-template-columns:1fr 1fr}}
-.big{font-size:30px;font-weight:650}
-.zwei canvas{width:100%;height:70px;display:block;margin-top:8px}
-a.zeile{display:flex;justify-content:space-between;gap:10px;color:inherit;text-decoration:none;padding:9px 0;border-bottom:1px solid var(--line)}
-a.zeile:last-child{border:0}
-.ampel{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-@font-face{font-family:'Elite';src:url(logo.woff2) format('woff2');font-display:swap}
-.logo{display:inline-block;margin:0;font-weight:400;line-height:1;white-space:nowrap}
-.logo b{display:block;position:relative;font:400 28px/1 'Elite','Courier New',monospace;letter-spacing:.07em;border-top:1.5px solid var(--fg);padding-top:6px;margin-top:11px}
-.logo b:before{content:'';position:absolute;right:14%;top:-13px;width:8px;height:8px;border-radius:50%;background:#b3261e}
-a.card{display:block;color:inherit;text-decoration:none}.card.tipp{cursor:pointer}
-.leit{display:block;font:400 13px/1.4 'Elite','Courier New',monospace;font-style:normal;color:var(--fg);margin-top:7px}
-header nav{width:100%;margin-top:12px}header nav .pill{flex:1;text-align:center;font-size:16px;font-weight:600;padding:11px 8px}header nav button.pill{flex:0 0 52px}
-header nav .pill{background:var(--tab);border-color:var(--tabr)}
-:root{--tab:#e6ecf7;--tabr:#c3d0ea}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tab:#1b2740;--tabr:#2f4470}}:root[data-theme=dark]{--tab:#1b2740;--tabr:#2f4470}
-header{justify-content:flex-start}@media(min-width:700px){header nav{width:auto;margin:0 0 0 auto}header nav .pill{flex:0 0 auto;padding:11px 22px}header nav button.pill{flex:0 0 52px;padding:11px 8px}}
-#signal{width:100%;text-align:center;line-height:1.2}#stand{text-align:right}
-@media(min-width:700px){#signal{width:auto;position:absolute;left:50%;transform:translateX(-50%);top:4px}header{position:relative;min-height:128px;align-items:flex-start}header nav{margin-top:14px}}
-@media(min-width:700px) and (max-width:1099px){header nav{width:100%}header nav .pill{flex:1;padding:11px 8px}}
-@media(max-width:480px){header nav{gap:5px}header nav .pill{font-size:15px;padding:11px 4px}header nav button.pill{flex:0 0 40px}}
-</style><script src="depot.js"></script><script src="live.js"></script></head><body><main>
-<header><h1 class="logo" aria-label="Lynkeus"><b>LYNKEUS</b><em class="leit">Er sah, was unter der Oberfläche lag.</em></h1><div id="signal"></div><nav><a class="pill" href="news.html">News</a><a class="pill" href="app.html#depots">Depots</a><a class="pill" href="app.html">Watchlist</a><a class="pill" href="fonds.html">Fonds</a><button class="pill" onclick="ansicht()" aria-label="Hell oder dunkel">◐</button></nav></header>
-<div class="mut" id="stand"></div>
-<h2 style="text-align:center">Globale Lage</h2><div class="mut" id="signalinfo" style="text-align:center;margin:-4px 0 14px"></div><div class="welt" id="welt"><div class="card mut">Lade …</div></div>
-<div class="mut" id="regime" style="margin-top:10px"></div><div class="mut" id="regime2" style="margin-top:6px"></div>
-<h2>Rohstoffe · in Euro</h2><div class="card tipp" id="rohkopf" onclick="rohAuf()"></div><div class="welt" id="roh" style="display:none;margin-top:10px"></div>
-<h2 id="hmkopf">Heatmap · heute</h2><div class="reihe" id="zeit"></div><div class="reihe" id="wahl"></div><div class="reihe" id="teil"></div><div id="pfad" style="margin-bottom:8px"></div><div id="map"></div>
-<div id="info" class="mut"></div>
-<div id="live" class="mut"></div>
-<div class="mut"><span id="skala">Farbe: Änderung zum Vortag in Heimatwährung, voll ab ±3 %.</span> Größe: Handelsumsatz der letzten 20 Tage, nicht Börsenwert. Branchenwert: einfacher Durchschnitt. Asien ist eine eigene Auswahl. Zu Börsenzeiten kommen für Europa und die USA etwa alle 15 Minuten neue Kurse, sonst gilt der letzte Tagesstand.</div>
-<h2>Depots · ohne echtes Geld</h2><div class="zwei" id="depots"></div>
-<h2>Alerts</h2><div class="card" id="alerts"></div>
+#lage{flex:1 1 600px}#lage>b,#lage>.mut{display:inline-block;margin-right:14px}#alertliste .meldung{text-decoration:none;min-height:0}#alertliste a:hover b{text-decoration:underline}
+.zweispaltig{display:grid;gap:28px;margin-top:20px}.zweispaltig>section{min-width:0}.zweispaltig .kz{min-height:38px}.abschnitt{margin-top:32px}
+/* Eine Zeile je Index oder Rohstoff */
+.liste{margin-top:8px;border-top:1px solid var(--line)}
+.tz{display:grid;grid-template-columns:minmax(0,1fr) 50px 76px 88px;gap:0 10px;align-items:center;min-height:50px;border-bottom:1px solid var(--line);text-decoration:none}
+.tz>span{text-align:right;white-space:nowrap}.tz>.name{text-align:left;overflow:hidden}.tz b{font-weight:600}.name b{display:block;overflow:hidden;text-overflow:ellipsis}
+.tz small{display:block;color:var(--mut);font-size:12px;line-height:1.3}.tz canvas{width:50px;height:26px;display:block}.tz .wert{font-size:16px}a.tz:hover .name b{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.tz.kopfz{display:none;min-height:28px;color:var(--mut);font-size:12px}
+/* Heatmap */
+.filter{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin:10px 0}
+#map{position:relative;width:100%;height:420px;border-radius:8px;overflow:hidden}#map>.lade{height:100%;border-radius:8px}
+.f{position:absolute;overflow:hidden;padding:0;border:1px solid var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;line-height:1.15;text-align:center;border-radius:0}
+.f span{font-weight:600}.f small{opacity:.88;font-size:.86em}.f.an{outline:3px solid var(--fg);outline-offset:-4px}
+.unter{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.skala{display:flex;align-items:center;gap:8px;white-space:nowrap}.skala i{display:block;width:120px;height:10px;border-radius:2px}
+#wahlwert:not(:empty){margin-top:10px}#wahlwert .knoepfe{margin-top:12px}.zeiten{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px;font-size:14px;color:var(--mut)}.zeiten b{font-weight:600}
+/* Depots und Rohstoffe */
+.drei{display:grid;gap:10px;margin-top:10px}.card.dz{display:flex;align-items:center;gap:14px;min-height:80px}.dz>div:first-child{flex:1;min-width:0}.dz .big{font-size:24px}.dz canvas{width:64px;height:34px}
+#rohd>summary{padding:8px 0}#rohs b{font-weight:600}
+@media(max-width:899px){.meldung{min-height:104px;align-content:center}#lage{flex:1 1 100%}#lage>b,#lage>.mut{display:block;margin:0}#lage>.punkt{float:left;margin-top:7px}.filter .seg{flex:1 0 100%}}
+@media(max-width:379px){.tz{grid-template-columns:minmax(0,1fr) 40px 70px 80px;column-gap:8px}.tz canvas{width:40px}}
+@media(max-width:339px){.tz{grid-template-columns:minmax(0,1fr) 70px 80px}.tz canvas{display:none}}
+@media(min-width:900px){.zweispaltig{grid-template-columns:480px minmax(0,1fr);gap:40px;margin-top:22px}
+ #welt .tz{grid-template-columns:minmax(0,1fr) 72px 74px 68px 56px 40px;min-height:46px}#welt .tz.kopfz{display:grid;min-height:28px}#welt canvas{width:72px}#map{height:412px}
+ .drei{grid-template-columns:repeat(3,1fr);gap:16px}#rohd>summary{display:none}#roh{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:40px}}
+</style><script src="depot.js?v=2"></script><script src="live.js?v=2"></script></head><body><main><script src="kopf.js?v=1"></script>
+<div class="meldung"><div id="lage"><span class="lade" style="height:20px;width:min(100%,520px)"></span></div><span class="mut" id="stand"></span></div><div id="alertliste"></div>
+<div class="zweispaltig"><section><div class="kz"><h2>Globale Lage</h2></div><div class="liste" id="welt"></div></section>
+<section><div class="kz"><h2>Heatmap</h2><div class="seg" id="zeit"></div></div><div class="filter"><div class="seg" id="wahl"></div><div class="text" id="teil"></div></div><div id="pfad"></div><div id="map"><span class="lade"></span></div>
+<div class="unter mut"><span id="summe"></span><span class="skala" id="skala"></span></div><div id="wahlwert"></div><div class="mut" id="live"></div></section></div>
+<section class="abschnitt"><h2>Depots <small>ohne echtes Geld</small></h2><div class="drei" id="depots"></div></section>
+<section class="abschnitt" id="rohstoffe"><h2>Rohstoffe <small>in Euro</small></h2><details id="rohd"><summary id="rohs">Alle zeigen</summary><div class="liste" id="roh"></div></details></section>
+<div class="fuss mut"><details><summary>So liest du diese Seite</summary>
+<p><b>Globale Lage:</b> Trend steht für die Lage zum 50- und 200-Tage-Schnitt, von 0 bis 100. Ab 70 ist er stark, ab 50 neutral, ab 30 schwach, darunter sehr schwach. „Börsen aufwärts“ heißt, dass mindestens 60 % der Indizes über ihrem 50-Tage-Schnitt liegen, „abwärts“ höchstens 40 %. Das ist der Trend, nicht der Tageswert.</p>
+<p><b>Heatmap:</b> Die Farbe zeigt <span id="farbtext"></span>. Die Größe steht für den Handelsumsatz der letzten 20 Tage, nicht für den Börsenwert. Der Wert einer Branche ist der einfache Durchschnitt ihrer Aktien. Asien ist eine eigene Auswahl.</p>
+<p><b>Kurse:</b> Zu Börsenzeiten kommen für Europa und die USA etwa alle 15 Minuten neue Kurse, sonst gilt der letzte Tagesstand. Sie sind rund 15 Minuten verzögert, Indizes und Rohstoffe bis zu 30 Minuten. Signale rechnen immer mit dem Tagesschluss.</p></details>Filter und Pläne, keine Anlageberatung.</div>
 </main>
 <script>
-const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const nf=(x,n=2)=>x==null||isNaN(x)?'–':Number(x).toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
-const pc=(x,n=1)=>x==null?'–':(x>0?'+':'')+nf(100*x,n)+' %',kl=x=>x>0?'up':x<0?'dn':'';
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let rohOffen=false,KU={};
 const LAENDER={Japan:'T','China':'HK','Südkorea':'KS',Taiwan:'TW',Indien:'NS'};
-let S=null,D=null,MO=null,wahl='Deutschland',teil='Alle';
 const REGIONEN={Deutschland:['DAX','MDAX','SDAX'],USA:['S&P 500','Dow Jones','Nasdaq-100'],Europa:['Euro Stoxx 50'],Asien:['Asien']};
-try{const t=localStorage.getItem('ta_theme');if(t)document.documentElement.dataset.theme=t;wahl=localStorage.getItem('ta_karte')||'Deutschland';teil=localStorage.getItem('ta_index')||'Alle'}catch(e){}
-function dunkel(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
-function ansicht(){const t=dunkel()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('ta_theme',t)}catch(e){}alles()}
-const hole=f=>fetch(f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-Promise.all([hole('start.json'),hole('data.json'),hole('momentum_depot.json'),hole('kurse.json')]).then(([s,d,m,k])=>{S=s;D=d;MO=m;KU=k||{};alles();live()});
-/* Zwischenstände (live.js). Fehlen sie oder sind sie älter als der Tageslauf, gilt der Tageslauf. */
-let gewaehlt=null;
 /* Zeiträume der Heatmap: Feld in start.json, volle Farbe ab, Text */
-const ZEITEN={Heute:['t',.03,'Änderung zum Vortag'],Woche:['w',.06,'Änderung über 5 Handelstage'],Monat:['m',.1,'Änderung über 21 Handelstage'],Jahr:['j',.3,'Änderung über zwölf Monate']};
-let zeit='Heute';try{zeit=localStorage.getItem('ta_zeit')||zeit}catch(e){}if(!ZEITEN[zeit])zeit='Heute';
-const wert=a=>a[ZEITEN[zeit][0]]??null;
-function nimmZeit(n){zeit=n;try{localStorage.setItem('ta_zeit',n)}catch(e){}const i=gewaehlt;karte();if(i!=null&&LISTE[i])info(i)}
+const ZEITEN={Heute:['t',.03,'die Änderung zum Vortag'],Woche:['w',.06,'die Änderung über 5 Handelstage'],Monat:['m',.1,'die Änderung über 21 Handelstage'],Jahr:['j',.3,'die Änderung über zwölf Monate']};
+/* undefined: lädt noch, null: nicht zu bekommen */
+let S,D,MO,MK,KU={},MD=false,wahl='Deutschland',teil='Alle',zeit='Heute',offen=null,gewaehlt=null,LISTE=[],GRUPPEN=[];
+const merke=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+try{wahl=localStorage.getItem('ta_karte')||wahl;teil=localStorage.getItem('ta_index')||teil;zeit=localStorage.getItem('ta_zeit')||zeit}catch(e){}if(!ZEITEN[zeit])zeit='Heute';
+const breit=()=>matchMedia('(min-width:900px)').matches,wert=a=>a[ZEITEN[zeit][0]]??null;
+/* Jede Datei zeichnet ihren Teil, sobald sie da ist */
+hole('start.json').then(s=>{S=s;welt();karte();live()});
+hole('maerkte.json').then(m=>{MK=m;welt();lage()});
+hole('data.json').then(d=>{D=d;lage();depots();info()});
+hole('momentum_depot.json').then(m=>{MO=m;depots()});
+hole('kurse.json').then(k=>{KU=k||{};depots();info()});
+mdBereit.then(()=>{MD=true;depots()});
+window.nachStops=depots;window.nachHandel=()=>{info();depots()};
+/* Zwischenstände (live.js). Fehlen sie oder sind sie älter als der Tageslauf, gilt der Tageslauf. */
 async function live(){if(!S||!await liveHolen(S.zeit))return;
  for(const a of Object.values(S.karten).flat()){const l=kursJetzt(a.s,a.d);if(l){for(const f of ['w','m','j']){const b=l[2]>a.d?a[f+'1']:a[f]==null?null:(1+a[f])/(1+a.t)-1;if(b!=null)a[f]=(1+b)*(1+l[1])-1;else delete a[f];if(l[2]>a.d)delete a[f+'1']}a.e=l[0];a.t=l[1];a.d=l[2]}}
- const text=[['EU','Europa'],['US','USA']].filter(([m])=>LV[m]&&LV[m].zeit>LVZ).map(([m,n])=>n+' '+liveUhr(LV[m].zeit)).join(' · ');
- $('#live').textContent=text?`Zwischenstand abgerufen: ${text}. Europa rund 15 Minuten verzögert.`:'';
- const i=gewaehlt;welt();karte();if(i!=null&&LISTE[i])info(i);depots()}
+ welt();karte();depots()}
 /* Indizes und Rohstoffe: letzten Punkt der Linie ersetzen oder neuen Handelstag anhängen */
 function mitLive(w){const l=kursJetzt(w.id,w.datum);if(!l)return w;const r=l[2]>w.datum?[...w.linie,l[0]]:[...w.linie.slice(0,-1),l[0]];
  return{...w,kurs:l[0],tag:l[1],datum:l[2],linie:r.slice(-60),monat:r.length>21?r.at(-1)/r.at(-22)-1:w.monat}}
 setInterval(()=>{if(!document.hidden)live()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)live()});
-function linie(cv,werte,farbe,basis){const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);
- const alle=basis==null?werte:werte.concat(basis),lo=Math.min(...alle),hi=Math.max(...alle),y=v=>hi===lo?h/2:h-3-(v-lo)/(hi-lo)*(h-6),x=i=>werte.length<2?0:i/(werte.length-1)*w;
- if(basis!=null){g.strokeStyle=css('--line');g.setLineDash([4,4]);g.beginPath();g.moveTo(0,y(basis));g.lineTo(w,y(basis));g.stroke();g.setLineDash([])}
- if(werte.length<2)return;g.strokeStyle=farbe;g.lineWidth=1.8;g.lineJoin='round';g.beginPath();werte.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke()}
-function karten(liste,ziel,id){$(ziel).innerHTML=liste.map((w,i)=>`<a class="card" href="${w.id?'app.html#m='+encodeURIComponent(w.id):'#'}"><div class="mut">${esc(w.name)}${w.zusatz?' · '+esc(w.zusatz):''}</div><b>${nf(w.kurs,w.kurs>1000?0:2)}${w.einheit?' '+w.einheit:''}</b><span class="${kl(w.tag)}">${pc(w.tag,2)}</span> <span class="mut" style="white-space:nowrap">Monat ${pc(w.monat)}</span><canvas id="${id}${i}"></canvas></a>`).join('');
- liste.forEach((w,i)=>linie($('#'+id+i),w.linie,css(w.linie.at(-1)>=w.linie[0]?'--up':'--dn')))}
-function welt(){if(!S){$('#welt').innerHTML='<div class="card mut">Noch keine Daten.</div>';return}
- const l=S.welt.map(mitLive),z=LV&&LV.WELT;karten(l,'#welt','w');rohstoffe();signal();
- $('#stand').textContent='Kurse vom '+l.map(w=>w.datum).sort().at(-1).split('-').reverse().join('.')+(z&&z.zeit>LVZ?` · Zwischenstand abgerufen ${liveUhr(z.zeit)}, bis zu 30 Minuten verzögert`:'')}
-function rohstoffe(){const r=(S.rohstoffe||[]).map(mitLive);
- $('#rohkopf').innerHTML=`<div style="display:flex;justify-content:space-between"><b>Rohstoffe</b><span class="mut">${rohOffen?'zuklappen ▲':'aufklappen ▼'}</span></div><div class="mut">${r.map(w=>`<span style="white-space:nowrap;margin-right:10px">${esc(w.name)} <span class="${kl(w.tag)}">${pc(w.tag)}</span></span>`).join(' ')}</div>`;
- $('#roh').style.display=rohOffen?'':'none';if(rohOffen)karten(r,'#roh','r')}
-function rohAuf(){rohOffen=!rohOffen;rohstoffe()}
-/* Ein Zeichen für alle Börsen: wie viele Indizes liegen über ihrem 50-Tage-Schnitt */
-function signal(){hole('maerkte.json').then(m=>{if(!m)return;const l=S.welt.filter(w=>w.id!=='BTC-EUR'&&m[w.id]&&m[w.id].sma50!=null),n=l.length;if(!n)return;
- const rest=l.filter(w=>!['^GSPC','^GDAXI'].includes(w.id)&&m[w.id].punkte!=null);
- $('#regime2').innerHTML=rest.length?'Nur Trend, Rest der Börsen: '+rest.map(w=>{const p=m[w.id].punkte,[s,f]=p>=70?['stark','--up']:p>=50?['neutral','--mut']:p>=30?['schwach','--dn']:['risk-off','--dn'];return `<span style="margin-right:12px;white-space:nowrap"><span class="ampel" style="background:var(${f})"></span>${esc(w.name.split(' · ').pop()==='Index'?w.name:w.name.split(' · ').pop())} ${p}/100 ${s}</span>`}).join(' '):'';
- const kurz=l.filter(w=>m[w.id].sma50>0).length,
- [gesicht,wort]=kurz>=.6*n?['😊','aufwärts']:kurz<=.4*n?['😠','abwärts']:['😐','gemischt'];
- $('#signalinfo').textContent=`Trend der Börsen, nicht der Tageswert: ${kurz} von ${n} über dem 50-Tage-Schnitt`;
- $('#signal').innerHTML=`<div class="mut">Globale Lage</div><div style="font-size:64px;line-height:1.15">${gesicht}</div><b style="font-size:17px">${wort}</b>`})}
+
+/* Oberste Zeile: Alerts, Trend der Börsen, Marktlage für Signale */
+function lage(){if(D===undefined)return;const n={DE:'Deutschland',US:'USA'},el=$('#lage');if(!D){el.innerHTML='<b>Die Signale konnten gerade nicht geladen werden.</b>';return}
+ const r=D.regionen.filter(r=>!r.nur_watchlist),al=r.flatMap(r=>r.watch.filter(w=>w.alert)),heute=new Date().toLocaleDateString('sv-SE');
+ const tag=r=>r.watch.map(w=>w.datum).sort().at(-1)||r.stand.slice(0,10),tage=new Set(r.map(tag)),eins=tage.size===1;
+ const k=S&&MK?S.welt.filter(w=>w.id!=='BTC-EUR'&&MK[w.id]&&MK[w.id].sma50!=null):[],h=k.filter(w=>MK[w.id].sma50>0).length;
+ el.innerHTML=(al.length?`<span class="punkt"></span><b>${al.length===1?'Ein Alert':al.length+' Alerts'}${al.every(w=>w.datum===heute)?' heute':''}</b>`:`<b>${tage.has(heute)?'Heute kein Alert.':'Kein neuer Alert.'}</b>`)
+  +(k.length?` <span class="mut">Börsen ${h>=.6*k.length?'aufwärts':h<=.4*k.length?'abwärts':'gemischt'}, ${h} von ${k.length} über ihrem 50-Tage-Schnitt</span>`:'')
+  +` <span class="mut">Marktlage${eins?' '+kurz([...tage][0]):''}: ${r.map(r=>`${n[r.region]||r.region}\u00a0${esc(r.regime.stufe)}\u00a0${r.regime.score}${eins?'':`\u00a0(${kurz(tag(r))})`}`).join(' · ')}</span>`;
+ $('#alertliste').innerHTML=al.map(w=>`<a class="meldung" href="app.html#w=${encodeURIComponent(w.symbol)}"><b>${esc(kn(w.name))}</b><span class="mut">Note ${w.note} · ${eur(w.kurs)} am ${kurz(w.datum)}</span></a>`).join('')}
+
+const ORT={'^GSPC':'USA','^GDAXI':'Deutschland','EXW1.DE':'Europa, ETF','BTC-EUR':'Krypto'};
+/* p ist der Trend. Ohne p steht die Zeile überall zweizeilig (Rohstoffe). */
+function zeile(w,id,name,unter,p){const t=pc(w.tag,2),m=pc(w.monat),k=p===undefined;
+ return `<a class="tz" href="app.html#m=${encodeURIComponent(w.id)}"><span class="name"><b>${esc(name)}</b><small>${esc(unter)}</small></span><canvas id="${id}"></canvas><span class="wert">${nf(w.kurs,w.kurs>=1000?0:2)}${w.einheit?'\u00a0'+w.einheit:''}${k?'':`<small class="nur-handy">${p==='–'?'&nbsp;':'Trend '+p}</small>`}</span><span><b class="${farbe(t)}">${t}</b><small class="${k?'':'nur-handy'}">Monat ${m}</small></span>${k?'':`<span class="mut nur-pc">${m}</span><span class="mut nur-pc">${p}</span>`}</a>`}
+function welt(){if(S===undefined)return;if(!S){$('.zweispaltig').innerHTML=leer('Die Kurse konnten gerade nicht geladen werden.','Bitte die Seite in ein paar Minuten neu laden.');$('#rohstoffe').hidden=true;return}
+ const l=S.welt.map(mitLive),r=(S.rohstoffe||[]).map(mitLive),z=LV&&LV.WELT;
+ $('#welt').innerHTML='<div class="tz kopfz"><span class="name">Index</span><span class="name">60 Tage</span><span>Stand</span><span>Heute</span><span>Monat</span><span>Trend</span></div>'
+  +l.map((w,i)=>{const [name,land]=w.name.split(' · '),m=w.id!=='BTC-EUR'&&MK&&MK[w.id];return zeile(w,'w'+i,name,land||ORT[w.id]||'',m&&m.punkte!=null?m.punkte:'–')}).join('');
+ $('#roh').innerHTML=r.map((w,i)=>zeile(w,'r'+i,w.name,w.zusatz||'')).join('');
+ $('#rohs').innerHTML=`Alle ${r.length} zeigen. Am stärksten bewegt: `+[...r].sort((a,b)=>Math.abs(b.tag)-Math.abs(a.tag)).slice(0,3).map(w=>`<span style="white-space:nowrap">${esc(w.name)} <b>${pz(w.tag)}</b></span>`).join(', ');
+ if(breit())$('#rohd').open=true;linien();
+ $('#stand').textContent=z&&z.zeit>LVZ?`Kurse abgerufen ${uhr(z.zeit)}, verzögert`:`Kurse vom ${dat(l.map(w=>w.datum).sort().at(-1))}`}
+function linien(){if(!S)return;[['w',S.welt],['r',S.rohstoffe||[]]].forEach(([n,l])=>l.map(mitLive).forEach((w,i)=>linie($('#'+n+i),w.linie)))}
+$('#rohd').addEventListener('toggle',linien);
+
 /* Flächen proportional, möglichst quadratisch */
 function teile(items,x,y,w,h,out){if(!items.length)return;if(items.length===1){out.push([items[0],x,y,w,h]);return}
  const sum=items.reduce((a,b)=>a+b.v,0);let acc=0,i=0;while(i<items.length-1&&acc+items[i].v/2<sum/2){acc+=items[i].v;i++}
  if(!i){acc=items[0].v;i=1}const f=acc/sum;
  if(w>=h){teile(items.slice(0,i),x,y,w*f,h,out);teile(items.slice(i),x+w*f,y,w*(1-f),h,out)}
  else{teile(items.slice(0,i),x,y,w,h*f,out);teile(items.slice(i),x,y+h*f,w,h*(1-f),out)}}
-function farbe(t){const a=Math.min(1,Math.abs(t)/ZEITEN[zeit][1]),p=Math.round(dunkel()?62+38*a:12+68*a);return Math.abs(t)<0.0005?'var(--null)':`color-mix(in srgb,var(${t>0?'--hu':'--hd'}) ${p}%,var(--card))`}
-let LISTE=[],offen=null,GRUPPEN=[];
-function kachel(x,y,w,h,t,titel,unter,klick,tip){const fs=Math.max(8,Math.min(18,w/(titel.length>6?titel.length*.62:4.6),h/2.8));
- return `<div class="f" onclick="${klick}" title="${esc(tip)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${farbe(t)};font-size:${fs}px">${w>24&&h>13?`<span>${esc(titel)}</span>`:''}${w>34&&h>28?`<small>${unter}</small>`:''}</div>`}
+/* Farbe steigt gleichmäßig mit der Bewegung: kleine Änderung blass, große kräftig. Schrift je nach Helligkeit der Fläche. */
+const rgb=n=>{const h=css(n);return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))};
+function flaeche(t){const a=Math.min(1,Math.abs(t)/ZEITEN[zeit][1]),s=Math.abs(t)<.0005?0:.1+.9*a**.75,x=rgb('--h0'),y=rgb(t>0?'--hu':'--hd'),f=x.map((v,i)=>Math.round(v+(y[i]-v)*s));
+ return{f:`rgb(${f})`,t:f[0]*.299+f[1]*.587+f[2]*.114<112?'#fffdf8':'#16140f'}}
+function kachel(x,y,w,h,t,titel,klick,tip,an){const wort=Math.max(...titel.split(' ').map(x=>x.length)),hoch=h>74&&titel.includes(' '),n=hoch?wort:titel.length,fs=Math.max(8,Math.min(16,(w-8)/(n>6?n*.6:4.6),h/(hoch?3.6:2.8))),c=flaeche(t??0);
+ return `<button class="f${an?' an':''}" onclick="${klick}" title="${esc(tip)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c.f};color:${c.t};font-size:${fs}px">${w>24&&h>13?`<span>${esc(titel)}</span>`:''}${w>34&&h>28?`<small>${pc(t,w>90?2:1)}</small>`:''}</button>`}
 const mittel=x=>{x=x.filter(v=>v!=null);return x.length?x.reduce((s,v)=>s+v,0)/x.length:null};
-function karte(){gewaehlt=null;const m=$('#map');if(!S){m.innerHTML='';return}const da=n=>REGIONEN[n].filter(i=>S.karten[i]),namen=Object.keys(REGIONEN).filter(n=>da(n).length);if(!namen.includes(wahl))wahl=namen[0];
- const idx=da(wahl),asien=wahl==='Asien',filter=asien?Object.keys(LAENDER):idx;if(!filter.includes(teil))teil='Alle';
- const knopf=(n,an,f)=>`<button class="pill ${an?'on':''}" onclick="${f}('${n}')">${n}</button>`;
- $('#hmkopf').textContent='Heatmap · '+zeit;$('#zeit').innerHTML=Object.keys(ZEITEN).map(n=>knopf(n,n===zeit,'nimmZeit')).join('');$('#skala').textContent=`Farbe: ${ZEITEN[zeit][2]} in Heimatwährung, voll ab ±${Math.round(100*ZEITEN[zeit][1])} %.`;
- $('#wahl').innerHTML=namen.map(n=>knopf(n,n===wahl,'nimm')).join('');
- $('#teil').innerHTML=filter.length>1?['Alle',...filter].map(n=>knopf(n,n===teil,'nimmIndex')).join(''):'';
- LISTE=[...new Map((teil==='Alle'||asien?idx:[teil]).flatMap(i=>S.karten[i]).map(a=>[a.s,a])).values()];if(asien&&teil!=='Alle')LISTE=LISTE.filter(a=>a.s.endsWith('.'+LAENDER[teil]));const gr={};LISTE.forEach((a,i)=>(gr[a.b]=gr[a.b]||[]).push({a,i}));
+const schalter=(l,an,f)=>l.map(n=>`<button class="${n===an?'on':''}" aria-pressed="${n===an}" onclick="${f}('${n}')">${n}</button>`).join('');
+function karte(){if(S===null)return;const m=$('#map'),da=n=>REGIONEN[n].filter(i=>!S||S.karten[i]),namen=Object.keys(REGIONEN).filter(n=>da(n).length);if(!namen.includes(wahl))wahl=namen[0];
+ const idx=da(wahl),asien=wahl==='Asien',filter=asien?Object.keys(LAENDER):idx,[,voll,text]=ZEITEN[zeit],v=Math.round(100*voll);if(!filter.includes(teil))teil='Alle';
+ $('#zeit').innerHTML=schalter(Object.keys(ZEITEN),zeit,'nimmZeit');$('#wahl').innerHTML=schalter(namen,wahl,'nimm');$('#teil').innerHTML=filter.length>1?schalter(['Alle',...filter],teil,'nimmIndex'):'';
+ $('#farbtext').textContent=`${text} in Heimatwährung, volle Farbe ab ±${v} %`;
+ $('#skala').innerHTML=`−${v} %<i style="background:linear-gradient(90deg,${[-1,-.5,-.1,0,.1,.5,1].map(x=>flaeche(x*voll).f).join(',')})"></i>+${v} %`;
+ if(!S)return;
+ LISTE=[...new Map((teil==='Alle'||asien?idx:[teil]).flatMap(i=>S.karten[i]).map(a=>[a.s,a])).values()];if(asien&&teil!=='Alle')LISTE=LISTE.filter(a=>a.s.endsWith('.'+LAENDER[teil]));
+ const gr={};LISTE.forEach((a,i)=>(gr[a.b]=gr[a.b]||[]).push({a,i}));
  GRUPPEN=Object.entries(gr).map(([b,l])=>({b,l,t:mittel(l.map(z=>wert(z.a))),v:Math.sqrt(l.reduce((s,z)=>s+z.a.g,0))})).sort((p,q)=>q.v-p.v);
  const g=GRUPPEN.find(x=>x.b===offen);if(!g)offen=null;
- const items=g?g.l.map(z=>({...z,v:Math.sqrt(z.a.g)})).sort((p,q)=>q.v-p.v):GRUPPEN.map((x,i)=>({...x,i}));
- const aus=[];teile(items,0,0,m.clientWidth,m.clientHeight,aus);
- m.innerHTML=aus.map(([z,x,y,w,h])=>g?kachel(x,y,w,h,wert(z.a),z.a.k.length>8||/^\d/.test(z.a.k)?z.a.n:z.a.k,pc(wert(z.a)),`info(${z.i})`,z.a.n+' '+pc(wert(z.a),2))
-   :kachel(x,y,w,h,z.t,z.b,pc(z.t,2)+' · '+z.l.length,`auf(${z.i})`,z.b+' '+pc(z.t,2))).join('');
- $('#pfad').innerHTML=g?`<button class="pill" onclick="zu()">← Alle Branchen</button> <b>${esc(g.b)}</b> <span class="${kl(g.t)}">${pc(g.t,2)}</span>`:'';
- const l=g?g.l.map(z=>z.a):LISTE,hoch=l.filter(a=>wert(a)>0).length,tief=l.filter(a=>wert(a)<0).length;
- $('#info').innerHTML=`<span>${hoch} im Plus, ${tief} im Minus. ${g?'Kästchen antippen für Details.':'Branche antippen, um die Einzelwerte zu sehen.'}</span>`}
-function auf(i){offen=GRUPPEN[i].b;karte()}
-function zu(){offen=null;karte()}
-function nimm(n){wahl=n;teil='Alle';offen=null;try{localStorage.setItem('ta_karte',n);localStorage.setItem('ta_index',teil)}catch(e){}karte()}
-function nimmIndex(n){teil=n;offen=null;try{localStorage.setItem('ta_index',n)}catch(e){}karte()}
+ const items=g?g.l.map(z=>({...z,v:Math.sqrt(z.a.g)})).sort((p,q)=>q.v-p.v):GRUPPEN.map((x,i)=>({...x,i})),aus=[];teile(items,0,0,m.clientWidth,m.clientHeight,aus);
+ m.innerHTML=aus.map(([z,x,y,w,h])=>g?kachel(x,y,w,h,wert(z.a),z.a.k.length>8||/^\d/.test(z.a.k)?z.a.n:z.a.k,`zeig(${z.i})`,z.a.n+' '+pc(wert(z.a),2),z.a.s===gewaehlt)
+  :kachel(x,y,w,h,z.t,z.b,`auf(${z.i})`,`${z.b} ${pc(z.t,2)}, ${z.l.length} Aktien`)).join('');
+ $('#pfad').innerHTML=g?`<div style="margin-bottom:10px"><button class="knopf klein" onclick="zu()">‹ Alle Branchen</button> <b style="margin:0 6px">${esc(g.b)}</b> ${pz(g.t,2)}</div>`:'';
+ const l=g?g.l.map(z=>z.a):LISTE;$('#summe').textContent=`${l.filter(a=>wert(a)>0).length} im Plus, ${l.filter(a=>wert(a)<0).length} im Minus. ${g?'Aktie':'Branche'} antippen für Details.`;
+ const z=asien?[]:[['EU','Europa'],['US','USA']].filter(([m,n])=>LV&&LV[m]&&LV[m].zeit>LVZ&&(n==='USA')===(wahl==='USA')).map(([m])=>uhr(LV[m].zeit));
+ $('#live').textContent=(z.length?`Kurse abgerufen ${z[0]}, verzögert.`:`Kurse vom Tageslauf, ${uhr(S.zeit)}.`)+(asien?' Asien nur Tageskurse.':'');info()}
+function nimmZeit(n){zeit=n;merke('ta_zeit',n);karte()}
+function auf(i){offen=GRUPPEN[i].b;gewaehlt=null;karte()}
+function zu(){offen=gewaehlt=null;karte()}
+function nimm(n){wahl=n;teil='Alle';offen=gewaehlt=null;merke('ta_karte',n);merke('ta_index',teil);karte()}
+function nimmIndex(n){teil=n;offen=gewaehlt=null;merke('ta_index',n);karte()}
+function zeig(i){gewaehlt=LISTE[i].s;karte();$('#wahlwert').scrollIntoView({block:'nearest',behavior:'smooth'})}
 const BOERSE={XETRA:'XETR',DE:'XETR',PA:'EURONEXT',AS:'EURONEXT',BR:'EURONEXT',LS:'EURONEXT',MI:'MIL',MC:'BME',HE:'OMXHEX',IR:'EURONEXT',T:'TSE',HK:'HKEX',KS:'KRX',TW:'TWSE',NS:'NSE'};
 function tv(sym){const i=sym.lastIndexOf('.');let k=sym.slice(0,i).replace(/-/g,'.'),b=sym.slice(i+1);if(b==='US')return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(k);
  if(b==='XETRA'||b==='DE')k=k.replace(/\./g,'_');if(b==='HK')k=k.replace(/^0+/,'');return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent((BOERSE[b]||b)+':'+k)}
-function info(i){const a=LISTE[i],da=D&&D.regionen.some(r=>r.watch.some(w=>w.symbol===a.s&&w.chart)),kurs=a.e??(KU[a.s]?KU[a.s][1]:null);gewaehlt=i;
- $('#info').innerHTML=`<span style="color:var(--fg);font-size:14px"><b>${esc(a.n)}</b> ${kurs==null?'':`<span style="white-space:nowrap">${nf(kurs)} €</span> `}${Object.entries(ZEITEN).filter(([n,z])=>a[z[0]]!=null).map(([n,z])=>`<span style="white-space:nowrap">${n==='Heute'?'':`<span class="mut">${n}</span> `}<span class="${kl(a[z[0]])}">${pc(a[z[0]],2)}</span></span>`).join(' ')}</span><span>${da?`<a class="pill" href="app.html#w=${encodeURIComponent(a.s)}">Chart</a> `:''}<a class="pill" href="${tv(a.s)}" target="_blank" rel="noopener">TradingView ↗</a> ${KU[a.s]?mdKnoepfe(a.s,a.n,KU[a.s][1]):''}</span>`;window.nachHandel=()=>{info(i);depots()}}
-function depots(){const pp=autoJetzt(D&&D.journal),mo=momJetzt(MO),v=D&&D.journal&&D.journal.verlauf,m=mdSumme(KU);
- const k=(ziel,titel,wert,start,unten,id)=>{const g=wert/start-1;return `<a class="card" href="app.html#${ziel}"><div class="mut">${titel} ›</div><div class="big">${nf(wert)} €</div><span class="${kl(g)}">${pc(g)}</span> <span class="mut">${unten}</span><canvas id="${id}"></canvas></a>`},out=[];
- if(pp)out.push(k('auto','Autodepot',pp.stand,pp.start,pp.trades_offen+' offen · '+pp.trades_zu+' abgeschlossen','d1'));
- if(MO)out.push(k('momentum','Momentum-Depot',mo.wert,MO.startwert,(MO.positionen.length?MO.positionen.length+' Werte':'noch in bar')+' · S&P-500-ETF '+pc(MO.sp500),'d2'));
- const mg=m.start?m.stand/m.start-1:0;
- out.push(`<a class="card" href="app.html#manuell"><div class="mut">Manuelles Depot ›</div><div class="big">${nf(m.start?m.stand:m.wert)} €</div>${m.start?`<span class="${kl(mg)}">${pc(mg)}</span> `:''}<span class="mut">${m.offen.length?m.offen.length+' offen · ':''}${m.zu?m.zu+' abgeschlossen':m.offen.length?'0 abgeschlossen':'noch keine Käufe'}</span></a>`);
- $('#depots').innerHTML=out.join('');
- if($('#d1'))linie($('#d1'),v&&v.stand.length?v.stand:[pp.stand],css('--fg'),pp.start);
- if($('#d2'))linie($('#d2'),(MO.verlauf||[]).map(z=>z.wert),css('--fg'),MO.startwert)}
-function lage(){if(!D)return;
- $('#regime').innerHTML='Marktlage für Signale: '+D.regionen.filter(r=>!r.nur_watchlist).map(r=>{const f=r.regime.faktor;return `<span style="margin-right:12px;white-space:nowrap"><span class="ampel" style="background:var(${f>=1?'--up':f>0?'--mut':'--dn'})"></span>${r.region} ${r.regime.score}/100 ${esc(r.regime.stufe)}</span>`}).join('');
- const al=D.regionen.flatMap(r=>r.watch.filter(w=>w.alert).map(w=>({...w,region:r.region})));
- $('#alerts').innerHTML=al.length?al.map(w=>`<a class="zeile" href="app.html#w=${encodeURIComponent(w.symbol)}"><span>${esc(w.name)}</span><span class="mut">Note ${w.note} · ${nf(w.kurs)} €</span></a>`).join(''):'<div class="mut">Heute kein Alert.</div>'}
-window.nachStops=()=>{if(S)depots()};
-function alles(){welt();karte();depots();lage()}
-let br=innerWidth;addEventListener('resize',()=>{if(innerWidth!==br){br=innerWidth;if(S)alles()}});
+/* Angetippte Aktie: Eurokurs, alle Zeiträume, Wege zum Chart und zum Kauf */
+function info(){if(!S)return;const a=LISTE.find(a=>a.s===gewaehlt),el=$('#wahlwert');if(!a){el.innerHTML='';return}
+ const da=D&&D.regionen.some(r=>r.watch.some(w=>w.symbol===a.s&&w.chart)),k=a.e??(KU[a.s]?KU[a.s][1]:null);
+ el.innerHTML=`<div class="card"><b>${esc(a.n)}</b> <span class="mut">${esc(a.b)}</span><div class="zeiten">${k==null?'':`<b style="color:var(--fg)">${eur(k)}</b>`}${Object.entries(ZEITEN).filter(([,z])=>a[z[0]]!=null).map(([n,z])=>`<span>${n} <b>${pz(a[z[0]],2)}</b></span>`).join('')}</div>
+ <div class="knoepfe">${da?`<a class="knopf" href="app.html#w=${encodeURIComponent(a.s)}">Chart</a>`:''}<a class="knopf" href="${tv(a.s)}" target="_blank" rel="noopener">TradingView ↗</a>${KU[a.s]?mdKnoepfe(a.s,a.n,KU[a.s][1]):''}</div></div>`}
+
+function depots(){const pp=autoJetzt(D&&D.journal),v=D&&D.journal&&D.journal.verlauf,mo=momJetzt(MO),m=mdSumme(KU),linienNach=[];
+ const k=(ziel,titel,w,start,unten,werte)=>{const reihe=werte&&werte.length>1&&Math.max(...werte)>Math.min(...werte);if(reihe)linienNach.push([ziel,werte,start]);
+  return `<a class="card dz" href="app.html#${ziel}"><div><b>${titel}</b><div class="mut">${unten}</div></div>${reihe?`<canvas id="d-${ziel}"></canvas>`:''}<div class="re"><div class="big">${eur(w)}</div>${start?pz(w/start-1):''}</div></a>`},laedt='<div class="card dz"><span class="lade" style="width:100%;height:50px"></span></div>',n=(z,ein,mehr)=>z===1?ein:z+' '+mehr;
+ $('#depots').innerHTML=(D===undefined?laedt:pp?k('auto','Autodepot',pp.stand,pp.start,pp.trades_offen||pp.trades_zu?`${pp.trades_offen} offen, ${pp.trades_zu} abgeschlossen`:'noch kein Trade',v&&v.stand):'')
+  +(MO===undefined?laedt:MO?k('momentum','Momentum-Depot',mo.wert,MO.startwert,(MO.positionen.length?n(MO.positionen.length,'eine Aktie','Aktien'):MO.gekauft_einmal?'derzeit alles in bar':'erster Kauf im Jänner')+(MO.gekauft_einmal?`, S&amp;P-500-ETF ${pc(MO.sp500)}`:''),(MO.verlauf||[]).map(z=>z.wert)):'')
+  +(!MD?laedt:k('manuell','Manuelles Depot',m.start?m.stand:m.offen.length?m.wert:null,m.start,m.offen.length||m.zu?`${m.offen.length} offen, ${m.zu} abgeschlossen`:'noch keine Käufe'));
+ linienNach.forEach(([z,w,s])=>linie($('#d-'+z),w,s))}
+function neuZeichnen(){welt();karte();depots()}
+$('#welt').innerHTML=platz(10,breit()?32:34,breit()?14:16);karte();depots();
+let weite=innerWidth;addEventListener('resize',()=>{if(innerWidth!==weite){weite=innerWidth;neuZeichnen()}});
 </script></body></html>

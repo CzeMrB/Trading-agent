@@ -1,6 +1,8 @@
 """Handelsplan in Euro: Einstieg, Stop (ATR oder Swing-Tief), Ziel, Chance-Risiko, Stückzahl."""
 import math
 
+from .fmt import zahl
+
 
 def erstellen(zeile, cfg, faktor):
     p = cfg["plan"]
@@ -17,7 +19,7 @@ def erstellen(zeile, cfg, faktor):
     ok = True
     if hoch == hoch and einstieg < hoch < ziel:
         abstand = (hoch - einstieg) / r
-        hinweise.append(f"52-Wochen-Hoch als Widerstand bei {abstand:.1f}R")
+        hinweise.append(f"52-Wochen-Hoch als Widerstand bei {zahl(abstand, 1)}R")
         if abstand < 1.0:
             ok = False
     risiko_budget = a["size_eur"] * a["risk_pct"] / 100 * faktor
@@ -28,8 +30,8 @@ def erstellen(zeile, cfg, faktor):
         hinweise.append("Stückzahl durch Positions-Obergrenze begrenzt")
     if stueck < 1:
         ok = False
-        hinweise.append(f"Risikobudget {risiko_budget:.2f} € (Depot {a['size_eur']} € × {a['risk_pct']} % × Regime "
-                        f"{faktor}) reicht nicht für 1 Stück bei Stop-Abstand {r:.2f} € bzw. Kurs {einstieg:.2f} €")
+        hinweise.append(f"Risikobudget {zahl(risiko_budget)} € (Depot {zahl(a['size_eur'], 0)} € × {zahl(a['risk_pct'], 1)} % × Marktlage "
+                        f"{zahl(faktor)}) reicht nicht für 1 Stück bei Stop-Abstand {zahl(r)} € bzw. Kurs {zahl(einstieg)} €")
     return {"einstieg": einstieg, "stop": stop, "ziel": ziel, "r": r, "crv": p["target_r"],
             "stop_pct": -r / einstieg, "stueck": stueck, "wert": stueck * einstieg,
             "risiko": stueck * r, "ok": ok, "hinweise": hinweise}

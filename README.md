@@ -29,11 +29,12 @@ Region `EURO` in config.yaml: Leitindizes von Frankreich, den Niederlanden, Ital
 - `check`: zeigt für einzelne Werte, was die Datenquelle liefert und wie der Agent es liest.
 - `universe`: lädt die Indexlisten neu (sonst automatisch wöchentlich).
 - `scan`: der tägliche Lauf (automatisch werktags 17:30 UTC Deutschland, 22:30 UTC USA).
-- `backtest`: testet die Regeln auf Kursen ab 2005, Ergebnis per Telegram und auf der Handy-Seite.
+- `backtest`: testet die Regeln auf Kursen ab 2005, Ergebnis per Telegram und in der App.
 
 ## Fonds (13F), Zusatzansicht
 - Secret `SEC_CONTACT` (E-Mail-Adresse) anlegen, dann Workflow mit Modus `fonds` starten. Danach läuft er nach jeder 13F-Frist selbst.
 - Fondsliste in `agent/fonds.csv`, Ergebnis in `docs/fonds.json`, Seite `docs/fonds.html`. Ändert keine Signale.
+- Die Meldungen stehen in Dollar. Umgerechnet wird mit dem Referenzkurs der EZB am Quartalsende. Ist er nicht zu bekommen, bleiben die Beträge in Dollar und tragen das Dollarzeichen.
 
 ## News, Zusatzansicht
 - `agent/news.py` holt mehrmals täglich Schlagzeilen (Workflow „news“), Ergebnis in `docs/news.json`, Seite `docs/news.html`. Ändert keine Signale.
@@ -51,9 +52,14 @@ Aktie und Kaufzeitpunkt wählt der Nutzer, alles andere folgt den Regeln des Aut
 - Am Kauftag löst nur ein Schlusskurs unter dem Stop den Verkauf aus, weil offen ist, ob das Tagestief vor dem Kauf lag.
 - `tests/test_handel.py` vergleicht die Rechnung im Browser mit `agent/journal.py`.
 
+## Aussehen
+- `docs/stil.css` enthält Farben, Schriften und Bausteine für alle Seiten, hell und dunkel. Der Hintergrund heißt `--bg`. Grün und Rot stehen nur für Plus und Minus, der rote Punkt gehört zum Logo.
+- `docs/kopf.js` setzt Logo, Menü und Umschalter für hell und dunkel auf jede Seite und liefert gemeinsame Hilfen für Zahlen, Daten, Firmennamen und Branchen auf Deutsch.
+- Browser merken sich diese Dateien. Wer `stil.css`, `kopf.js`, `depot.js` oder `live.js` ändert, erhöht die Nummer hinter `?v=` auf allen Seiten. `tests/test_seiten.py` prüft, dass sie überall gleich ist.
+
 ## Dateien
 - `data/journal.csv` Journal aller Alerts, `data/state.json` Sperrfristen
-- `docs/index.html` Handy-Seite, `docs/data.json` und `docs/backtest.json` ihre Daten
+- `docs/index.html` Startseite, `docs/app.html` Watchlist, Aktienseiten und Depots, `docs/data.json` und `docs/backtest.json` ihre Daten
 
 ## Grenzen
 Fundamental- und Makrofilter sind im Backtest nicht enthalten, und das Universum enthält nur heutige Indexmitglieder, was Backtest-Ergebnisse schönt. Alle Signale sind Filter und Pläne, keine Anlageberatung.
