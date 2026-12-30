@@ -37,7 +37,7 @@ const her=z=>{const m=Math.max(0,Math.round((Date.now()-new Date(z))/6e4));retur
 let D,id;
 const TEXT={wissen:'Fachleute mit eigener Analyse. Manche Artikel sind nur für Abonnenten.',
 labore:'Direkt von den Laboren, also ihre eigene Darstellung.',
-newsletter:'Von jedem Newsletter die neueste Ausgabe.',
+newsletter:'Die neueste Ausgabe.',
 insider:'Vorstände und Verwaltungsräte, die Aktien der eigenen Firma an der Börse gekauft haben. US-Werte aus deinen Indizes, letzte 30 Tage, ab 25.000 €, umgerechnet zum aktuellen EZB-Kurs. Keine Signale.'};
 const meldung=m=>`<div class="m">${a(m.u,esc(m.t))}<div class="mut">${esc(m.q)} · ${her(m.z)}${m.auch?' · auch bei '+m.auch.map(x=>a(x.u,esc(x.q))).join(', '):''}</div></div>`;
 const kauf=k=>`<div class="m">${a(k.u,`${esc(k.firma)} <span class="up">${zahl(k.eur)} €</span>`)}<div class="mut">${esc(k.wer)}${k.rolle?', '+esc(k.rolle):''} · ${zahl(k.stueck)} Aktien · ${tag(k.d)}</div></div>`;
@@ -46,11 +46,11 @@ const themenText=t=>`Vom ${tag(t.tag)}, jeden Morgen neu. ${t.ki?'Auswahl und Ti
 function zeig(){const r=D.rubriken.find(r=>r.id===id)||D.rubriken[0];id=r.id;
 $('#wahl').innerHTML=D.rubriken.map(x=>`<button class="pill ${x.id===id?'on':''}" role="tab" aria-selected="${x.id===id}" onclick="nimm('${esc(x.id)}')">${esc(x.titel)}</button>`).join('');
 const T=D.themen||{},l=id==='themen'?T.liste.map(thema):id==='insider'?(D.insider.liste||[]).map(kauf):r.meldungen.map(meldung);
-$('#app').innerHTML=(TEXT[id]||id==='themen'?`<p class="mut">${id==='themen'?themenText(T):TEXT[id]}</p>`:'')+(l.join('')||'<p class="mut">Gerade keine Meldungen.</p>')
+$('#app').innerHTML=(['themen','newsletter','insider'].includes(id)?'':D.geprueft?'<p class="mut">Von einer KI ausgewählt und betitelt, es gilt der verlinkte Artikel.</p>':'<p class="mut">Gerade ohne KI-Prüfung, neueste Meldungen im Original.</p>')+(TEXT[id]||id==='themen'?`<p class="mut">${id==='themen'?themenText(T):TEXT[id]}</p>`:'')+(l.join('')||'<p class="mut">Gerade keine Meldungen.</p>')
 +(r.links.length?`<h3>Direkt zur Seite</h3><div class="links">${r.links.map(x=>a(x.u,`${esc(x.q)} ↗<span class="mut">${esc(x.was)}</span>`)).join('')}</div>`:'')
 +`<p class="mut">Stand ${new Date(D.stand).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} Uhr${D.fehler.length?' · zuletzt nicht erreichbar: '+D.fehler.map(esc).join(', '):''}</p>`;
 const an=$('#wahl .on');an.parentNode.scrollLeft=an.offsetLeft-an.parentNode.offsetLeft-16}
 function nimm(x){id=x;history.replaceState(null,'','#'+x);zeig()}
 addEventListener('hashchange',()=>{if(D){id=location.hash.slice(1);zeig()}});
-fetch('news.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;const t=d.themen;if(t&&t.liste&&t.liste.length)d.rubriken.unshift({id:'themen',titel:'Themen des Tages',meldungen:[],links:t.podcast?[{q:'Doppelgänger',u:t.podcast.u,was:t.podcast.t}]:[]});id=location.hash.slice(1);zeig()}).catch(()=>$('#app').textContent='Noch keine News geladen.');
+fetch('news.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;const t=d.themen;if(t&&t.liste&&t.liste.length)d.rubriken.unshift({id:'themen',titel:'Themen des Tages',meldungen:[],links:[]});id=location.hash.slice(1);zeig()}).catch(()=>$('#app').textContent='Noch keine News geladen.');
 </script></body></html>

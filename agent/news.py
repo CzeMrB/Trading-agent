@@ -47,10 +47,8 @@ FEEDS = {
                ("Krebs on Security", "https://krebsonsecurity.com/feed/", 2, 30),
                ("Hacker News", "https://news.ycombinator.com/rss", 3, 2),
                ("Abnormal Returns", "https://abnormalreturns.com/feed/", 1, 5)],
-    # nur die jeweils neueste Ausgabe
-    "newsletter": [("Doppelgänger Update", "https://rss.beehiiv.com/feeds/AXcLyqBguk.xml", 1, 180),
-                   ("a16z", "https://www.a16z.news/feed", 1, 180),
-                   ("OMR", "https://omr.com/de/feed/", 1, 60)],
+    # nur die neueste Ausgabe
+    "newsletter": [("a16z", "https://www.a16z.news/feed", 1, 180)],
 }
 LINKS = {
     "global": [("Axios", "https://www.axios.com", "Kurze Meldungen aus den USA"),
@@ -145,19 +143,25 @@ def deutsch(m):
     return sum(x in DEUTSCH for x in w) >= sum(x in ENGLISCH for x in w)
 
 
+def ohne(m):
+    return {k: v for k, v in m.items() if k[0] != "_"}
+
+
 def auswahl(liste, quelle, hoechstens, tage, jetzt):
+    return [ohne(m) for m in sieb(liste, quelle, hoechstens, tage, jetzt)]
+
+
+def sieb(liste, quelle, hoechstens, tage, jetzt):
     ab = (jetzt - dt.timedelta(days=tage)).isoformat(timespec="seconds")
     bis = (jetzt + dt.timedelta(hours=1)).isoformat(timespec="seconds")
     l = [m for m in liste if ab <= m["z"] <= bis]
-    if quelle == "OMR":
-        l = [m for m in l if "sponsored" not in m["u"]]
     if quelle in ORF_THEMEN:
         l = [m for m in l if m["_r"] in ORF_THEMEN[quelle]]
     if quelle == "Trending Topics":                 # jeder Artikel steht deutsch und englisch im Feed
         l = [m for m in l if deutsch(m)]
     if quelle != "Hacker News":                     # dort ist die Reihenfolge die Rangliste
         l.sort(key=lambda m: m["z"], reverse=True)
-    return [{k: v for k, v in m.items() if k[0] != "_"} for m in l[:hoechstens]]
+    return l[:hoechstens]
 
 
 def worte(titel):
@@ -282,7 +286,7 @@ def lauf(jetzt=None):
         alt = json.loads(ZIEL.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         alt = {}
-    quellen, fehler, geladen, alle = {}, [], 0, {}
+    quellen, fehler, geladen, alle, kandidaten = {}, [], 0, {}, []
     for rubrik, feeds in FEEDS.items():
         for q, url, n, tage in feeds:
             try:
@@ -300,14 +304,18 @@ def lauf(jetzt=None):
                 fehler.append(q)
                 quellen[q] = alt.get("quellen", {}).get(q, [])
                 print(f"::warning::{q}: {e.__class__.__name__}: {e}")
+                roh = quellen[q]
+            if rubrik != "newsletter":              # die KI sieht mehr, als am Ende gezeigt wird
+                kandidaten += [{**m, "_rubrik": rubrik} for m in (sieb(roh, q, 2 * n + 4, tage, jetzt) if roh is not quellen[q] else roh)]
     if not geladen:
         sys.exit("Keine Quelle geladen, docs/news.json bleibt unverändert.")
     th = alt.get("themen", {})
+    from agent import themen
     try:
-        from agent import themen
         th = themen.themen(alle, th, jetzt)
     except Exception as e:                          # die übrige Seite hängt nicht davon ab
         print(f"::warning::Themen: {e.__class__.__name__}: {e}")
+    geprueft = themen.rubriken(kandidaten)
     ins = alt.get("insider", {})
     if os.environ.get("SEC_CONTACT"):
         try:
@@ -321,9 +329,10 @@ def lauf(jetzt=None):
         print("::warning::Secret SEC_CONTACT fehlt, keine Insiderkäufe geladen.")
     rubriken = [{"id": r, "titel": t,
                  "links": [{"q": q, "u": u, "was": w} for q, u, w in LINKS.get(r, [])],
-                 "meldungen": zusammen([m for q, *_ in FEEDS.get(r, []) for m in quellen[q]])[:JE_RUBRIK]}
+                 "meldungen": geprueft[r] if r in geprueft else
+                 zusammen([m for q, *_ in FEEDS.get(r, []) for m in quellen[q]])[:JE_RUBRIK]}
                 for r, t in TITEL.items()]
-    ZIEL.write_text(json.dumps({"stand": jetzt.isoformat(timespec="seconds"), "fehler": fehler, "rubriken": rubriken,
+    ZIEL.write_text(json.dumps({"stand": jetzt.isoformat(timespec="seconds"), "fehler": fehler, "geprueft": bool(geprueft), "rubriken": rubriken,
                                 "insider": ins, "themen": th, "quellen": quellen}, ensure_ascii=False, separators=(",", ":")),
                     encoding="utf-8")
 
