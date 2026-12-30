@@ -3,7 +3,7 @@ import datetime as dt
 import unittest
 from unittest import mock
 
-from agent import news, themen
+from agent import aktien, news, themen
 
 JETZT = dt.datetime(2026, 12, 30, 10, tzinfo=dt.timezone.utc)
 RSS = b"""<?xml version="1.0"?><rss><channel>
@@ -86,6 +86,42 @@ class News(unittest.TestCase):
 <content:encoded><![CDATA[<p>Hallo</p><p>Chip-Gesetz tritt in Kraft - <a href="https://ctvnews.ca/1">ctvnews.ca</a></p>]]></content:encoded></item></channel></rss>"""
         self.assertEqual(themen.folge(x, JETZT)["punkte"], ["Chip-Gesetz tritt in Kraft - ctvnews.ca"])
         self.assertIsNone(themen.folge(x, JETZT + dt.timedelta(days=9)))
+
+    def test_aktien_zuordnung(self):
+        l = aktien.firmen()
+        wer, voll = aktien.finder(l), aktien.emittent(l)
+        self.assertEqual([f["n"] for f in wer("Google and Siemens Energy sign deal, Apple watches")], ["Alphabet", "Siemens Energy", "Apple"])
+        self.assertEqual(voll("Siemens Energy AG, München")["n"], "Siemens Energy")
+        self.assertIn("MRK.XETRA", voll("Merck KGaA, Darmstadt")["s"])
+        self.assertIsNone(voll("Sixtus Werke AG"))
+        self.assertEqual(sorted(voll("SAP SE, Walldorf")["s"]), ["SAP.DE", "SAP.XETRA"])
+
+    def test_achtk(self):
+        t, b = aktien.achtk("ITEM INFORMATION:\t\tResults of Operations\nITEM INFORMATION: Financial Statements and Exhibits\n<DOCUMENT>\n<TYPE>8-K\n<TEXT><p>Cover"
+                            "</p><b>Item 2.02</b> Results &amp; more</TEXT></DOCUMENT><DOCUMENT>\n<TYPE>EX-99.1\n<TEXT><p>Sales up 8%</p></TEXT></DOCUMENT>")
+        self.assertEqual((t, b), ("Results of Operations", "Item 2.02 Results & more … Sales up 8%"))
+
+    def test_eqs(self):
+        x = """<rss xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link rel="next" href="https://ir-api.eqs.com/x?page=2"/><item><title>Sixt hebt Prognose an</title>
+<guid>1</guid><link>https://www.eqs-news.com/news/corporate-news/a/1_</link><pubDate>Tue, 29 Dec 2026 16:50:03 +0100</pubDate>
+<content><![CDATA[<table><tr><td>Sprache:</td><td>Deutsch</td></tr><tr><td>Unternehmen:</td><td>Sixt SE</td></tr></table>]]></content></item></channel></rss>"""
+        l, weiter = aktien.eqs_seite(x.encode())
+        self.assertEqual((l[0]["_firma"], l[0]["_de"], weiter), ("Sixt SE", True, "https://ir-api.eqs.com/x?page=2"))
+
+    def test_aktien_antwort(self):
+        p = [({"n": "Sixt", "land": "EU", "s": ["SIX2.XETRA"]}, [m("a", "EQS"), m("b", "ORF")], "")]
+        l = aktien.pruefe([{"firma": 0, "text": "Gut.", "meldungen": [{"nummer": 1, "titel": "B"}, {"nummer": 7, "titel": "X"}]},
+                           {"firma": 3, "text": "Fremd.", "meldungen": [{"nummer": 0, "titel": "A"}]}], p)
+        self.assertEqual([(f["n"], t, [x["t"] for x in ml]) for f, t, ml in l], [("Sixt", "Gut.", ["B"])])
+        self.assertNotIn("_b", l[0][2][0])
+        self.assertEqual(aktien.nur_euro("Oracle leiht rund 16 Milliarden bei Broadcom. Die Schulden steigen.", "Kredit"), "Kredit. Die Schulden steigen.")
+        self.assertEqual(aktien.nur_euro("Der Kauf kostet 3 Mrd. Euro und 5 Millionen Aktien.", "X"), "Der Kauf kostet 3 Mrd. Euro und 5 Millionen Aktien.")
+        self.assertEqual(aktien.nur_euro("Kosten: 3 Mrd. Dollar.", "Kauf"), "Kauf.")
+
+    def test_sec_laufend(self):
+        x = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>8-K - X INC (0000123) (Filer)</title><updated>2026-12-29T17:28:42-05:00</updated>
+<link rel="alternate" href="https://www.sec.gov/Archives/edgar/data/123/000000012326000001/0000000123-26-000001-index.htm"/></entry></feed>"""
+        self.assertEqual(aktien.aktuelle(x)[0][:2], ("123", "edgar/data/123/0000000123-26-000001.txt"))
 
 
 if __name__ == "__main__":
