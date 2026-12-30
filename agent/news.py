@@ -5,6 +5,7 @@ Gespeichert werden nur Überschrift, Quelle, Zeit und Link, keine Artikeltexte. 
 Schreibt docs/news.json. Fällt eine Quelle aus, bleiben ihre letzten Meldungen stehen.
 """
 import datetime as dt
+import gzip
 import json
 import os
 import re
@@ -74,7 +75,8 @@ FUELL = DEUTSCH | ENGLISCH | {"as", "at", "it", "new", "how", "why", "what", "af
 def get(url, agent="Lynkeus-Newsreader/1.0"):
     req = urllib.request.Request(url, headers={"User-Agent": agent})
     with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read()
+        roh = r.read()
+    return gzip.decompress(roh) if roh[:2] == b"\x1f\x8b" else roh     # manche Server packen ungefragt
 
 
 def feed(url):
