@@ -5,13 +5,14 @@ Heatmap: Tagesänderung in der Heimatwährung, Kästchengröße nach Handelsumsa
 """
 import io
 import json
+import os
 import re
 
 import pandas as pd
 import requests
 import yaml
 
-from . import data, fx, indicators, universe, web
+from . import data, fx as agent_fx, indicators, universe, web
 
 GLOBAL = [ ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
           ("Euro Stoxx 50", "EXW1.DE", "€", "ETF"), ("Nikkei · Japan", "^N225", "", "Index"),
@@ -125,6 +126,31 @@ def markt(df, name, einheit):
             "punkte": round(100 * float(indicators.trend01(d).iloc[-1])), "chart": web._chart(d)}
 
 
+def lang_schreiben(sym, df):
+    """Kerzen für die 3-Jahres-Ansicht, je Wert eine Datei, die erst beim Antippen geladen wird."""
+    d = df[["open", "high", "low", "close", "volume"]].dropna(subset=["open", "high", "low", "close"]).fillna(0)
+    d = d[d.index >= d.index[-1] - pd.Timedelta(days=3 * 365 + 320)]
+    out = {"d": [x.strftime("%Y-%m-%d") for x in d.index], **{c: [web._p(v) for v in d[c]] for c in d.columns}}
+    name = re.sub(r"[^A-Za-z0-9.-]", "_", sym)
+    os.makedirs("docs/lang", exist_ok=True)
+    json.dump(out, open(f"docs/lang/{name}.json", "w", encoding="utf-8"), separators=(",", ":"), allow_nan=False)
+
+
+def aktien_lang():
+    """3-Jahres-Kerzen der Watchlist-Aktien, die auf der Seite einen Chart haben, in Euro."""
+    try:
+        regionen = json.load(open(web.PFAD, encoding="utf-8"))["regionen"]
+    except Exception:
+        return
+    for w in (w for r in regionen for w in r.get("watch", []) if w.get("chart")):
+        try:
+            df = reihe(w["symbol"])
+            if df is not None:
+                lang_schreiben(w["symbol"], agent_fx.in_eur(df, w["symbol"]))
+        except Exception as e:
+            print(f"  {w['symbol']}: keine langen Daten ({e.__class__.__name__}: {e})")
+
+
 def lauf():
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     data.konfigurieren(cfg)
@@ -143,13 +169,14 @@ def lauf():
         if df is not None:
             welt.append({**werte(name, df["close"], einheit, zusatz, df.index[-1].date()), "id": sym})
             maerkte[sym] = markt(df, name, einheit)
+            lang_schreiben(sym, df)
     kurs_usd = reihe("EURUSD=X")
     for name, sym, zusatz, in_usd in ROHSTOFFE:
         df = reihe(sym)
         if df is None:                          # einzelne Terminkontrakte fallen im Sammelabruf aus
             try:
                 import yfinance as yf
-                df = data._norm(yf.Ticker(sym).history(period="3y", auto_adjust=True))
+                df = data._norm(yf.Ticker(sym).history(period="5y", auto_adjust=True))
                 if df is None or len(df) < 30:
                     print(f"  {sym}: zu wenig Daten ({0 if df is None else len(df)})")
                     df = None
@@ -169,11 +196,13 @@ def lauf():
                 df[spalte] = df[spalte] / f / (100 if sym in CENT else 1)
         rohstoffe.append({**werte(name, df["close"].dropna(), "€", zusatz, df.index[-1].date()), "id": sym})
         maerkte[sym] = markt(df, name, "€")
+        lang_schreiben(sym, df)
     stimmung = None
     df = reihe(STIMMUNG[1])
     if df is not None:
         name, sym, einheit, zusatz = STIMMUNG
         maerkte[sym] = markt(df, name, einheit)
+        lang_schreiben(sym, df)
         stimmung = {**werte(name, df["close"], einheit, zusatz, df.index[-1].date()), "id": sym,
                     "sma50": maerkte[sym]["sma50"]}
 
@@ -193,6 +222,7 @@ def lauf():
             devisen[ende] = 1 / float(df["close"].iloc[-1])
     karten["Asien"] = [e for e in (karte_eintrag(s, n, g, devisen[s.rsplit(".", 1)[1]]) for s, n, g in asien
                                    if s.rsplit(".", 1)[1] in devisen) if e]
+    aktien_lang()
     data.meta_speichern()
     # Letzte Kurse in Euro für das manuelle Depot
     kurse = {}

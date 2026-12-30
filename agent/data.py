@@ -21,7 +21,7 @@ PROVIDER = "yahoo"           # wird aus config.yaml gesetzt: yahoo oder eodhd
 NUR_CACHE = False            # keine Abrufe, nur Zwischenspeicher
 LANG = False                 # Backtest: lange Historie ab LANG_START in eigenem Speicher
 LANG_START = "2005-01-01"
-HIST_TAGE = 3 * 365 + 30
+HIST_TAGE = 3 * 365 + 320       # 3 Jahre Chart plus Vorlauf für den 200-Tage-Schnitt
 VOLL_NEU_TAGE = 7
 PAKET = 80
 SPALTEN = ["open", "high", "low", "close", "volume"]
@@ -80,7 +80,7 @@ def _pfad(sym):
 
 
 def _mkey(sym):
-    return ("lang:" if LANG else "") + sym
+    return ("lang:" if LANG else "h4:") + sym      # neues Kürzel lädt die längere Historie einmal neu
 
 
 def _cache_lesen(sym):
