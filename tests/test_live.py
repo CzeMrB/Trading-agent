@@ -56,6 +56,15 @@ class Live(unittest.TestCase):
         yf.Ticker.assert_called_once_with("SI=F")
         self.assertEqual(kurse["SI=F"]["close"].iloc[-1], 2.0)
 
+    def test_heatmap_woche_und_monat(self):
+        df = kerzen(pd.bdate_range("2026-11-02", periods=30), [100.0] * 8 + [80.0] * 16 + [90.0] + [100.0] * 4 + [110.0])
+        df["volume"] = 1e6
+        with mock.patch.object(live.start, "reihe", lambda s: df):
+            e = live.start.karte_eintrag("SAP.XETRA", "SAP", "Technik")
+            self.assertEqual([e[k] for k in ("t", "w", "w1", "m", "m1")], [0.1, 0.2222, 0.1, 0.375, 0.375])
+            df = df.iloc[-4:]
+            self.assertNotIn("w", live.start.karte_eintrag("SAP.XETRA", "SAP", "Technik"))
+
     def test_us_stand_bleibt_wenn_nur_europa_offen(self):
         alt = {"US": {"zeit": "x", "tag": "2026-12-29", "k": {"AAPL.US": [1, 0]}}}
         with tempfile.TemporaryDirectory() as d:
