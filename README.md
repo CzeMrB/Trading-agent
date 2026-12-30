@@ -34,7 +34,7 @@ Das Papierdepot wurde am 29.12.2026 neu gestartet. Die Trades nach den alten Reg
 
 ## News, Zusatzansicht
 - `agent/news.py` holt mehrmals täglich Schlagzeilen (Workflow „news“), Ergebnis in `docs/news.json`, Seite `docs/news.html`. Ändert keine Signale.
-- Gezeigt werden nur Überschrift, Quelle und Link. Axios, Reuters, Bloomberg, Seeking Alpha und Der Standard stehen nur als Link da, weil ihre Feeds gesperrt, eingestellt oder nur privat nutzbar sind.
+- Gezeigt werden nur Überschrift, Quelle und Link. Axios, Reuters, Bloomberg, finanzen.net, Seeking Alpha und Der Standard stehen nur als Link da, weil ihre Feeds gesperrt, eingestellt oder nur privat nutzbar sind.
 - Insiderkäufe kommen aus den Form-4-Meldungen der SEC und brauchen das Secret `SEC_CONTACT`.
 
 ## Dateien

@@ -27,7 +27,6 @@ ORF_THEMEN = {"ORF": {"Ausland", "Inland"}, "ORF Wirtschaft": {"Wirtschaft"}}   
 FEEDS = {
     "global": [("ORF", ORF, 12, 2)],
     "wirtschaft": [("ORF Wirtschaft", ORF, 8, 2),
-                   ("finanzen.net", "https://www.finanzen.net/rss/news", 8, 2),
                    ("EZB", "https://www.ecb.europa.eu/rss/press.html", 2, 14),
                    ("Fed", "https://www.federalreserve.gov/feeds/press_all.xml", 2, 14)],
     "tech": [("Techmeme", "https://www.techmeme.com/feed.xml", 5, 2),
@@ -56,7 +55,8 @@ LINKS = {
     "global": [("Axios", "https://www.axios.com", "Kurze Meldungen aus den USA"),
                ("Reuters", "https://www.reuters.com", "Weltnachrichten"),
                ("Bloomberg", "https://www.bloomberg.com", "Märkte und Wirtschaft")],
-    "wirtschaft": [("Seeking Alpha", "https://seekingalpha.com/market-news", "Aktien-News und Analysen"),
+    "wirtschaft": [("finanzen.net", "https://www.finanzen.net/news/", "Börse und Aktien"),
+                   ("Seeking Alpha", "https://seekingalpha.com/market-news", "Aktien-News und Analysen"),
                    ("Der Standard", "https://www.derstandard.at/wirtschaft", "Wirtschaft aus Österreich")],
     "labore": [("Anthropic", "https://www.anthropic.com/news", "Neues zu Claude"),
                ("Meta AI", "https://ai.meta.com/blog/", "Forschung und Modelle"),
@@ -65,8 +65,6 @@ LINKS = {
 }
 TITEL = {"global": "Breaking & Global", "wirtschaft": "Wirtschaft & Börse", "tech": "Tech", "labore": "KI-Labore",
          "startups": "Startups Europa", "wissen": "Insider-Wissen", "newsletter": "Newsletter", "insider": "Insiderkäufe"}
-# finanzen.net mischt Pressemitteilungen und Werbung unter die Nachrichten
-WERBUNG = re.compile(r"^(GNW|EQS|DGAP|PTA|APA[ -]ots|OTS|Werbung|Anzeige)\b|\b(Webinar|Werbung|Anzeige)\b|^Um \d+ Uhr live", re.I)
 DEUTSCH = {"der", "die", "das", "und", "ist", "mit", "für", "von", "ein", "eine", "im", "auf", "den", "zu", "nicht", "wird"}
 ENGLISCH = {"the", "and", "is", "with", "for", "of", "a", "an", "in", "on", "to", "from", "are", "its", "by", "has"}
 FUELL = DEUTSCH | ENGLISCH | {"as", "at", "it", "new", "how", "why", "what", "after", "that", "this", "says", "will",
@@ -77,6 +75,16 @@ def get(url, agent="Lynkeus-Newsreader/1.0"):
     req = urllib.request.Request(url, headers={"User-Agent": agent})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
+
+
+def feed(url):
+    try:
+        return get(url)
+    except urllib.error.HTTPError:
+        raise
+    except OSError:                                 # Zeitüberschreitung: ein zweiter Versuch
+        time.sleep(3)
+        return get(url)
 
 
 def name(e):
@@ -137,8 +145,6 @@ def auswahl(liste, quelle, hoechstens, tage, jetzt):
     ab = (jetzt - dt.timedelta(days=tage)).isoformat(timespec="seconds")
     bis = (jetzt + dt.timedelta(hours=1)).isoformat(timespec="seconds")
     l = [m for m in liste if ab <= m["z"] <= bis]
-    if quelle == "finanzen.net":
-        l = [m for m in l if not WERBUNG.search(m["t"]) and not re.match(r"\W*(Werbung|Anzeige)\b", m["_b"], re.I)]
     if quelle == "OMR":
         l = [m for m in l if "sponsored" not in m["u"]]
     if quelle in ORF_THEMEN:
@@ -276,7 +282,7 @@ def lauf(jetzt=None):
     for rubrik, feeds in FEEDS.items():
         for q, url, n, tage in feeds:
             try:
-                roh = lies(get(url), q)
+                roh = lies(feed(url), q)
                 if not roh:
                     raise ValueError("keine Einträge")
                 quellen[q] = auswahl(roh, q, n, tage, jetzt)

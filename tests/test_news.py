@@ -28,8 +28,8 @@ def m(t, q, b=""):
 
 class News(unittest.TestCase):
     def test_feeds(self):
-        l = news.auswahl(news.lies(RSS, "finanzen.net"), "finanzen.net", 8, 2, JETZT)
-        self.assertEqual([x["t"] for x in l], ["Nordex-Aktie gesucht & gefragt"])
+        l = news.auswahl(news.lies(RSS, "X"), "X", 8, 2, JETZT)
+        self.assertEqual([x["t"] for x in l], ["GNW-News: Shufti", "Nordex-Aktie gesucht & gefragt"])
         self.assertEqual(news.lies(RDF, "ORF")[0]["z"], "2026-12-29T13:50:56+00:00")
         self.assertEqual(news.lies(ATOM, "D")[0]["u"], "https://b.example/1")
 
