@@ -14,7 +14,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,17 +23,28 @@ jobs:
           cache: pip
       - run: pip install -q -r requirements.txt
       - run: python -m unittest tests.test_live
-      - name: Kurse holen
+      # GitHub startet Zeitpläne oft nur etwa stündlich. Deshalb holt ein geplanter Lauf fünfmal im Abstand
+      # von 15 Minuten; der nächste geplante Lauf wartet so lange (concurrency) und schließt direkt an.
+      - name: Kurse holen und auf Zweig live legen
+        env:
+          RUNDEN: ${{ github.event_name == 'schedule' && github.event.schedule != '4 * * * 0,6' && 5 || 1 }}
+          SPEICHERN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         run: |
-          git fetch -q origin live && git show FETCH_HEAD:live.json > live.json || rm -f live.json
-          python -m agent.live live.json
-          if [ -f live.json ]; then head -c 600 live.json; fi
-      - name: Auf Zweig live legen
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: |
-          [ -f live.json ] || exit 0
           git config user.name "trading-agent"
           git config user.email "agent@users.noreply.github.com"
-          blob=$(git hash-object -w live.json)
-          tree=$(printf '100644 blob %s\tlive.json\n' "$blob" | git mktree)
-          git push -f origin "$(git commit-tree "$tree" -m 'Zwischenstand der Kurse'):refs/heads/live"
+          git fetch -q origin live && git show FETCH_HEAD:live.json > live.json || rm -f live.json
+          for runde in $(seq "$RUNDEN"); do
+            beginn=$(date +%s)
+            if python -m agent.live live.json && [ -f live.json ]; then
+              head -c 300 live.json; echo
+              if [ "$SPEICHERN" = true ]; then
+                blob=$(git hash-object -w live.json)
+                tree=$(printf '100644 blob %s\tlive.json\n' "$blob" | git mktree)
+                git push -q -f origin "$(git commit-tree "$tree" -m 'Zwischenstand der Kurse'):refs/heads/live" || echo "::warning::Runde $runde nicht gespeichert"
+              fi
+            else
+              echo "::warning::Runde $runde ohne Kurse"
+              if [ "$RUNDEN" = 1 ]; then exit 1; fi
+            fi
+            if [ "$runde" -lt "$RUNDEN" ]; then sleep $((900 - ($(date +%s) - beginn) % 900)); fi
+          done

@@ -97,6 +97,11 @@ def karte_eintrag(sym, name, gruppe, faktor=1.0, eur=None):
     e = {"s": sym, "k": kurz, "n": name or kurz, "b": gruppe,
          "t": round(float(c.iloc[-1] / c.iloc[-2] - 1), 4), "g": round(umsatz / 1e6, 2),
          "d": str(df.index[-1].date())}
+    # Woche und Monat für die Heatmap: 5 und 21 Handelstage, wie auf den Karten der globalen Lage.
+    # w1 und m1 enden einen Tag früher, damit die Seite einen Zwischenstand vom nächsten Handelstag anhängen kann.
+    for feld, tage in (("w", 5), ("w1", 4), ("m", 21), ("m1", 20)):
+        if len(c) > tage:
+            e[feld] = round(float(c.iloc[-1] / c.iloc[-1 - tage] - 1), 4)
     if eur:                                     # Kurs in Euro, nur für Werte, die nicht in kurse.json stehen
         e["e"] = round(float(c.iloc[-1]) * eur, 2)
     return e
