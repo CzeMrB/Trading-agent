@@ -75,6 +75,20 @@ def holen(symbole):
     return out
 
 
+def nachholen(symbole, kurse):
+    """Einzelne Terminkontrakte fallen im Sammelabruf manchmal aus, hier einzeln noch einmal versuchen."""
+    for s in symbole:
+        if s in kurse:
+            continue
+        try:
+            import yfinance as yf
+            df = data._norm(yf.Ticker(data.yahoo_symbol(s)).history(period="5d", auto_adjust=True))
+            if df is not None and len(df):
+                kurse[s] = df
+        except Exception as e:
+            print(f"  {s}: {e.__class__.__name__}: {e}")
+
+
 def lauf(pfad="live.json", jetzt=None):
     jetzt = jetzt or dt.datetime.now(dt.timezone.utc)
     maerkte = offen(jetzt)
@@ -87,6 +101,7 @@ def lauf(pfad="live.json", jetzt=None):
     symbole = sorted(s for s in aktien if markt(s) in maerkte)
     global_ = [g[1] for g in start.GLOBAL] + [r[1] for r in start.ROHSTOFFE]
     kurse = holen(symbole + global_ + ["EURUSD=X"])
+    nachholen(global_ + ["EURUSD=X"], kurse)
     fx = kurse.pop("EURUSD=X", None)
     usd = None if fx is None else float(fx["close"].iloc[-1])
     for name, tag in maerkte.items():

@@ -46,6 +46,16 @@ class Live(unittest.TestCase):
         w = live.welt(kurse, voll([1.2, 1.1]), {"^GDAXI": 26000, "KC=F": 2.5, "SI=F": 60})
         self.assertEqual(w, {"^GDAXI": [26260.0, 0.01, "2026-12-30"], "KC=F": [3.0, 0.2, "2026-12-30"]})
 
+    def test_fehlende_werte_einzeln_nachholen(self):
+        df = kerzen(["2026-12-29", "2026-12-30"], [1.0, 2.0])
+        yf = mock.Mock()
+        yf.Ticker.return_value.history.return_value = df
+        kurse = {"CL=F": df}
+        with mock.patch.dict("sys.modules", yfinance=yf):
+            live.nachholen(["CL=F", "SI=F"], kurse)
+        yf.Ticker.assert_called_once_with("SI=F")
+        self.assertEqual(kurse["SI=F"]["close"].iloc[-1], 2.0)
+
     def test_us_stand_bleibt_wenn_nur_europa_offen(self):
         alt = {"US": {"zeit": "x", "tag": "2026-12-29", "k": {"AAPL.US": [1, 0]}}}
         with tempfile.TemporaryDirectory() as d:
