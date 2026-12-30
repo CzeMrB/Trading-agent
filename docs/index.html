@@ -50,6 +50,7 @@ header nav .pill{background:var(--tab);border-color:var(--tabr)}
 header{justify-content:flex-start}@media(min-width:700px){header nav{width:auto;margin:0 0 0 auto}header nav .pill{flex:0 0 auto;padding:11px 22px}header nav button.pill{flex:0 0 52px;padding:11px 8px}}
 #signal{width:100%;text-align:center;line-height:1.2}#stand{text-align:right}
 @media(min-width:700px){#signal{width:auto;position:absolute;left:50%;transform:translateX(-50%);top:4px}header{position:relative;min-height:128px;align-items:flex-start}header nav{margin-top:14px}}
+@media(min-width:700px) and (max-width:1099px){header nav{width:100%}header nav .pill{flex:1;padding:11px 8px}}
 @media(max-width:480px){header nav{gap:5px}header nav .pill{font-size:15px;padding:11px 4px}header nav button.pill{flex:0 0 40px}}
 </style><script src="depot.js"></script></head><body><main>
 <header><h1 class="logo" aria-label="Lynkeus by Valentin Fundus"><b>LYNKEUS</b><em class="leit">Er sah, was unter der Oberfläche lag.</em><small>by Valentin Fundus</small></h1><div id="signal"></div><nav><a class="pill" href="app.html">Watchlist</a><a class="pill" href="app.html#depots">Depots</a><a class="pill" href="fonds.html">Fonds</a><a class="pill" href="news.html">News</a><button class="pill" onclick="ansicht()" aria-label="Hell oder dunkel">◐</button></nav></header>

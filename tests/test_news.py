@@ -15,7 +15,7 @@ RDF = b"""<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns
 <item><title>Gaspreis</title><link>https://orf.at/1</link><dc:date>2026-12-29T14:50:56+01:00</dc:date></item></rdf:RDF>"""
 ATOM = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Test</title><published>2026-12-04T10:00:00Z</published>
 <link rel="replies" href="https://b.example/k"/><link rel="alternate" href="https://b.example/1"/></entry></feed>"""
-FORM4 = """<XML><ownershipDocument><issuer><issuerName>X INC</issuerName><issuerTradingSymbol>X</issuerTradingSymbol></issuer>
+FORM4 = """<XML><ownershipDocument><issuer><issuerCik>0000123</issuerCik><issuerName>X INC</issuerName><issuerTradingSymbol>X</issuerTradingSymbol></issuer>
 <reportingOwner><reportingOwnerId><rptOwnerName>DOE J</rptOwnerName></reportingOwnerId><reportingOwnerRelationship><isDirector>1</isDirector></reportingOwnerRelationship></reportingOwner>
 <nonDerivativeTable><nonDerivativeTransaction><transactionDate><value>2026-12-28</value></transactionDate><transactionCoding><transactionCode>%s</transactionCode></transactionCoding>
 <transactionAmounts><transactionShares><value>1000</value></transactionShares><transactionPricePerShare><value>120</value></transactionPricePerShare></transactionAmounts>
@@ -23,7 +23,7 @@ FORM4 = """<XML><ownershipDocument><issuer><issuerName>X INC</issuerName><issuer
 
 
 def m(t, q, b=""):
-    return {"t": t, "q": q, "u": "https://x.example/" + q, "z": "2026-12-29T10:00:00+00:00", "_b": b}
+    return {"t": t, "q": q, "u": "https://x.example/" + q, "z": "2026-12-29T10:00:00+00:00", "_b": b, "_r": ""}
 
 
 class News(unittest.TestCase):
@@ -43,11 +43,12 @@ class News(unittest.TestCase):
                            m("Hackers make off with Google's Gemini model code in Christmas attack", "The Stack"),
                            m("OpenAI plays it cool on open weights", "TechCrunch")])
         self.assertEqual(len(l), 2)
+        self.assertFalse(news.gleich(m("Net Interest 2026 Year in Review", "A"), m("The 2026 Stratechery Year in Review", "B")))
         self.assertEqual(l[0]["auch"][0]["q"], "The Stack")
 
     def test_insider(self):
         k = news.kauf(FORM4 % "P", 1.2)
-        self.assertEqual((k["eur"], k["stueck"], k["rolle"], k["d"]), (100000, 1000, "Verwaltungsrat", "2026-12-28"))
+        self.assertEqual((k["eur"], k["stueck"], k["rolle"], k["d"], k["cik"]), (100000, 1000, "Verwaltungsrat", "2026-12-28", "123"))
         self.assertIsNone(news.kauf(FORM4 % "S", 1.2))
 
 

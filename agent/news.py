@@ -20,10 +20,14 @@ ZIEL = Path("docs/news.json")
 JE_RUBRIK = 12
 UTC = dt.timezone.utc
 
+ORF = "https://rss.orf.at/news.xml"
+ORF_THEMEN = {"ORF": {"Ausland", "Inland"}, "ORF Wirtschaft": {"Wirtschaft"}}   # Ressort steht im Feed
+
 # Rubrik: (Quelle, Feed, höchstens so viele Meldungen, höchstens so viele Tage alt)
 FEEDS = {
-    "global": [("ORF", "https://rss.orf.at/news.xml", 12, 2)],
-    "wirtschaft": [("finanzen.net", "https://www.finanzen.net/rss/news", 8, 2),
+    "global": [("ORF", ORF, 12, 2)],
+    "wirtschaft": [("ORF Wirtschaft", ORF, 8, 2),
+                   ("finanzen.net", "https://www.finanzen.net/rss/news", 8, 2),
                    ("EZB", "https://www.ecb.europa.eu/rss/press.html", 2, 14),
                    ("Fed", "https://www.federalreserve.gov/feeds/press_all.xml", 2, 14)],
     "tech": [("Techmeme", "https://www.techmeme.com/feed.xml", 5, 2),
@@ -56,10 +60,10 @@ WERBUNG = re.compile(r"^(GNW|EQS|DGAP|PTA|APA[ -]ots|OTS|Werbung|Anzeige)\b|\b(W
 DEUTSCH = {"der", "die", "das", "und", "ist", "mit", "für", "von", "ein", "eine", "im", "auf", "den", "zu", "nicht", "wird"}
 ENGLISCH = {"the", "and", "is", "with", "for", "of", "a", "an", "in", "on", "to", "from", "are", "its", "by", "has"}
 FUELL = DEUTSCH | ENGLISCH | {"as", "at", "it", "new", "how", "why", "what", "after", "that", "this", "says", "will",
-                              "bei", "nach", "aus", "wie", "sich", "auch", "neue", "über", "vor", "des", "dem"}
+                              "year", "review", "week", "bei", "nach", "aus", "wie", "sich", "auch", "neue", "über", "vor", "des", "dem"}
 
 
-def get(url, agent="Mozilla/5.0 (compatible; Lynkeus-Newsreader/1.0)"):
+def get(url, agent="Lynkeus-Newsreader/1.0"):
     req = urllib.request.Request(url, headers={"User-Agent": agent})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
@@ -109,7 +113,7 @@ def lies(xml, quelle):
         d = zeit(text(e, "pubDate", "published", "date", "updated"))
         if not t or not d or not re.match(r"https?://", url):
             continue
-        out.append({"t": t, "u": url, "q": quelle, "z": d.isoformat(timespec="seconds"),
+        out.append({"t": t, "u": url, "q": quelle, "z": d.isoformat(timespec="seconds"), "_r": text(e, "subject"),
                     "_b": re.sub(r"<[^>]+>", " ", text(e, "description", "summary"))[:400]})
     return out
 
@@ -125,16 +129,18 @@ def auswahl(liste, quelle, hoechstens, tage, jetzt):
     l = [m for m in liste if ab <= m["z"] <= bis]
     if quelle == "finanzen.net":
         l = [m for m in l if not WERBUNG.search(m["t"]) and not re.match(r"\W*(Werbung|Anzeige)\b", m["_b"], re.I)]
+    if quelle in ORF_THEMEN:
+        l = [m for m in l if m["_r"] in ORF_THEMEN[quelle]]
     if quelle == "Trending Topics":                 # jeder Artikel steht deutsch und englisch im Feed
         l = [m for m in l if deutsch(m)]
     if quelle != "Hacker News":                     # dort ist die Reihenfolge die Rangliste
         l.sort(key=lambda m: m["z"], reverse=True)
-    return [{k: v for k, v in m.items() if k != "_b"} for m in l[:hoechstens]]
+    return [{k: v for k, v in m.items() if k[0] != "_"} for m in l[:hoechstens]]
 
 
 def worte(titel):
     w = re.findall(r"[\wäöüß]+", re.sub(r"\([^)]*\)\s*$", "", titel).lower().replace("’", "'").replace("'s", ""))
-    return {x[:-1] if len(x) > 4 and x.endswith("s") else x for x in w if len(x) > 2 and x not in FUELL}
+    return {x[:-1] if len(x) > 4 and x.endswith("s") else x for x in w if len(x) > 2 and x not in FUELL and not x.isdigit()}
 
 
 def gleich(a, b):
@@ -194,8 +200,7 @@ def kauf(txt, eurusd):
     if not rolle:
         ja = lambda f: wert(o, "reportingOwnerRelationship/" + f).lower() in ("1", "true")
         rolle = "Verwaltungsrat" if ja("isDirector") else "Großaktionär" if ja("isTenPercentOwner") else ""
-    return {"d": tag, "firma": wert(x, "issuer/issuerName"), "k": wert(x, "issuer/issuerTradingSymbol"),
-            "wer": wert(o, "reportingOwnerId/rptOwnerName"), "rolle": rolle,
+    return {"d": tag, "cik": wert(x, "issuer/issuerCik").lstrip("0"), "wer": wert(o, "reportingOwnerId/rptOwnerName"), "rolle": rolle,
             "stueck": round(stueck), "eur": round(usd / eurusd)}
 
 
@@ -212,7 +217,7 @@ def insider(alt, heute):
     if not cik:
         raise RuntimeError("keine US-Aktien zum Abgleich")
     tage, liste = set(alt.get("tage", [])), {k["u"]: k for k in alt.get("liste", [])}
-    for i in range(7, 0, -1):
+    for i in range(21, 0, -1):
         d = heute - dt.timedelta(days=i)
         if d.isoformat() in tage or d.weekday() > 4:
             continue
@@ -232,8 +237,8 @@ def insider(alt, heute):
             except (OSError, ET.ParseError, ValueError) as e:
                 print(f"::warning::Insider {f[4]}: {e}")
                 continue
-            if k:
-                liste[u] = {**k, "firma": cik[f[0]], "u": u.replace(".txt", "-index.htm")}
+            if k and k["cik"] in cik:              # die Liste nennt auch den Käufer, der selbst Index-Mitglied sein kann
+                liste[u] = {**k, "firma": cik[k["cik"]], "u": u.replace(".txt", "-index.htm")}
         tage.add(d.isoformat())
     ab = (heute - dt.timedelta(days=30)).isoformat()
     neu = {k["u"]: k for k in liste.values() if k["d"] >= ab}
@@ -256,6 +261,8 @@ def lauf(jetzt=None):
                     raise ValueError("keine Einträge")
                 quellen[q] = auswahl(roh, q, n, tage, jetzt)
                 geladen += 1
+                if q in ORF_THEMEN:
+                    print("Ressorts:", sorted({m["_r"] for m in roh}))
                 print(f"{rubrik:10} {q}: {len(roh)} im Feed, {len(quellen[q])} gezeigt")
             except Exception as e:
                 fehler.append(q)
