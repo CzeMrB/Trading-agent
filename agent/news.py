@@ -44,6 +44,10 @@ FEEDS = {
                ("Krebs on Security", "https://krebsonsecurity.com/feed/", 2, 30),
                ("Hacker News", "https://news.ycombinator.com/rss", 3, 2),
                ("Abnormal Returns", "https://abnormalreturns.com/feed/", 1, 5)],
+    # nur die jeweils neueste Ausgabe
+    "newsletter": [("Doppelgänger Update", "https://rss.beehiiv.com/feeds/AXcLyqBguk.xml", 1, 180),
+                   ("a16z", "https://www.a16z.news/feed", 1, 180),
+                   ("OMR", "https://omr.com/de/feed/", 1, 60)],
 }
 LINKS = {
     "global": [("Axios", "https://www.axios.com", "Kurze Meldungen aus den USA"),
@@ -54,7 +58,7 @@ LINKS = {
     "insider": [("InsiderScreener", "https://www.insiderscreener.com/en/markets/de", "Insiderkäufe Deutschland")],
 }
 TITEL = {"global": "Breaking & Global", "wirtschaft": "Wirtschaft & Börse", "tech": "Tech",
-         "startups": "Startups Europa", "wissen": "Insider-Wissen", "insider": "Insiderkäufe"}
+         "startups": "Startups Europa", "wissen": "Insider-Wissen", "newsletter": "Newsletter", "insider": "Insiderkäufe"}
 # finanzen.net mischt Pressemitteilungen und Werbung unter die Nachrichten
 WERBUNG = re.compile(r"^(GNW|EQS|DGAP|PTA|APA[ -]ots|OTS|Werbung|Anzeige)\b|\b(Webinar|Werbung|Anzeige)\b|^Um \d+ Uhr live", re.I)
 DEUTSCH = {"der", "die", "das", "und", "ist", "mit", "für", "von", "ein", "eine", "im", "auf", "den", "zu", "nicht", "wird"}
@@ -129,6 +133,8 @@ def auswahl(liste, quelle, hoechstens, tage, jetzt):
     l = [m for m in liste if ab <= m["z"] <= bis]
     if quelle == "finanzen.net":
         l = [m for m in l if not WERBUNG.search(m["t"]) and not re.match(r"\W*(Werbung|Anzeige)\b", m["_b"], re.I)]
+    if quelle == "OMR":
+        l = [m for m in l if "sponsored" not in m["u"]]
     if quelle in ORF_THEMEN:
         l = [m for m in l if m["_r"] in ORF_THEMEN[quelle]]
     if quelle == "Trending Topics":                 # jeder Artikel steht deutsch und englisch im Feed
@@ -217,7 +223,10 @@ def insider(alt, heute):
     if not cik:
         raise RuntimeError("keine US-Aktien zum Abgleich")
     tage, liste = set(alt.get("tage", [])), {k["u"]: k for k in alt.get("liste", [])}
-    for i in range(21, 0, -1):
+    ende = time.monotonic() + int(os.environ.get("INSIDER_SEKUNDEN", 480))                   # der erste Lauf holt drei Wochen nach, notfalls in Etappen
+    for i in range(1, 22):
+        if time.monotonic() > ende:
+            break
         d = heute - dt.timedelta(days=i)
         if d.isoformat() in tage or d.weekday() > 4:
             continue
