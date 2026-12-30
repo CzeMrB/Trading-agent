@@ -2,7 +2,7 @@
 import datetime as dt
 import unittest
 
-from agent import news
+from agent import news, themen
 
 JETZT = dt.datetime(2026, 12, 30, 10, tzinfo=dt.timezone.utc)
 RSS = b"""<?xml version="1.0"?><rss><channel>
@@ -50,6 +50,28 @@ class News(unittest.TestCase):
         k = news.kauf(FORM4 % "P", 1.2)
         self.assertEqual((k["eur"], k["stueck"], k["rolle"], k["d"], k["cik"]), (100000, 1000, "Verwaltungsrat", "2026-12-28", "123"))
         self.assertIsNone(news.kauf(FORM4 % "S", 1.2))
+
+    def test_themen(self):
+        t = m("Filing: SK Hynix plans to buy machines (M A/Bloomberg)", "Techmeme")
+        t["_l"] = "https://www.bloomberg.com/1"
+        p = themen.pool({"Techmeme": [t], "ORF": [m("Huawei warnt vor Chip-Engpässen", "ORF")]}, JETZT)
+        self.assertEqual((p[0]["t"], p[0]["u"], p[0]["q"]), ("Filing: SK Hynix plans to buy machines", "https://www.bloomberg.com/1", "bloomberg.com"))
+
+    def test_ki_antwort(self):
+        p = [{"t": f"T{i}", "u": f"https://s{i}.example/", "q": f"s{i}.example", "z": "", "_b": "", "_top": False} for i in range(7)]
+        a = {"themen": [{"titel": "Eins", "nummern": [0, 1, 99]}, {"titel": "Doppelt", "nummern": [1]}, {"titel": "Siehe http://x", "nummern": [2]}]
+             + [{"titel": f"N{i}", "nummern": [i]} for i in range(3, 7)]}
+        l = themen.pruefe(a, p)
+        self.assertEqual([x["t"] for x in l], ["Eins", "N3", "N4", "N5", "N6"])
+        self.assertEqual((l[0]["u"], l[0]["auch"]), ("https://s0.example/", [{"q": "s1.example", "u": "https://s1.example/"}]))
+        with self.assertRaises(RuntimeError):
+            themen.pruefe({"themen": []}, p)
+
+    def test_shownotes(self):
+        x = b"""<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><item><title>Folge #1</title><pubDate>Tue, 29 Dec 2026 23:05:00 GMT</pubDate>
+<content:encoded><![CDATA[<p>Hallo</p><p>Chip-Gesetz tritt in Kraft - <a href="https://ctvnews.ca/1">ctvnews.ca</a></p>]]></content:encoded></item></channel></rss>"""
+        self.assertEqual(themen.folge(x, JETZT)["punkte"], ["Chip-Gesetz tritt in Kraft - ctvnews.ca"])
+        self.assertIsNone(themen.folge(x, JETZT + dt.timedelta(days=9)))
 
 
 if __name__ == "__main__":

@@ -133,8 +133,10 @@ def lies(xml, quelle):
         d = zeit(text(e, "pubDate", "published", "date", "updated"))
         if not t or not d or not re.match(r"https?://", url):
             continue
+        b = text(e, "description", "summary")
         out.append({"t": t, "u": url, "q": quelle, "z": d.isoformat(timespec="seconds"), "_r": text(e, "subject"),
-                    "_b": re.sub(r"<[^>]+>", " ", text(e, "description", "summary"))[:400]})
+                    "_b": re.sub(r"<[^>]+>", " ", b)[:400],
+                    "_l": html.unescape(next(iter(re.findall(r'href="(https?://[^"]+)"', b, re.I)), ""))})   # erster Link im Text
     return out
 
 
@@ -280,7 +282,7 @@ def lauf(jetzt=None):
         alt = json.loads(ZIEL.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         alt = {}
-    quellen, fehler, geladen = {}, [], 0
+    quellen, fehler, geladen, alle = {}, [], 0, {}
     for rubrik, feeds in FEEDS.items():
         for q, url, n, tage in feeds:
             try:
@@ -289,6 +291,8 @@ def lauf(jetzt=None):
                     raise ValueError("keine Einträge")
                 quellen[q] = auswahl(roh, q, n, tage, jetzt)
                 geladen += 1
+                if rubrik != "newsletter":
+                    alle[q] = [m for m in roh if q not in ORF_THEMEN or m["_r"] in ORF_THEMEN[q]]
                 if q in ORF_THEMEN:
                     print("Ressorts:", sorted({m["_r"] for m in roh}))
                 print(f"{rubrik:10} {q}: {len(roh)} im Feed, {len(quellen[q])} gezeigt")
@@ -298,6 +302,12 @@ def lauf(jetzt=None):
                 print(f"::warning::{q}: {e.__class__.__name__}: {e}")
     if not geladen:
         sys.exit("Keine Quelle geladen, docs/news.json bleibt unverändert.")
+    th = alt.get("themen", {})
+    try:
+        from agent import themen
+        th = themen.themen(alle, th, jetzt)
+    except Exception as e:                          # die übrige Seite hängt nicht davon ab
+        print(f"::warning::Themen: {e.__class__.__name__}: {e}")
     ins = alt.get("insider", {})
     if os.environ.get("SEC_CONTACT"):
         try:
@@ -314,7 +324,7 @@ def lauf(jetzt=None):
                  "meldungen": zusammen([m for q, *_ in FEEDS.get(r, []) for m in quellen[q]])[:JE_RUBRIK]}
                 for r, t in TITEL.items()]
     ZIEL.write_text(json.dumps({"stand": jetzt.isoformat(timespec="seconds"), "fehler": fehler, "rubriken": rubriken,
-                                "insider": ins, "quellen": quellen}, ensure_ascii=False, separators=(",", ":")),
+                                "insider": ins, "themen": th, "quellen": quellen}, ensure_ascii=False, separators=(",", ":")),
                     encoding="utf-8")
 
 
