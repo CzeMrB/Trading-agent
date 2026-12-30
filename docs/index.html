@@ -143,12 +143,12 @@ function tv(sym){const i=sym.lastIndexOf('.');let k=sym.slice(0,i).replace(/-/g,
  if(b==='XETRA'||b==='DE')k=k.replace(/\./g,'_');if(b==='HK')k=k.replace(/^0+/,'');return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent((BOERSE[b]||b)+':'+k)}
 function info(i){const a=LISTE[i],da=D&&D.regionen.some(r=>r.watch.some(w=>w.symbol===a.s&&w.chart)),kurs=a.e??(KU[a.s]?KU[a.s][1]:null);gewaehlt=i;
  $('#info').innerHTML=`<span style="color:var(--fg);font-size:14px"><b>${esc(a.n)}</b> ${kurs==null?'':`<span style="white-space:nowrap">${nf(kurs)} €</span> `}<span class="${kl(a.t)}">${pc(a.t,2)}</span></span><span>${da?`<a class="pill" href="app.html#w=${encodeURIComponent(a.s)}">Chart</a> `:''}<a class="pill" href="${tv(a.s)}" target="_blank" rel="noopener">TradingView ↗</a> ${KU[a.s]?mdKnoepfe(a.s,a.n,KU[a.s][1]):''}</span>`;window.nachHandel=()=>{info(i);depots()}}
-function depots(){const pp=D&&D.journal&&D.journal.papier,v=D&&D.journal&&D.journal.verlauf,m=mdStand();
+function depots(){const pp=D&&D.journal&&D.journal.papier,v=D&&D.journal&&D.journal.verlauf,m=mdSumme(KU);
  const k=(ziel,titel,wert,start,unten,id)=>{const g=wert/start-1;return `<a class="card" href="app.html#${ziel}"><div class="mut">${titel} ›</div><div class="big">${nf(wert)} €</div><span class="${kl(g)}">${pc(g)}</span> <span class="mut">${unten}</span><canvas id="${id}"></canvas></a>`},out=[];
  if(pp)out.push(k('auto','Autodepot',pp.stand,pp.start,pp.trades_offen+' offen · '+pp.trades_zu+' abgeschlossen','d1'));
  if(MO)out.push(k('momentum','Momentum-Depot',MO.wert,MO.startwert,(MO.positionen.length?MO.positionen.length+' Werte':'noch in bar')+' · S&P-500-ETF '+pc(MO.sp500),'d2'));
- const wert=m.offen.reduce((x,p)=>x+p.stk*(KU[p.s]?KU[p.s][1]:p.kosten/p.stk),0),kosten=m.offen.reduce((x,p)=>x+p.kosten,0);
- out.push(`<a class="card" href="app.html#manuell"><div class="mut">Manuelles Depot ›</div><div class="big">${nf(wert)} €</div>${m.offen.length?`<span class="${kl(wert-kosten)}">${pc(wert/kosten-1)}</span> <span class="mut">${m.offen.length} Werte</span>`:'<span class="mut">noch keine Käufe</span>'}</a>`);
+ const mg=m.start?m.stand/m.start-1:0;
+ out.push(`<a class="card" href="app.html#manuell"><div class="mut">Manuelles Depot ›</div><div class="big">${nf(m.start?m.stand:m.wert)} €</div>${m.start?`<span class="${kl(mg)}">${pc(mg)}</span> `:''}<span class="mut">${m.offen.length?m.offen.length+' offen · ':''}${m.zu?m.zu+' abgeschlossen':m.offen.length?'0 abgeschlossen':'noch keine Käufe'}</span></a>`);
  $('#depots').innerHTML=out.join('');
  if($('#d1'))linie($('#d1'),v&&v.stand.length?v.stand:[pp.stand],css('--fg'),pp.start);
  if($('#d2'))linie($('#d2'),(MO.verlauf||[]).map(z=>z.wert),css('--fg'),MO.startwert)}
@@ -156,6 +156,7 @@ function lage(){if(!D)return;
  $('#regime').innerHTML='Marktlage für Signale: '+D.regionen.map(r=>{const f=r.regime.faktor;return `<span style="margin-right:12px;white-space:nowrap"><span class="ampel" style="background:var(${f>=1?'--up':f>0?'--mut':'--dn'})"></span>${r.region} ${r.regime.score}/100 ${esc(r.regime.stufe)}</span>`}).join('');
  const al=D.regionen.flatMap(r=>r.watch.filter(w=>w.alert).map(w=>({...w,region:r.region})));
  $('#alerts').innerHTML=al.length?al.map(w=>`<a class="zeile" href="app.html#w=${encodeURIComponent(w.symbol)}"><span>${esc(w.name)}</span><span class="mut">Note ${w.note} · ${nf(w.kurs)} €</span></a>`).join(''):'<div class="mut">Heute kein Alert.</div>'}
+window.nachStops=()=>{if(S)depots()};
 function alles(){welt();karte();depots();lage()}
 let br=innerWidth;addEventListener('resize',()=>{if(innerWidth!==br){br=innerWidth;if(S)alles()}});
 </script></body></html>

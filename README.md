@@ -41,6 +41,12 @@ Das Papierdepot wurde am 29.12.2026 neu gestartet. Die Trades nach den alten Reg
 ## Zwischenstände der Heatmap
 Workflow `live` holt zu Börsenzeiten etwa alle 15 Minuten Kurse für Europa und die USA und legt sie als `live.json` auf den Zweig `live` (wird jedes Mal überschrieben). Nur Anzeige: Signale und Depots rechnen weiter mit dem Tagesschluss.
 
+## Manuelles Depot
+Aktie und Kaufzeitpunkt wählt der Nutzer, alles andere folgt den Regeln des Autodepots aus config.yaml: Stückzahl aus dem Risiko, Limits, nachgezogener Stop, automatischer Verkauf. Unterstützt nur `plan: exit: nachgezogen`.
+- Die Buchungen liegen im Browser (localStorage), gerechnet wird in `docs/depot.js`. `agent/handel.py` liefert dazu bei jedem Lauf der Startseite `docs/handel.json` (Regeln, Risiko-Faktor, ATR) und fortlaufend `docs/tage/N.json` (neue Tageskerzen). Diese Dateien nicht löschen: Offene Positionen holen sich dort nach, was seit dem letzten Besuch passiert ist.
+- Am Kauftag löst nur ein Schlusskurs unter dem Stop den Verkauf aus, weil offen ist, ob das Tagestief vor dem Kauf lag.
+- `tests/test_handel.py` vergleicht die Rechnung im Browser mit `agent/journal.py`.
+
 ## Dateien
 - `data/journal.csv` Journal aller Alerts, `data/state.json` Sperrfristen
 - `docs/index.html` Handy-Seite, `docs/data.json` und `docs/backtest.json` ihre Daten

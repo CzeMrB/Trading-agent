@@ -12,7 +12,7 @@ import pandas as pd
 import requests
 import yaml
 
-from . import data, fx as agent_fx, indicators, universe, web
+from . import data, fx as agent_fx, handel, indicators, universe, web
 
 GLOBAL = [ ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
           ("Euro Stoxx 50", "EXW1.DE", "€", "ETF"), ("Nikkei · Japan", "^N225", "", "Index"),
@@ -246,6 +246,10 @@ def lauf():
         kurse[sym] = [name or sym, round(k, 2)]
     for datei, inhalt in (("docs/maerkte.json", maerkte), ("docs/kurse.json", kurse)):
         json.dump(inhalt, open(datei, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    try:
+        handel.lauf(cfg, uni, europa, reihe)
+    except Exception as e:
+        print(f"::warning::Daten fürs manuelle Depot fehlgeschlagen ({e.__class__.__name__}: {e})")
     json.dump({"zeit": zeit, "stimmung": stimmung, "welt": welt, "rohstoffe": rohstoffe, "karten": {k: v for k, v in karten.items() if v}},
               open("docs/start.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("Startseite: " + ", ".join(f"{k} {len(v)}" for k, v in karten.items())
