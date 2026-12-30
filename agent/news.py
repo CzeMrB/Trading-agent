@@ -237,9 +237,11 @@ def insider(alt, heute):
         raise RuntimeError("EUR/USD-Kurs fehlt")
     eurusd = float(kurs.group(1))
     karten = json.loads(Path("docs/start.json").read_text(encoding="utf-8"))["karten"]
-    namen = {a["s"][:-3]: a["n"] for l in karten.values() for a in l if a["s"].endswith(".US")}
-    cik = {str(z["cik_str"]): namen[z["ticker"]] for z in json.loads(sec(SEC + "/files/company_tickers.json")).values()
-           if z["ticker"] in namen}
+    namen = {a["s"][:-3].replace(".", "-"): (a["n"], a["s"]) for l in karten.values() for a in l if a["s"].endswith(".US")}
+    cik = {}
+    for z in json.loads(sec(SEC + "/files/company_tickers.json")).values():
+        if z["ticker"] in namen:                    # mehrere Aktiengattungen: die erste ist die wichtigste
+            cik.setdefault(str(z["cik_str"]), namen[z["ticker"]])
     if not cik:
         raise RuntimeError("keine US-Aktien zum Abgleich")
     tage, liste = set(alt.get("tage", [])), {k["u"]: k for k in alt.get("liste", [])}
@@ -271,11 +273,11 @@ def insider(alt, heute):
                 print(f"::warning::Insider {f[4]}: {e}")
                 continue
             if k and k["cik"] in cik:              # die Liste nennt auch den Käufer, der selbst Index-Mitglied sein kann
-                liste[u] = {**k, "firma": cik[k["cik"]], "u": u.replace(".txt", "-index.htm")}
+                liste[u] = {**k, "firma": cik[k["cik"]][0], "u": u.replace(".txt", "-index.htm")}
         if fertig:
             tage.add(d.isoformat())
     ab = (heute - dt.timedelta(days=30)).isoformat()
-    neu = {k["u"]: k for k in liste.values() if k["d"] >= ab}
+    neu = {k["u"]: {**k, "s": cik.get(k["cik"], ("", ""))[1]} for k in liste.values() if k["d"] >= ab}
     return {"tage": sorted(t for t in tage if t >= ab),
             "liste": sorted(neu.values(), key=lambda k: (k["d"], k["eur"]), reverse=True)[:40]}
 
