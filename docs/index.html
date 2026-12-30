@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lynkeus</title><link rel="apple-touch-icon" href="icon.png?v=3"><link rel="icon" href="icon.png?v=3"><link rel="stylesheet" href="stil.css?v=4">
+<title>Lynkeus</title><link rel="apple-touch-icon" href="icon.png?v=3"><link rel="icon" href="icon.png?v=3"><link rel="stylesheet" href="stil.css?v=5">
 <style>
 #lage{flex:1 1 600px}#lage>b,#lage>.mut{display:inline-block;margin-right:14px}#alertliste .meldung{text-decoration:none;min-height:0}#alertliste a:hover b{text-decoration:underline}
 .zweispaltig{display:grid;gap:28px;margin-top:20px}.zweispaltig>section{min-width:0}.zweispaltig .kz{min-height:38px}.abschnitt{margin-top:32px}
@@ -28,8 +28,8 @@
 @media(min-width:900px){.zweispaltig{grid-template-columns:480px minmax(0,1fr);gap:40px;margin-top:22px}
  #welt .tz{grid-template-columns:minmax(0,1fr) 72px 74px 68px 56px 40px;min-height:46px}#welt .tz.kopfz{display:grid;min-height:28px}#welt canvas{width:72px}#map{height:412px}
  .drei{grid-template-columns:repeat(3,1fr);gap:16px}#rohd>summary{display:none}#roh{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:40px}}
-</style><script src="depot.js?v=2"></script><script src="live.js?v=2"></script></head><body><main><script src="kopf.js?v=3"></script>
-<div class="meldung"><div id="lage"><span class="lade" style="height:20px;width:min(100%,520px)"></span></div><span class="mut" id="stand"></span></div><div id="alertliste"></div>
+</style><script src="depot.js?v=2"></script><script src="live.js?v=3"></script></head><body><main><script src="kopf.js?v=4"></script>
+<div class="meldung"><div id="lage"><span class="lade" style="height:20px;width:min(100%,520px)"></span></div><div class="vix"></div><span class="mut" id="stand"></span></div><div id="alertliste"></div>
 <div class="zweispaltig"><section><div class="kz"><h2>Globale Lage</h2></div><div class="liste" id="welt"></div></section>
 <section><div class="kz"><h2>Heatmap</h2><div class="seg" id="zeit"></div></div><div class="filter"><div class="seg" id="wahl"></div><div class="text" id="teil"></div></div><div id="pfad"></div><div id="map"><span class="lade"></span></div>
 <div class="unter mut"><span id="summe"></span><span class="skala" id="skala"></span></div><div id="wahlwert"></div><div class="mut" id="live"></div></section></div>
@@ -37,6 +37,7 @@
 <section class="abschnitt" id="rohstoffe"><h2>Rohstoffe <small>in Euro</small></h2><details id="rohd"><summary id="rohs">Alle zeigen</summary><div class="liste" id="roh"></div></details></section>
 <div class="fuss mut"><details><summary>So liest du diese Seite</summary>
 <p><b>Bulle und Bär:</b> Die Stimmung oben ist der Durchschnitt der Marktlage von Deutschland und den USA, von 0 bis 100. Ab 60 ist der Bulle schwarz, unter 40 der Bär, dazwischen sind es beide. Der rote Punkt steht näher beim stärkeren Tier.</p>
+<p><b>VIX:</b> Der Angstindex der US-Börse misst, welche Schwankungen der Markt in den nächsten 30 Tagen erwartet. Unter 20 ist es ruhig, ab 20 nervös, ab 30 herrscht Angst, ab 40 Panik. Zu Börsenzeiten kommt etwa alle 15 Minuten ein neuer Wert.</p>
 <p><b>Globale Lage:</b> Trend steht für die Lage zum 50- und 200-Tage-Schnitt, von 0 bis 100. Ab 70 ist er stark, ab 50 neutral, ab 30 schwach, darunter sehr schwach. „Börsen aufwärts“ heißt, dass mindestens 60 % der Indizes über ihrem 50-Tage-Schnitt liegen, „abwärts“ höchstens 40 %. Das ist der Trend, nicht der Tageswert.</p>
 <p><b>Heatmap:</b> Die Farbe zeigt <span id="farbtext"></span>. Die Größe steht für den Handelsumsatz der letzten 20 Tage, nicht für den Börsenwert. Der Wert einer Branche ist der einfache Durchschnitt ihrer Aktien. Asien ist eine eigene Auswahl.</p>
 <p><b>Kurse:</b> Zu Börsenzeiten kommen für Europa und die USA etwa alle 15 Minuten neue Kurse, sonst gilt der letzte Tagesstand. Sie sind rund 15 Minuten verzögert, Indizes und Rohstoffe bis zu 30 Minuten. Signale rechnen immer mit dem Tagesschluss.</p></details>Filter und Pläne, keine Anlageberatung.</div>
