@@ -13,6 +13,7 @@ import requests
 import yaml
 
 from . import data, fx as agent_fx, handel, indicators, universe, web
+from . import stimmung as kopf
 
 GLOBAL = [ ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
           ("Euro Stoxx 50", "EXW1.DE", "€", "ETF"), ("Nikkei · Japan", "^N225", "", "Index"),
@@ -127,6 +128,7 @@ def werte(name, c, einheit, zusatz, datum):
 
 
 STIMMUNG = ("ARKK", "ARKK.US", "€", "Fonds von Cathie Wood")
+VIX = "^VIX"                                    # Skala im Kopf der Seite
 
 
 def markt(df, name, einheit):
@@ -179,7 +181,7 @@ def lauf():
         print(f"Euro Stoxx 50 nicht geladen: {e.__class__.__name__} {e}")
         europa = []
     asien = [(t.split(":")[0], t.split(":")[1].replace("-", " "), g) for g, z in ASIEN.items() for t in z.split()]
-    data.vorladen([g[1] for g in GLOBAL] + [g[1] for g in ROHSTOFFE] + ["EURUSD=X", STIMMUNG[1], *DEVISEN.values()]
+    data.vorladen([g[1] for g in GLOBAL] + [g[1] for g in ROHSTOFFE] + ["EURUSD=X", STIMMUNG[1], VIX, *DEVISEN.values()]
                   + [u["symbol"] for u in uni] + [x[0] for x in europa + asien])
     welt, rohstoffe, maerkte = [], [], {}
     for name, sym, einheit, zusatz in GLOBAL:
@@ -221,6 +223,9 @@ def lauf():
         lang_schreiben(sym, df)
         stimmung = {**werte(name, df["close"], einheit, zusatz, df.index[-1].date()), "id": sym,
                     "sma50": maerkte[sym]["sma50"]}
+    df = reihe(VIX)
+    if df is not None:
+        kopf.vix(float(df["close"].iloc[-1]), df.index[-1].date())
 
     karten = {i: [] for i in INDIZES}
     for u in uni:

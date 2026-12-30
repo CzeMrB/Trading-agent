@@ -1,5 +1,9 @@
 import datetime as dt
+import json
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 from agent import stimmung
 
@@ -24,6 +28,17 @@ class Stimmung(unittest.TestCase):
     def test_verlauf_bleibt_kurz(self):
         tage = [[(dt.date(2025, 1, 1) + dt.timedelta(days=i)).isoformat(), {"DE": 50}] for i in range(400)]
         self.assertEqual(len(stimmung.fortschreiben(tage, {"DE": 50}, zeit("2026-12-30 18:12"))["tage"]), stimmung.TAGE)
+
+    def test_vix_ueberlebt_den_naechsten_scan(self):
+        lage = [{"region": "DE", "regime": {"score": 79}}, {"region": "EURO", "regime": {"score": 10}, "nur_watchlist": True}]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(stimmung, "PFAD", os.path.join(d, "stimmung.json")):
+            stimmung.vix(15.4, "2026-12-30")                    # ohne Datei passiert nichts
+            self.assertFalse(os.path.exists(stimmung.PFAD))
+            stimmung.schreiben(lage)
+            stimmung.vix(15.432, dt.date(2026, 12, 30))
+            stimmung.schreiben(lage)
+            s = json.load(open(stimmung.PFAD))
+        self.assertEqual((s["vix"], s["wert"], s["teile"]), ([15.43, "2026-12-30"], 79, {"DE": 79}))
 
 
 if __name__ == "__main__":

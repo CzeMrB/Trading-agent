@@ -35,6 +35,11 @@ class Live(unittest.TestCase):
         self.assertEqual(live.eintrag(df, tag, 1.1), [100.0, 0.1])
         self.assertIsNone(live.eintrag(df, dt.date(2026, 12, 31)))   # Feiertag: kein neuer Kurs
 
+    def test_vix_darf_stark_springen(self):
+        self.assertEqual(live.vix(kerzen(["2026-12-29", "2026-12-30"], [16.0, 40.0])), [40.0, 1.5, "2026-12-30"])
+        self.assertIsNone(live.vix(kerzen(["2026-12-29", "2026-12-30"], [16.0, 0.0])))
+        self.assertIsNone(live.vix(None))
+
     def test_gleicher_wert_unter_zwei_kuerzeln(self):
         with mock.patch.object(live.data, "_yahoo_paket", lambda ys, **kw: {y: y for y in ys}), \
                 mock.patch.object(live.time, "sleep"):
@@ -92,6 +97,7 @@ class Live(unittest.TestCase):
             neu = json.load(open(pfad))
         self.assertEqual(neu["US"], alt["US"])
         self.assertEqual(neu["EU"]["k"]["ALV.XETRA"], [101.0, 0.01])
+        self.assertEqual(neu["WELT"]["k"]["^VIX"], [101.0, 0.01, "2026-12-30"])
         self.assertFalse(any(live.markt(s) != "EU" for s in neu["EU"]["k"]))
 
 

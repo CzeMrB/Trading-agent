@@ -58,6 +58,14 @@ def welt(kurse, fx, bisher):
     return out
 
 
+def vix(df):
+    """[Stand, Änderung, Handelstag]. Ohne Abgleich mit dem Tageslauf, denn der VIX kann sich an einem Tag verdoppeln."""
+    if df is None or len(df) < 2:
+        return None
+    a, b = (float(x) for x in df["close"].iloc[-2:])
+    return [round(b, 2), round(b / a - 1, 4), str(df.index[-1].date())] if 5 < b < 150 else None
+
+
 def holen(symbole):
     out = {}
     namen = {}                                  # SAP.XETRA (DAX) und SAP.DE (Euro Stoxx) sind bei Yahoo derselbe Wert
@@ -106,8 +114,8 @@ def lauf(pfad="live.json", jetzt=None):
     aktien = {a["s"] for l in seite["karten"].values() for a in l} | set(json.load(open("docs/kurse.json", encoding="utf-8")))
     symbole = sorted(s for s in aktien if markt(s) in maerkte)
     global_ = [g[1] for g in start.GLOBAL] + [r[1] for r in start.ROHSTOFFE]
-    kurse = holen(symbole + global_ + ["EURUSD=X"])
-    nachholen(global_ + ["EURUSD=X"], kurse)
+    kurse = holen(symbole + global_ + [start.VIX, "EURUSD=X"])
+    nachholen(global_ + [start.VIX, "EURUSD=X"], kurse)
     fx = kurse.pop("EURUSD=X", None)
     usd = None if fx is None else float(fx["close"].iloc[-1])
     for name, tag in maerkte.items():
@@ -125,6 +133,10 @@ def lauf(pfad="live.json", jetzt=None):
             stand[name] = {"zeit": jetzt.strftime("%Y-%m-%dT%H:%M:%SZ"), "tag": str(tag), "k": werte}
     werte = welt(kurse, fx, {w["id"]: w["kurs"] for w in seite["welt"] + seite["rohstoffe"]})
     print(f"Welt: {len(werte)} von {len(global_)} Werten, ohne: {' '.join(s for s in global_ if s not in werte) or '–'}")
+    angst = vix(kurse.get(start.VIX))
+    print(f"VIX: {angst or 'kein Kurs'}")
+    if angst:
+        werte[start.VIX] = angst
     if werte:
         stand["WELT"] = {"zeit": jetzt.strftime("%Y-%m-%dT%H:%M:%SZ"), "k": werte}
     json.dump(stand, open(pfad, "w", encoding="utf-8"), separators=(",", ":"), allow_nan=False)

@@ -33,11 +33,22 @@ aktiv(seite);farben();
 const BAER='<path d="M10 66C10 50 20 38 36 32C54 26 74 28 92 29C104 25 116 19 128 19C137 19 144 22 150 26C151 20 155 17 159 18C163 19 165 23 165 28C172 31 177 36 181 41C186 43 192 45 194 49C195 53 192 57 187 58C181 60 174 63 167 64C161 67 156 71 152 77C150 86 151 95 153 104L156 115C160 117 163 120 163 126H139C137 118 135 109 132 100C129 105 127 109 127 113L128 117C131 119 133 122 133 126H112C110 116 108 106 105 96C95 99 84 99 75 96C74 101 75 106 77 111L79 116C83 118 85 121 85 126H61C59 119 57 112 54 105C51 108 50 111 50 115C53 118 55 121 55 126H31C31 118 30 109 25 101C16 93 10 81 10 66Z"/><path class="ritz" d="M120 34C114 46 116 62 124 74M44 48C36 60 38 76 50 88M150 40C146 48 146 56 150 62"/>';
 const BULLE='<path d="M17 39C24 33 36 33 48 35C66 38 84 36 98 28C108 21 118 15 129 16C140 17 148 24 155 31C157 26 160 23 165 22C173 21 180 16 183 7C188 18 184 29 173 33C177 38 180 45 183 53C186 59 190 64 189 70C188 76 181 79 175 77C169 74 163 72 158 70C155 77 152 84 148 90C147 97 148 104 148 111L152 122L152 126H139L137 113C136 106 134 100 131 95C128 100 127 106 127 112L129 122V126H116L115 112C114 104 113 98 110 93C98 97 86 96 74 91C71 96 70 100 71 105L75 114L77 126H65L61 113C58 108 56 104 55 99C52 103 49 106 48 109L50 119L52 126H40L36 111C35 107 35 104 34 100C27 92 20 82 18 70C16 60 15 50 16 45C11 51 10 60 10 70C10 78 9 86 5 93C2 86 3 79 5 72C6 60 8 46 17 39Z"/><path class="ritz" d="M112 30C108 42 110 56 118 68M126 88C120 82 116 76 114 70M40 48C36 58 38 72 48 82M157 44C154 50 154 57 158 63"/>';
 function tiere(v,klein){const bu=v>=60,ba=v<40,t=(d,x,s,links,blass)=>`<g${blass?' class="blass"':''} transform="translate(${x} ${-126*s}) scale(${links?-s:s} ${s})">${d}</g>`;
- const [b,h,f]=klein?[74,34,bu?t(BULLE,27,.28,1):ba?t(BAER,-28,.28):t(BAER,-32,.16)+t(BULLE,32,.16,1)]:[292,66,t(BAER,-142,.5,0,bu)+t(BULLE,142,.5,1,ba)+`<circle cx="${((v-50)*.68).toFixed(1)}" cy="-8" r="5"/>`];
- return `<svg viewBox="${-b/2} ${-h} ${b} ${h}" width="${b}" height="${h}" aria-hidden="true">${f}</svg>`}
-hole('stimmung.json').then(s=>{if(!s||s.wert==null)return;const el=$('.stimmung'),n={DE:'Deutschland',US:'USA'},wort=s.wert>=60?'Bulle':s.wert<40?'Bär':'Gemischt';
- el.innerHTML=`<span class="gross">${tiere(s.wert)}</span><span class="mini">${tiere(s.wert,true)}</span><em>${wort}</em>`;
- el.title=`Stimmung: ${wort}, ${s.wert} von 100. Marktlage ${Object.entries(s.teile).map(([k,v])=>`${n[k]||k} ${v}`).join(', ')}.${s.woche==null?'':` Vor einer Woche ${s.woche} von 100.`}`;el.setAttribute('aria-label',el.title)});
+ return !klein?t(BAER,-142,.5,0,bu)+t(BULLE,142,.5,1,ba)+`<circle cx="${((v-50)*.68).toFixed(1)}" cy="-8" r="5"/>`:bu?t(BULLE,27,.28,1):ba?t(BAER,-28,.28):t(BAER,-32,.16)+t(BULLE,32,.16,1)}
+const bild=(x,b,h,f)=>`<svg viewBox="${x} ${-h} ${b} ${h}" width="${b}" height="${h}" aria-hidden="true">${f}</svg>`;
+/* VIX als Skala, auf der die Tiere stehen. Links Panik unter dem Bären, rechts ruhig unter dem Bullen. */
+const VIX=[['ruhig',20],['nervös',30],['Angst',40],['Panik',1/0]],vixWort=v=>VIX.find(x=>v<x[1])[0];
+function skala(v){const x=a=>(135-(Math.max(10,Math.min(50,a))-10)*6.75).toFixed(1);let t='';
+ for(let a=10;a<=50;a++)t+=`<path d="M${x(a)} 0V${a%10?a%5?-3.5:-6:-9}" stroke-width="${a%10?.8:1.3}"/>`;
+ return `<path class="rand" d="M-142 0V-25Q-142 -29 -138 -29H138Q142 -29 142 -25V0"/><g class="striche">${t}</g>${VIX.map(([n],i)=>`<text x="${x(15+10*i)}" y="-15"${n===vixWort(v)?'':' class="grau"'}>${n}</text>`).join('')}<path class="zeiger" d="M${x(v)-4.5} 0L${x(v)} -13L${+x(v)+4.5} 0Z"/><text x="-150" y="-6" class="vor">VIX</text><text x="150" y="-6" class="nach">${nf(v,1)}</text>`}
+/* Zeichnet Tiere und Skala, auch nach jedem Zwischenstand (live.js). Der gilt nur, wenn er neuer ist als der Tageslauf. Ohne VIX stehen die Tiere direkt auf der Linie. */
+let SM=null;const mitSkala=matchMedia('(min-width:1000px)');
+function stimmungZeichnen(){const s=SM;if(!s||s.wert==null)return;const el=$('.stimmung'),n={DE:'Deutschland',US:'USA'},wort=s.wert>=60?'Bulle':s.wert<40?'Bär':'Gemischt',[vk,vt0]=s.vix||[null,''],lj=window.kursJetzt&&kursJetzt('^VIX',vt0),l=lj&&(lj[2]>vt0||lj[3]>s.stand.replace(' ','T'))?lj:null,v=l?l[0]:vk;
+ el.innerHTML=`<span class="gross">${v!=null&&mitSkala.matches?bild(-190,380,98,`<g transform="translate(0 -30) scale(.97)">${tiere(s.wert)}</g>`+skala(v)):bild(-146,292,66,tiere(s.wert))}</span><span class="mini">${bild(-37,74,34,tiere(s.wert,true))}</span><em>${wort}</em>`;
+ const vt=v==null?'':`VIX ${nf(v,1)}, ${vixWort(v)}, Stand ${l?uhr(l[3])+'.':kurz(vt0)}`;
+ el.title=`Stimmung: ${wort}, ${s.wert} von 100. Marktlage ${Object.entries(s.teile).map(([k,v])=>`${n[k]||k} ${v}`).join(', ')}.${s.woche==null?'':` Vor einer Woche ${s.woche} von 100.`} ${vt}`.trim();el.setAttribute('aria-label',el.title);
+ const h=$('.vix');if(h){h.hidden=v==null;h.innerHTML=v==null?'':bild(-179,364,31,skala(v)+'<path class="rand" d="M-142 0H142"/>');h.title=vt;h.setAttribute('role','img');h.setAttribute('aria-label',vt)}}
+mitSkala.addEventListener('change',stimmungZeichnen);document.addEventListener('DOMContentLoaded',stimmungZeichnen);
+hole('stimmung.json').then(s=>{SM=s;stimmungZeichnen()});
 
 /* Kleine Kurslinie mit Punkt am letzten Wert, bei Bedarf mit gestricheltem Startwert */
 function linie(cv,werte,start){const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||werte.length<2)return;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);

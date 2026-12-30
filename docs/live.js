@@ -5,7 +5,7 @@ const liveUrl=(host,pfad)=>{const n=/^([^.]+)\.github\.io$/.exec(host),r=pfad.sp
 const LIVE_URL=typeof location==='undefined'?null:liveUrl(location.hostname,location.pathname);
 let LV=null,LVZ='';                     // LVZ: Start des letzten Tageslaufs, ältere Zwischenstände zählen nicht
 async function liveHolen(zeit){LVZ=zeit||'';if(!LIVE_URL)return false;const z=await fetch(LIVE_URL+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
- if(!z)return false;const neu=JSON.stringify(z)!==JSON.stringify(LV);LV=z;return neu}
+ if(!z)return false;const neu=JSON.stringify(z)!==JSON.stringify(LV);LV=z;if(neu&&window.stimmungZeichnen)stimmungZeichnen();return neu}
 /* [Kurs, Änderung zum Vortag, Handelstag, Abrufzeit] oder null */
 function kursJetzt(s,ab=''){for(const m of ['EU','US','WELT']){const b=LV&&LV[m],k=b&&b.zeit>LVZ&&b.k[s];if(k){const tag=k[2]||b.tag;return tag>=ab?[k[0],k[1],tag,b.zeit]:null}}return null}
 /* Autodepot: offene Trades vom letzten Schlusskurs auf den Zwischenstand umrechnen */
