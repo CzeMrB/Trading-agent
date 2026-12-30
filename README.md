@@ -32,6 +32,11 @@ Das Papierdepot wurde am 29.12.2026 neu gestartet. Die Trades nach den alten Reg
 - Secret `SEC_CONTACT` (E-Mail-Adresse) anlegen, dann Workflow mit Modus `fonds` starten. Danach läuft er nach jeder 13F-Frist selbst.
 - Fondsliste in `agent/fonds.csv`, Ergebnis in `docs/fonds.json`, Seite `docs/fonds.html`. Ändert keine Signale.
 
+## News, Zusatzansicht
+- `agent/news.py` holt mehrmals täglich Schlagzeilen (Workflow „news“), Ergebnis in `docs/news.json`, Seite `docs/news.html`. Ändert keine Signale.
+- Gezeigt werden nur Überschrift, Quelle und Link. Axios, Reuters, Bloomberg, finanzen.net, Seeking Alpha und Der Standard stehen nur als Link da, weil ihre Feeds gesperrt, eingestellt oder nur privat nutzbar sind.
+- Insiderkäufe kommen aus den Form-4-Meldungen der SEC und brauchen das Secret `SEC_CONTACT`.
+
 ## Dateien
 - `data/journal.csv` Journal aller Alerts, `data/state.json` Sperrfristen
 - `docs/index.html` Handy-Seite, `docs/data.json` und `docs/backtest.json` ihre Daten
