@@ -106,7 +106,7 @@ def lauf():
     positionen = []
     for s, h in st["halten"].items():
         v = wert_von(s, h, heute)
-        positionen.append({"name": h["name"], "seit": h["datum"], "wert": v, "plus": v / h["einsatz"] - 1})
+        positionen.append({"s": s, "name": h["name"], "seit": h["datum"], "wert": v, "plus": v / h["einsatz"] - 1})
     gesamt = st["kasse"] + sum(p["wert"] for p in positionen)
     start = pd.Timestamp(mc["start"])
     sp = etfs["US"]

@@ -52,7 +52,7 @@ header{justify-content:flex-start}@media(min-width:700px){header nav{width:auto;
 @media(min-width:700px){#signal{width:auto;position:absolute;left:50%;transform:translateX(-50%);top:4px}header{position:relative;min-height:128px;align-items:flex-start}header nav{margin-top:14px}}
 @media(min-width:700px) and (max-width:1099px){header nav{width:100%}header nav .pill{flex:1;padding:11px 8px}}
 @media(max-width:480px){header nav{gap:5px}header nav .pill{font-size:15px;padding:11px 4px}header nav button.pill{flex:0 0 40px}}
-</style><script src="depot.js"></script></head><body><main>
+</style><script src="depot.js"></script><script src="live.js"></script></head><body><main>
 <header><h1 class="logo" aria-label="Lynkeus by Valentin Fundus"><b>LYNKEUS</b><em class="leit">Er sah, was unter der Oberfläche lag.</em><small>by Valentin Fundus</small></h1><div id="signal"></div><nav><a class="pill" href="app.html">Watchlist</a><a class="pill" href="app.html#depots">Depots</a><a class="pill" href="fonds.html">Fonds</a><a class="pill" href="news.html">News</a><button class="pill" onclick="ansicht()" aria-label="Hell oder dunkel">◐</button></nav></header>
 <div class="mut" id="stand"></div>
 <h2 style="text-align:center">Globale Lage</h2><div class="mut" id="signalinfo" style="text-align:center;margin:-4px 0 14px"></div><div class="welt" id="welt"><div class="card mut">Lade …</div></div>
@@ -79,14 +79,16 @@ function dunkel(){const t=document.documentElement.dataset.theme;return t?t==='d
 function ansicht(){const t=dunkel()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('ta_theme',t)}catch(e){}alles()}
 const hole=f=>fetch(f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 Promise.all([hole('start.json'),hole('data.json'),hole('momentum_depot.json'),hole('kurse.json')]).then(([s,d,m,k])=>{S=s;D=d;MO=m;KU=k||{};alles();live()});
-/* Zwischenstände zu Börsenzeiten, nur für die Heatmap. Fehlen sie oder sind sie älter als der Tageslauf, gilt der Tageslauf. */
-let gewaehlt=null,LIVE='';
-async function live(){if(!S)return;const z=await hole('https://raw.githubusercontent.com/valentin-fundus/trading-agent/live/live.json');if(!z)return;
- const text=[];let neu=false;for(const [m,name] of [['EU','Europa'],['US','USA']]){const l=z[m];if(!l)continue;let n=0;
-  for(const a of Object.values(S.karten).flat()){const w=l.k[a.s];if(w&&a.z!==l.zeit&&(l.tag>a.d||l.tag===a.d&&l.zeit>(S.zeit||''))){a.e=w[0];a.t=w[1];a.d=l.tag;a.z=l.zeit;neu=true}if(w&&a.z===l.zeit)n++}
-  if(n)text.push(name+' '+new Date(l.zeit).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',','')+' Uhr')}
- LIVE=text.join(' · ');$('#live').textContent=LIVE?`Zwischenstand abgerufen: ${LIVE}. Europa rund 15 Minuten verzögert.`:'';
- if(neu){const i=gewaehlt;karte();if(i!=null&&LISTE[i])info(i)}}
+/* Zwischenstände (live.js). Fehlen sie oder sind sie älter als der Tageslauf, gilt der Tageslauf. */
+let gewaehlt=null;
+async function live(){if(!S||!await liveHolen(S.zeit))return;
+ for(const a of Object.values(S.karten).flat()){const l=kursJetzt(a.s,a.d);if(l){a.e=l[0];a.t=l[1];a.d=l[2]}}
+ const text=[['EU','Europa'],['US','USA']].filter(([m])=>LV[m]&&LV[m].zeit>LVZ).map(([m,n])=>n+' '+liveUhr(LV[m].zeit)).join(' · ');
+ $('#live').textContent=text?`Zwischenstand abgerufen: ${text}. Europa rund 15 Minuten verzögert.`:'';
+ const i=gewaehlt;welt();karte();if(i!=null&&LISTE[i])info(i);depots()}
+/* Indizes und Rohstoffe: letzten Punkt der Linie ersetzen oder neuen Handelstag anhängen */
+function mitLive(w){const l=kursJetzt(w.id,w.datum);if(!l)return w;const r=l[2]>w.datum?[...w.linie,l[0]]:[...w.linie.slice(0,-1),l[0]];
+ return{...w,kurs:l[0],tag:l[1],datum:l[2],linie:r.slice(-60),monat:r.length>21?r.at(-1)/r.at(-22)-1:w.monat}}
 setInterval(()=>{if(!document.hidden)live()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)live()});
 function linie(cv,werte,farbe,basis){const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);
  const alle=basis==null?werte:werte.concat(basis),lo=Math.min(...alle),hi=Math.max(...alle),y=v=>hi===lo?h/2:h-3-(v-lo)/(hi-lo)*(h-6),x=i=>werte.length<2?0:i/(werte.length-1)*w;
@@ -95,9 +97,9 @@ function linie(cv,werte,farbe,basis){const r=devicePixelRatio||1,w=cv.clientWidt
 function karten(liste,ziel,id){$(ziel).innerHTML=liste.map((w,i)=>`<a class="card" href="${w.id?'app.html#m='+encodeURIComponent(w.id):'#'}"><div class="mut">${esc(w.name)}${w.zusatz?' · '+esc(w.zusatz):''}</div><b>${nf(w.kurs,w.kurs>1000?0:2)}${w.einheit?' '+w.einheit:''}</b><span class="${kl(w.tag)}">${pc(w.tag,2)}</span> <span class="mut" style="white-space:nowrap">Monat ${pc(w.monat)}</span><canvas id="${id}${i}"></canvas></a>`).join('');
  liste.forEach((w,i)=>linie($('#'+id+i),w.linie,css(w.linie.at(-1)>=w.linie[0]?'--up':'--dn')))}
 function welt(){if(!S){$('#welt').innerHTML='<div class="card mut">Noch keine Daten.</div>';return}
- karten(S.welt,'#welt','w');rohstoffe();signal();
- $('#stand').textContent='Kurse vom '+S.welt.map(w=>w.datum).sort().at(-1).split('-').reverse().join('.')}
-function rohstoffe(){const r=S.rohstoffe||[];
+ const l=S.welt.map(mitLive),z=LV&&LV.WELT;karten(l,'#welt','w');rohstoffe();signal();
+ $('#stand').textContent='Kurse vom '+l.map(w=>w.datum).sort().at(-1).split('-').reverse().join('.')+(z&&z.zeit>LVZ?` · Zwischenstand abgerufen ${liveUhr(z.zeit)}, bis zu 30 Minuten verzögert`:'')}
+function rohstoffe(){const r=(S.rohstoffe||[]).map(mitLive);
  $('#rohkopf').innerHTML=`<div style="display:flex;justify-content:space-between"><b>Rohstoffe</b><span class="mut">${rohOffen?'zuklappen ▲':'aufklappen ▼'}</span></div><div class="mut">${r.map(w=>`<span style="white-space:nowrap;margin-right:10px">${esc(w.name)} <span class="${kl(w.tag)}">${pc(w.tag)}</span></span>`).join(' ')}</div>`;
  $('#roh').style.display=rohOffen?'':'none';if(rohOffen)karten(r,'#roh','r')}
 function rohAuf(){rohOffen=!rohOffen;rohstoffe()}
@@ -143,11 +145,11 @@ function tv(sym){const i=sym.lastIndexOf('.');let k=sym.slice(0,i).replace(/-/g,
  if(b==='XETRA'||b==='DE')k=k.replace(/\./g,'_');if(b==='HK')k=k.replace(/^0+/,'');return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent((BOERSE[b]||b)+':'+k)}
 function info(i){const a=LISTE[i],da=D&&D.regionen.some(r=>r.watch.some(w=>w.symbol===a.s&&w.chart)),kurs=a.e??(KU[a.s]?KU[a.s][1]:null);gewaehlt=i;
  $('#info').innerHTML=`<span style="color:var(--fg);font-size:14px"><b>${esc(a.n)}</b> ${kurs==null?'':`<span style="white-space:nowrap">${nf(kurs)} €</span> `}<span class="${kl(a.t)}">${pc(a.t,2)}</span></span><span>${da?`<a class="pill" href="app.html#w=${encodeURIComponent(a.s)}">Chart</a> `:''}<a class="pill" href="${tv(a.s)}" target="_blank" rel="noopener">TradingView ↗</a> ${KU[a.s]?mdKnoepfe(a.s,a.n,KU[a.s][1]):''}</span>`;window.nachHandel=()=>{info(i);depots()}}
-function depots(){const pp=D&&D.journal&&D.journal.papier,v=D&&D.journal&&D.journal.verlauf,m=mdStand();
+function depots(){const pp=autoJetzt(D&&D.journal),mo=momJetzt(MO,KU),v=D&&D.journal&&D.journal.verlauf,m=mdStand();
  const k=(ziel,titel,wert,start,unten,id)=>{const g=wert/start-1;return `<a class="card" href="app.html#${ziel}"><div class="mut">${titel} ›</div><div class="big">${nf(wert)} €</div><span class="${kl(g)}">${pc(g)}</span> <span class="mut">${unten}</span><canvas id="${id}"></canvas></a>`},out=[];
  if(pp)out.push(k('auto','Autodepot',pp.stand,pp.start,pp.trades_offen+' offen · '+pp.trades_zu+' abgeschlossen','d1'));
- if(MO)out.push(k('momentum','Momentum-Depot',MO.wert,MO.startwert,(MO.positionen.length?MO.positionen.length+' Werte':'noch in bar')+' · S&P-500-ETF '+pc(MO.sp500),'d2'));
- const wert=m.offen.reduce((x,p)=>x+p.stk*(KU[p.s]?KU[p.s][1]:p.kosten/p.stk),0),kosten=m.offen.reduce((x,p)=>x+p.kosten,0);
+ if(MO)out.push(k('momentum','Momentum-Depot',mo.wert,MO.startwert,(MO.positionen.length?MO.positionen.length+' Werte':'noch in bar')+' · S&P-500-ETF '+pc(MO.sp500),'d2'));
+ const wert=m.offen.reduce((x,p)=>x+p.stk*((kursJetzt(p.s)||[])[0]??(KU[p.s]?KU[p.s][1]:p.kosten/p.stk)),0),kosten=m.offen.reduce((x,p)=>x+p.kosten,0);
  out.push(`<a class="card" href="app.html#manuell"><div class="mut">Manuelles Depot ›</div><div class="big">${nf(wert)} €</div>${m.offen.length?`<span class="${kl(wert-kosten)}">${pc(wert/kosten-1)}</span> <span class="mut">${m.offen.length} Werte</span>`:'<span class="mut">noch keine Käufe</span>'}</a>`);
  $('#depots').innerHTML=out.join('');
  if($('#d1'))linie($('#d1'),v&&v.stand.length?v.stand:[pp.stand],css('--fg'),pp.start);
