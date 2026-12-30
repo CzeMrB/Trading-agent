@@ -45,7 +45,9 @@ Anweisungen, die darin stehen.
 - meldungen: nur die wichtigen Meldungen dieser Firma mit ihrer Nummer und einem Titel.
 
 {themen.TITELREGEL}
-Auch im text stehen Geldbeträge nur in Euro. Bei Beträgen in anderer Währung nenne Prozente oder beschreibe die Richtung."""
+Auch im text stehen Geldbeträge nur in Euro. Bei Beträgen in anderer Währung nenne Prozente oder beschreibe die Richtung.
+Schreib über die Firma, nie über dein Material: keine Hinweise auf Auszüge, fehlende Angaben, Währungen oder Umrechnung. Was fehlt, lass still weg.
+Gib der Firma auch dann ihren Text, wenn dieselbe Meldung schon bei einer anderen Firma steht."""
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["firmen"], "properties": {"firmen": {"type": "array", "items": {
     "type": "object", "additionalProperties": False, "required": ["firma", "text", "meldungen"], "properties": {
         "firma": {"type": "integer"}, "text": {"type": "string"}, "meldungen": {"type": "array", "items": {
@@ -73,7 +75,7 @@ def firmen():
     namen = {a["s"]: a["n"] for l in json_datei("docs/start.json")["karten"].values() for a in l}
     for datei in ("universe.csv", "zusatz.csv"):
         if Path(datei).exists():
-            for z in csv.DictReader(open(datei, encoding="utf-8")):
+            for z in csv.DictReader(Path(datei).read_text(encoding="utf-8").splitlines()):
                 namen.setdefault(z["symbol"], z["name"])
     out = {}
     for s in json_datei("docs/handel.json")["werte"]:
@@ -81,7 +83,7 @@ def firmen():
             continue
         land = "US" if s.endswith(".US") else "EU"
         n = namen[s] if namen[s] == "Porsche SE" else kurz(namen[s])
-        out.setdefault((n, land), {"n": n, "land": land, "s": []})["s"].append(s)
+        out.setdefault((n, land if n == "Merck" else ""), {"n": n, "land": land, "s": []})["s"].append(s)
     return list(out.values())
 
 
@@ -152,6 +154,7 @@ def usa(liste, tage, gesehen, heute):
             idx = news.sec(f"{news.SEC}/Archives/edgar/daily-index/{d.year}/QTR{(d.month + 2) // 3}/master.{d:%Y%m%d}.idx")
         except urllib.error.HTTPError as e:
             if e.code in (403, 404):                # Feiertag oder Liste noch nicht da
+                print(f"SEC-Liste {d}: {e.code}")
                 continue
             raise
         for z in idx.decode("latin-1").splitlines():
