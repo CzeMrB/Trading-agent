@@ -39,7 +39,7 @@ const TEXT={wissen:'Fachleute mit eigener Analyse. Manche Artikel sind nur für 
 labore:'Direkt von den Laboren, also ihre eigene Darstellung.',
 newsletter:'Die neueste Ausgabe.',
 insider:'Vorstände und Verwaltungsräte, die Aktien der eigenen Firma an der Börse gekauft haben. US-Werte aus deinen Indizes, letzte 30 Tage, ab 25.000 €, umgerechnet zum aktuellen EZB-Kurs. Keine Signale.'};
-const meldung=m=>`<div class="m">${a(m.u,esc(m.t))}<div class="mut">${esc(m.q)} · ${her(m.z)}${m.auch?' · auch bei '+m.auch.map(x=>a(x.u,esc(x.q))).join(', '):''}</div></div>`;
+const meldung=m=>`<div class="m">${a(m.u,esc(m.t))}<div class="mut">${esc(m.q)} · ${her(m.z)}${m.auch&&m.auch.length?' · auch bei '+m.auch.map(x=>a(x.u,esc(x.q))).join(', '):''}</div></div>`;
 const kauf=k=>`<div class="m">${a(k.u,`${esc(k.firma)} <span class="up">${zahl(k.eur)} €</span>`)}<div class="mut">${esc(k.wer)}${k.rolle?', '+esc(k.rolle):''} · ${zahl(k.stueck)} Aktien · ${tag(k.d)}</div></div>`;
 const thema=m=>`<div class="m">${a(m.u,`${esc(m.t)} <span class="mut" style="font-weight:400">– ${esc(m.q)}</span>`)}${m.auch&&m.auch.length?`<div class="mut">auch bei ${m.auch.map(x=>a(x.u,esc(x.q))).join(', ')}</div>`:''}</div>`;
 const themenText=t=>`Vom ${tag(t.tag)}, jeden Morgen neu. ${t.ki?'Auswahl und Titel stammen von einer KI, es gilt der verlinkte Artikel.':'Automatisch nach festen Regeln ausgewählt, Titel im Original.'}`;
