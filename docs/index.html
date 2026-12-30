@@ -60,7 +60,8 @@ header{justify-content:flex-start}@media(min-width:700px){header nav{width:auto;
 <h2>Rohstoffe · in Euro</h2><div class="card tipp" id="rohkopf" onclick="rohAuf()"></div><div class="welt" id="roh" style="display:none;margin-top:10px"></div>
 <h2>Heatmap · heute</h2><div class="reihe" id="wahl"></div><div class="reihe" id="teil"></div><div id="pfad" style="margin-bottom:8px"></div><div id="map"></div>
 <div id="info" class="mut"></div>
-<div class="mut">Farbe: Änderung zum Vortag in Heimatwährung, voll ab ±3 %. Größe: Handelsumsatz der letzten 20 Tage, nicht Börsenwert. Branchenwert: einfacher Durchschnitt. Asien ist eine eigene Auswahl. Letzter Stand, nicht live.</div>
+<div id="live" class="mut"></div>
+<div class="mut">Farbe: Änderung zum Vortag in Heimatwährung, voll ab ±3 %. Größe: Handelsumsatz der letzten 20 Tage, nicht Börsenwert. Branchenwert: einfacher Durchschnitt. Asien ist eine eigene Auswahl. Zu Börsenzeiten kommen für Europa und die USA etwa alle 15 Minuten neue Kurse, sonst gilt der letzte Tagesstand.</div>
 <h2>Depots · ohne echtes Geld</h2><div class="zwei" id="depots"></div>
 <h2>Alerts</h2><div class="card" id="alerts"></div>
 </main>
@@ -77,7 +78,16 @@ try{const t=localStorage.getItem('ta_theme');if(t)document.documentElement.datas
 function dunkel(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
 function ansicht(){const t=dunkel()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('ta_theme',t)}catch(e){}alles()}
 const hole=f=>fetch(f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-Promise.all([hole('start.json'),hole('data.json'),hole('momentum_depot.json'),hole('kurse.json')]).then(([s,d,m,k])=>{S=s;D=d;MO=m;KU=k||{};alles()});
+Promise.all([hole('start.json'),hole('data.json'),hole('momentum_depot.json'),hole('kurse.json')]).then(([s,d,m,k])=>{S=s;D=d;MO=m;KU=k||{};alles();live()});
+/* Zwischenstände zu Börsenzeiten, nur für die Heatmap. Fehlen sie oder sind sie älter als der Tageslauf, gilt der Tageslauf. */
+let gewaehlt=null,LIVE='';
+async function live(){if(!S)return;const z=await hole('https://raw.githubusercontent.com/valentin-fundus/trading-agent/live/live.json');if(!z)return;
+ const text=[];let neu=false;for(const [m,name] of [['EU','Europa'],['US','USA']]){const l=z[m];if(!l)continue;let n=0;
+  for(const a of Object.values(S.karten).flat()){const w=l.k[a.s];if(w&&a.z!==l.zeit&&(l.tag>a.d||l.tag===a.d&&l.zeit>(S.zeit||''))){a.e=w[0];a.t=w[1];a.d=l.tag;a.z=l.zeit;neu=true}if(w&&a.z===l.zeit)n++}
+  if(n)text.push(name+' '+new Date(l.zeit).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',','')+' Uhr')}
+ LIVE=text.join(' · ');$('#live').textContent=LIVE?`Zwischenstand abgerufen: ${LIVE}. Europa rund 15 Minuten verzögert.`:'';
+ if(neu){const i=gewaehlt;karte();if(i!=null&&LISTE[i])info(i)}}
+setInterval(()=>{if(!document.hidden)live()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)live()});
 function linie(cv,werte,farbe,basis){const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);
  const alle=basis==null?werte:werte.concat(basis),lo=Math.min(...alle),hi=Math.max(...alle),y=v=>hi===lo?h/2:h-3-(v-lo)/(hi-lo)*(h-6),x=i=>werte.length<2?0:i/(werte.length-1)*w;
  if(basis!=null){g.strokeStyle=css('--line');g.setLineDash([4,4]);g.beginPath();g.moveTo(0,y(basis));g.lineTo(w,y(basis));g.stroke();g.setLineDash([])}
@@ -109,7 +119,7 @@ function farbe(t){const a=Math.min(1,Math.abs(t)/0.03),p=Math.round(dunkel()?62+
 let LISTE=[],offen=null,GRUPPEN=[];
 function kachel(x,y,w,h,t,titel,unter,klick,tip){const fs=Math.max(8,Math.min(18,w/(titel.length>6?titel.length*.62:4.6),h/2.8));
  return `<div class="f" onclick="${klick}" title="${esc(tip)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${farbe(t)};font-size:${fs}px">${w>24&&h>13?`<span>${esc(titel)}</span>`:''}${w>34&&h>28?`<small>${unter}</small>`:''}</div>`}
-function karte(){const m=$('#map');if(!S){m.innerHTML='';return}const da=n=>REGIONEN[n].filter(i=>S.karten[i]),namen=Object.keys(REGIONEN).filter(n=>da(n).length);if(!namen.includes(wahl))wahl=namen[0];
+function karte(){gewaehlt=null;const m=$('#map');if(!S){m.innerHTML='';return}const da=n=>REGIONEN[n].filter(i=>S.karten[i]),namen=Object.keys(REGIONEN).filter(n=>da(n).length);if(!namen.includes(wahl))wahl=namen[0];
  const idx=da(wahl),asien=wahl==='Asien',filter=asien?Object.keys(LAENDER):idx;if(!filter.includes(teil))teil='Alle';
  const knopf=(n,an,f)=>`<button class="pill ${an?'on':''}" onclick="${f}('${n}')">${n}</button>`;
  $('#wahl').innerHTML=namen.map(n=>knopf(n,n===wahl,'nimm')).join('');
@@ -131,7 +141,7 @@ function nimmIndex(n){teil=n;offen=null;try{localStorage.setItem('ta_index',n)}c
 const BOERSE={XETRA:'XETR',DE:'XETR',PA:'EURONEXT',AS:'EURONEXT',BR:'EURONEXT',LS:'EURONEXT',MI:'MIL',MC:'BME',HE:'OMXHEX',IR:'EURONEXT',T:'TSE',HK:'HKEX',KS:'KRX',TW:'TWSE',NS:'NSE'};
 function tv(sym){const i=sym.lastIndexOf('.');let k=sym.slice(0,i).replace(/-/g,'.'),b=sym.slice(i+1);if(b==='US')return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(k);
  if(b==='XETRA'||b==='DE')k=k.replace(/\./g,'_');if(b==='HK')k=k.replace(/^0+/,'');return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent((BOERSE[b]||b)+':'+k)}
-function info(i){const a=LISTE[i],da=D&&D.regionen.some(r=>r.watch.some(w=>w.symbol===a.s&&w.chart)),kurs=KU[a.s]?KU[a.s][1]:a.e;
+function info(i){const a=LISTE[i],da=D&&D.regionen.some(r=>r.watch.some(w=>w.symbol===a.s&&w.chart)),kurs=a.e??(KU[a.s]?KU[a.s][1]:null);gewaehlt=i;
  $('#info').innerHTML=`<span style="color:var(--fg);font-size:14px"><b>${esc(a.n)}</b> ${kurs==null?'':`<span style="white-space:nowrap">${nf(kurs)} €</span> `}<span class="${kl(a.t)}">${pc(a.t,2)}</span></span><span>${da?`<a class="pill" href="app.html#w=${encodeURIComponent(a.s)}">Chart</a> `:''}<a class="pill" href="${tv(a.s)}" target="_blank" rel="noopener">TradingView ↗</a> ${KU[a.s]?mdKnoepfe(a.s,a.n,KU[a.s][1]):''}</span>`;window.nachHandel=()=>{info(i);depots()}}
 function depots(){const pp=D&&D.journal&&D.journal.papier,v=D&&D.journal&&D.journal.verlauf,m=mdStand();
  const k=(ziel,titel,wert,start,unten,id)=>{const g=wert/start-1;return `<a class="card" href="app.html#${ziel}"><div class="mut">${titel} ›</div><div class="big">${nf(wert)} €</div><span class="${kl(g)}">${pc(g)}</span> <span class="mut">${unten}</span><canvas id="${id}"></canvas></a>`},out=[];

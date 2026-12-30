@@ -1,0 +1,38 @@
+name: live
+on:
+  schedule:
+    - cron: "4,19,34,49 7-21 * * 1-5"   # UTC; welche Börse offen ist, prüft agent/live.py
+  workflow_dispatch:
+  pull_request:                         # Probelauf ohne Speichern
+    paths: [agent/live.py, tests/test_live.py, .github/workflows/live.yml]
+permissions:
+  contents: write
+concurrency:
+  group: live-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: python -m unittest tests.test_live
+      - name: Kurse holen
+        run: |
+          git fetch -q origin live && git show FETCH_HEAD:live.json > live.json || rm -f live.json
+          python -m agent.live live.json
+          if [ -f live.json ]; then head -c 600 live.json; fi
+      - name: Auf Zweig live legen
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          [ -f live.json ] || exit 0
+          git config user.name "trading-agent"
+          git config user.email "agent@users.noreply.github.com"
+          blob=$(git hash-object -w live.json)
+          tree=$(printf '100644 blob %s\tlive.json\n' "$blob" | git mktree)
+          git push -f origin "$(git commit-tree "$tree" -m 'Zwischenstand der Kurse'):refs/heads/live"

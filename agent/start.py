@@ -155,6 +155,7 @@ def aktien_lang():
 
 
 def lauf():
+    zeit = pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ")     # die Seite vergleicht damit das Alter der Zwischenstände
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
     data.konfigurieren(cfg)
     uni = universe.laden()
@@ -245,7 +246,7 @@ def lauf():
         kurse[sym] = [name or sym, round(k, 2)]
     for datei, inhalt in (("docs/maerkte.json", maerkte), ("docs/kurse.json", kurse)):
         json.dump(inhalt, open(datei, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-    json.dump({"stimmung": stimmung, "welt": welt, "rohstoffe": rohstoffe, "karten": {k: v for k, v in karten.items() if v}},
+    json.dump({"zeit": zeit, "stimmung": stimmung, "welt": welt, "rohstoffe": rohstoffe, "karten": {k: v for k, v in karten.items() if v}},
               open("docs/start.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("Startseite: " + ", ".join(f"{k} {len(v)}" for k, v in karten.items())
           + f", {len(welt)} globale Werte, {len(rohstoffe)} Rohstoffe")
