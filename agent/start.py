@@ -126,7 +126,7 @@ def werte(name, c, einheit, zusatz, datum):
             "datum": str(datum), "linie": [round(float(x), 3) for x in c.iloc[-60:]]}
 
 
-STIMMUNG = ("ARKK", "ARKK.US", "$", "Fonds von Cathie Wood")
+STIMMUNG = ("ARKK", "ARKK.US", "€", "Fonds von Cathie Wood")
 
 
 def markt(df, name, einheit):
@@ -214,8 +214,9 @@ def lauf():
         lang_schreiben(sym, df)
     stimmung = None
     df = reihe(STIMMUNG[1])
-    if df is not None:
+    if df is not None and kurs_usd is not None:
         name, sym, einheit, zusatz = STIMMUNG
+        df = rohstoff_eur(df, sym, kurs_usd)
         maerkte[sym] = markt(df, name, einheit)
         lang_schreiben(sym, df)
         stimmung = {**werte(name, df["close"], einheit, zusatz, df.index[-1].date()), "id": sym,

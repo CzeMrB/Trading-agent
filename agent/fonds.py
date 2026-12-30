@@ -3,7 +3,7 @@
 Zusatzansicht, ändert nichts an Signalen, Alerts oder Papierdepots. Die Daten sind bis zu 45 Tage alt.
 Braucht das Secret SEC_CONTACT (E-Mail-Adresse, verlangt die SEC). Schreibt docs/fonds.json.
 """
-import csv, json, os, re, sqlite3, sys, time, urllib.request
+import csv, io, json, os, re, sys, time, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 from pathlib import Path
@@ -13,6 +13,18 @@ ZIEL = Path("docs/fonds.json")
 TOP = 10
 # Papiere der eigenen Gruppe sind keine Anlageentscheidung und zählen nicht mit.
 EIGENE = {"Pershing Square": "PERSHING SQUARE"}
+EZB = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip"
+# Die SEC kürzt Firmennamen ab. Ausgeschrieben passen sie zu den Namen der App.
+KUERZEL = dict(k.split(":") for k in """HLDGS:HOLDINGS HLDG:HOLDING MATLS:MATERIALS FINL:FINANCIAL SVCS:SERVICES INTL:INTERNATIONAL
+    MGMT:MANAGEMENT SYS:SYSTEMS MTRS:MOTORS MFG:MANUFACTURING MANUFAC:MANUFACTURING RLTY:REALTY TR:TRUST CMNTYS:COMMUNITIES APT:APARTMENT
+    ELEC:ELECTRIC PWR:POWER PAC:PACIFIC SOUTHN:SOUTHERN GEN:GENERAL BK:BANK FGHT:FREIGHT COS:COMPANIES TECHN:TECHNOLOGIES
+    TECHNOLO:TECHNOLOGIES MKTS:MARKETS MNG:MINING INDS:INDUSTRIES AIRLS:AIRLINES RUBR:RUBBER PPTY:PROPERTY STR:STREET FDS:FUNDS FD:FUND""".split())
+ANDERS = {"SPACE EXPLORATION TECHNOLOGIES": "SPACEX", "UBER TECHNOLOGIES": "UBER", "CAPITAL ONE FINANCIAL": "CAPITAL ONE", "DISNEY WALT": "WALT DISNEY",
+          "SCHWAB CHARLES": "CHARLES SCHWAB", "BANK OF AMER": "BANK OF AMERICA", "ELI LILLY": "LILLY ELI", "MERCADOLIBRE": "MERCADO LIBRE",
+          "AIR PRODUCTS AND CHEMICALS I": "AIR PRODUCTS", "CASEYS GENERAL STORES": "CASEYS",
+          "MID AMER APARTMENT COMMUNITIES": "MID AMERICA APARTMENT COMMUNITIES"}
+RECHTSFORM = r"INC|CORP|COR|CORPORATION|INCORPORATED|CO|COMPANY|PLC|LTD|LIMITED|LP|L P|NV|N V|SA|S A|SAB DE CV|AG|SPA|HL|DEL|NEW|CL(ASS)? [ABC]"
+GROSS = {"UBS", "BCE", "API", "ATI", "ETF", "US", "USA"}
 
 
 def ohne_eigene(pos, fonds):
@@ -92,25 +104,76 @@ def meldung(filings):
     return in_dollar(pos)
 
 
+def ausschreiben(name):
+    return " ".join(KUERZEL.get(w, w) for w in re.sub(r"[^A-Z0-9& -]", " ", re.sub(r"['’.]", "", name.upper())).split())
+
+
 def norm(name):
-    weg = r"\b(INC|CORP|CORPORATION|CO|COMPANY|PLC|LTD|HOLDINGS?|GROUP|CLASS [ABC]|CL [ABC]|DEL|NEW|THE)\b"
-    return " ".join(re.sub(weg, " ", re.sub(r"[^A-Z0-9 ]", " ", name.upper())).split())
+    n = " ".join(re.sub(rf"\b({RECHTSFORM}|HOLDINGS?|GROUP|THE)\b", " ", re.sub("[&-]", " ", ausschreiben(name))).split())
+    n = re.sub(r"(?<=\w) COM$", "", n)      # AMAZON COM INC
+    return ANDERS.get(n, n)
 
 
-def bezeichnung(eintrag, *bestaende):
-    """Name, bei mehreren Gattungen desselben Emittenten (A/B-Aktien, ETFs) mit Gattung."""
+def app_namen():
+    """Normalform und Name aller Aktien der App, US-Werte zuerst."""
+    try:
+        kurse, namen = json.loads(Path("docs/kurse.json").read_text(encoding="utf-8")), {}
+    except (OSError, ValueError):
+        return {}
+    for _, (name, *_) in sorted(kurse.items(), key=lambda x: not x[0].endswith(".US")):
+        namen.setdefault(norm(name), re.sub(r" \(Class [A-C]\)$", "", name))
+    return namen
+
+
+def klarname(name, namen):
+    """Name wie in der App, sonst der SEC-Name ausgeschrieben, ohne Rechtsform und ohne Großbuchstaben."""
+    n = norm(name)
+    # Die SEC schneidet lange Namen ab, daher zählt auch ein langer gemeinsamer Anfang
+    app = namen.get(n) or next((v for k, v in namen.items() if min(len(k), len(n)) >= 14 and (k.startswith(n) or n.startswith(k))), None)
+    if app:
+        return app
+    kurz = re.sub(rf"( ({RECHTSFORM}|[IT]))+$", "", ausschreiben(name))
+    wort = lambda w: w if w in GROSS or not re.search("[AEIOUY]", w) else {"ISHARES": "iShares"}.get(w, w.capitalize())
+    return re.sub(r"[A-Z0-9]+", lambda m: wort(m[0]), kurz)
+
+
+def bezeichnung(eintrag, *bestaende, namen):
+    """Name, bei Anleihen, ETFs und mehreren Gattungen desselben Emittenten mit Zusatz."""
+    name, art = klarname(eintrag[0], namen), eintrag[3].upper()
+    if re.search(r"\b(NOTE|DEBT|BOND)", art):
+        return name + " (Anleihe)"
     mehrfach = any(sum(k[1] == "" and v[0] == eintrag[0] for k, v in b.items()) > 1 for b in bestaende)
-    return f"{eintrag[0]} ({eintrag[3]})" if mehrfach and eintrag[3] else eintrag[0]
+    if not art or not (mehrfach or re.search(r"iShares|\bETF\b|Exchange Traded|\bFunds?\b", name)):
+        return name
+    klasse = re.search(r"\bCL(?:ASS)? ([A-C])\b", art)
+    return f"{name} ({'Class ' + klasse[1] if klasse else 'Vorzugsaktie' if 'DEP SHS' in art else eintrag[3]})"
 
 
-def groesste(neu, watch=()):
+def eurusd(inhalt, tag):
+    """EZB-Referenzkurs, Dollar je Euro, am Tag oder am letzten Handelstag davor."""
+    with zipfile.ZipFile(io.BytesIO(inhalt)) as z:
+        zeilen = csv.DictReader(io.StringIO(z.read(z.namelist()[0]).decode("utf-8")), skipinitialspace=True)
+        kurse = {r["Date"]: float(r["USD"]) for r in zeilen if r["USD"] not in ("", "N/A") and r["Date"] <= tag}
+    return kurse[max(kurse)]
+
+
+def in_euro(f, kurs):
+    """Beträge eines Fonds zum Kurs am Quartalsende umrechnen."""
+    for x in [f, *f["top"]]:
+        for k in ("wert", "ohne_eigene"):
+            if k in x:
+                x[k] = round(x[k] / kurs)
+    return f
+
+
+def groesste(neu, watch=(), namen={}):
     summe = sum(v[2] for v in neu.values()) or 1
     top = sorted(neu.items(), key=lambda kv: -kv[1][2])[:TOP]
-    return [{"name": bezeichnung(v, neu), "option": k[1], "wert": v[2], "anteil": v[2] / summe,
+    return [{"name": bezeichnung(v, neu, namen=namen), "option": k[1], "wert": v[2], "anteil": v[2] / summe,
              "watch": norm(v[0]) in watch} for k, v in top]
 
 
-def aenderungen(alt, neu, watch=()):
+def aenderungen(alt, neu, watch=(), namen={}):
     """wirkung = gehandelte Stückzahl x Kurs, gemessen am Depot; reine Kursbewegung zählt nicht."""
     summe = {"alt": sum(v[2] for v in alt.values()) or 1, "neu": sum(v[2] for v in neu.values()) or 1}
     out = []
@@ -128,7 +191,7 @@ def aenderungen(alt, neu, watch=()):
             was = "aufgestockt" if d > 0 else "reduziert"
             wirkung = (n[1] - a[1]) * (n[2] / n[1]) / summe["neu"]
         watched = norm((n or a)[0]) in watch
-        out.append({"was": was, "name": bezeichnung(n or a, alt, neu), "option": k[1], "stueck": d,
+        out.append({"was": was, "name": bezeichnung(n or a, alt, neu, namen=namen), "option": k[1], "stueck": d,
                     "wirkung": wirkung, "anteil": n[2] / summe["neu"] if n else 0, "watch": watched})
     return sorted(out, key=lambda x: (not x["watch"], -abs(x["wirkung"])))
 
@@ -145,7 +208,7 @@ def watchliste():
     return {norm(n) for n in namen}
 
 
-def fonds_daten(f, watch):
+def fonds_daten(f, watch, app):
     je, namen = {}, {}
     for cik in map(int, f["cik"].split("+")):   # mehrere Melder, z. B. nach einem Wechsel der Gesellschaft
         sub = json.loads(get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))
@@ -168,19 +231,19 @@ def fonds_daten(f, watch):
     n = ohne_eigene(roh, f["name"])
     if len(n) < len(roh):
         out["ohne_eigene"] = sum(v[2] for v in roh.values()) - sum(v[2] for v in n.values())
-    out.update(positionen=len(n), wert=sum(v[2] for v in n.values()), top=groesste(n, watch))
+    out.update(positionen=len(n), wert=sum(v[2] for v in n.values()), top=groesste(n, watch, app))
     if alt not in je:
         return {**out, "hinweis": "Kein Vorquartal vorhanden, daher kein Vergleich.", "zeilen": []}
-    return {**out, "zeilen": aenderungen(ohne_eigene(meldung(je[alt]), f["name"]), n, watch)}
+    return {**out, "zeilen": aenderungen(ohne_eigene(meldung(je[alt]), f["name"]), n, watch, app)}
 
 
 def lauf():
     if not os.environ.get("SEC_CONTACT"):
         sys.exit("Secret SEC_CONTACT fehlt (E-Mail-Adresse), keine Fonds-Daten geladen.")
-    watch, fonds, fehler = watchliste(), [], []
+    watch, app, fonds, fehler = watchliste(), app_namen(), [], []
     for f in csv.DictReader(open(LISTE, encoding="utf-8"), delimiter=";"):
         try:
-            fonds.append(fonds_daten(f, watch))
+            fonds.append(fonds_daten(f, watch, app))
             if not fonds[-1]["aktuell"]:
                 print(f"::warning::{f['name']}: Stand {fonds[-1]['stand']}, erwartet {erwartet()}")
             print(f"{f['name']}: SEC-Name '{fonds[-1]['sec_name']}', Stand {fonds[-1]['stand']}")
@@ -189,7 +252,18 @@ def lauf():
             print(f"::warning::{f['name']}: {e}")
     if not fonds:
         sys.exit("Kein Fonds geladen, docs/fonds.json bleibt unverändert.")
-    ZIEL.write_text(json.dumps({"geladen": date.today().isoformat(), "fehler": fehler, "fonds": fonds},
+    waehrung = "€"
+    try:                                     # ohne SEC_CONTACT, die Adresse geht nur an die SEC
+        with urllib.request.urlopen(urllib.request.Request(EZB, headers={"User-Agent": "Lynkeus/1.0"}), timeout=30) as r:
+            inhalt = r.read()
+        kurse = {f["stand"]: eurusd(inhalt, f["stand"]) for f in fonds}
+    except Exception as e:
+        waehrung = "$"
+        print(f"::warning::EZB-Kurs fehlt, Beträge bleiben in Dollar: {e}")
+    else:
+        fonds = [in_euro(f, kurse[f["stand"]]) for f in fonds]
+        print(f"EZB-Kurs: {kurse}")
+    ZIEL.write_text(json.dumps({"geladen": date.today().isoformat(), "waehrung": waehrung, "fehler": fehler, "fonds": fonds},
                                ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lynkeus</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="stil.css?v=1">
 <style>
-#lage{flex:1 1 600px}#lage .mut{margin-left:14px}#alertliste .meldung{text-decoration:none;min-height:0}#alertliste a:hover b{text-decoration:underline}
+#lage{flex:1 1 600px}#lage>b,#lage>.mut{display:inline-block;margin-right:14px}#alertliste .meldung{text-decoration:none;min-height:0}#alertliste a:hover b{text-decoration:underline}
 .zweispaltig{display:grid;gap:28px;margin-top:20px}.zweispaltig>section{min-width:0}.zweispaltig .kz{min-height:38px}.abschnitt{margin-top:32px}
 /* Eine Zeile je Index oder Rohstoff */
 .liste{margin-top:8px;border-top:1px solid var(--line)}
@@ -22,7 +22,9 @@
 /* Depots und Rohstoffe */
 .drei{display:grid;gap:10px;margin-top:10px}.card.dz{display:flex;align-items:center;gap:14px;min-height:80px}.dz>div:first-child{flex:1;min-width:0}.dz .big{font-size:24px}.dz canvas{width:64px;height:34px}
 #rohd>summary{padding:8px 0}#rohs b{font-weight:600}
-@media(max-width:899px){.meldung{min-height:104px;align-content:center}#lage{flex:1 1 100%}#lage>b,#lage>.mut{display:block}#lage>.punkt{float:left;margin-top:7px}#lage .mut{margin-left:0}.filter .seg{flex:1 0 100%}}
+@media(max-width:899px){.meldung{min-height:104px;align-content:center}#lage{flex:1 1 100%}#lage>b,#lage>.mut{display:block;margin:0}#lage>.punkt{float:left;margin-top:7px}.filter .seg{flex:1 0 100%}}
+@media(max-width:379px){.tz{grid-template-columns:minmax(0,1fr) 40px 70px 80px;column-gap:8px}.tz canvas{width:40px}}
+@media(max-width:339px){.tz{grid-template-columns:minmax(0,1fr) 70px 80px}.tz canvas{display:none}}
 @media(min-width:900px){.zweispaltig{grid-template-columns:480px minmax(0,1fr);gap:40px;margin-top:22px}
  #welt .tz{grid-template-columns:minmax(0,1fr) 72px 74px 68px 56px 40px;min-height:46px}#welt .tz.kopfz{display:grid;min-height:28px}#welt canvas{width:72px}#map{height:412px}
  .drei{grid-template-columns:repeat(3,1fr);gap:16px}#rohd>summary{display:none}#roh{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:40px}}
@@ -72,7 +74,7 @@ function lage(){if(D===undefined)return;const n={DE:'Deutschland',US:'USA'},el=$
  const k=S&&MK?S.welt.filter(w=>w.id!=='BTC-EUR'&&MK[w.id]&&MK[w.id].sma50!=null):[],h=k.filter(w=>MK[w.id].sma50>0).length;
  el.innerHTML=(al.length?`<span class="punkt"></span><b>${al.length===1?'Ein Alert':al.length+' Alerts'}${al.every(w=>w.datum===heute)?' heute':''}</b>`:`<b>${tage.has(heute)?'Heute kein Alert.':'Kein neuer Alert.'}</b>`)
   +(k.length?` <span class="mut">Börsen ${h>=.6*k.length?'aufwärts':h<=.4*k.length?'abwärts':'gemischt'}, ${h} von ${k.length} über ihrem 50-Tage-Schnitt</span>`:'')
-  +` <span class="mut">Marktlage${eins?' '+kurz([...tage][0]):''}: ${r.map(r=>`${n[r.region]||r.region} ${esc(r.regime.stufe)} ${r.regime.score}${eins?'':` (${kurz(tag(r))})`}`).join(' · ')}</span>`;
+  +` <span class="mut">Marktlage${eins?' '+kurz([...tage][0]):''}: ${r.map(r=>`${n[r.region]||r.region}\u00a0${esc(r.regime.stufe)}\u00a0${r.regime.score}${eins?'':`\u00a0(${kurz(tag(r))})`}`).join(' · ')}</span>`;
  $('#alertliste').innerHTML=al.map(w=>`<a class="meldung" href="app.html#w=${encodeURIComponent(w.symbol)}"><b>${esc(kn(w.name))}</b><span class="mut">Note ${w.note} · ${eur(w.kurs)} am ${kurz(w.datum)}</span></a>`).join('')}
 
 const ORT={'^GSPC':'USA','^GDAXI':'Deutschland','EXW1.DE':'Europa, ETF','BTC-EUR':'Krypto'};
