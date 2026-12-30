@@ -35,6 +35,11 @@ class Live(unittest.TestCase):
         self.assertEqual(live.eintrag(df, tag, 1.1), [100.0, 0.1])
         self.assertIsNone(live.eintrag(df, dt.date(2026, 12, 31)))   # Feiertag: kein neuer Kurs
 
+    def test_gleicher_wert_unter_zwei_kuerzeln(self):
+        with mock.patch.object(live.data, "_yahoo_paket", lambda ys, **kw: {y: y for y in ys}), \
+                mock.patch.object(live.time, "sleep"):
+            self.assertEqual(live.holen(["SAP.DE", "SAP.XETRA"]), {"SAP.DE": "SAP.DE", "SAP.XETRA": "SAP.DE"})
+
     def test_us_stand_bleibt_wenn_nur_europa_offen(self):
         alt = {"US": {"zeit": "x", "tag": "2026-12-29", "k": {"AAPL.US": [1, 0]}}}
         with tempfile.TemporaryDirectory() as d:
