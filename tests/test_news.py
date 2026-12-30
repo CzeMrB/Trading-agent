@@ -120,8 +120,8 @@ class News(unittest.TestCase):
 
     def test_sec_laufend(self):
         x = b"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>8-K - X INC (0000123) (Filer)</title><updated>2026-12-29T17:28:42-05:00</updated>
-<link rel="alternate" href="https://www.sec.gov/Archives/edgar/data/123/000012326000001/0000123-26-000001-index.htm"/></entry></feed>"""
-        self.assertEqual(aktien.aktuelle(x)[0][:2], ("123", "edgar/data/123/0000123-26-000001.txt"))
+<link rel="alternate" href="https://www.sec.gov/Archives/edgar/data/123/000000012326000001/0000000123-26-000001-index.htm"/></entry></feed>"""
+        self.assertEqual(aktien.aktuelle(x)[0][:2], ("123", "edgar/data/123/0000000123-26-000001.txt"))
 
 
 if __name__ == "__main__":

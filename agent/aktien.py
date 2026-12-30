@@ -259,12 +259,12 @@ def feeds(liste, roh, gesehen, ab):
 
 
 # --- Zusammenfassen ---
-FREMD = re.compile(r"\$|\bUSD\b|Dollar|\d\s*(Milliarden|Millionen|Mrd\.?|Mio\.?)(?!\s*(€|Euro|EUR|Aktien|Stück|Kunden|Nutzer|Menschen|Tonnen))", re.I)
+FREMD = re.compile(r"\$|\bUSD\b|Dollar|\d\s*(Milliarden|Millionen|Mrd|Mio)\b(?!\.?\s*(€|Euro|EUR|Aktien|Stück|Kunden|Nutzer|Menschen|Tonnen))", re.I)
 
 
 def nur_euro(text, ersatz):
     """Sätze mit fremder oder fehlender Währung fallen weg, zur Not bleibt der Titel."""
-    saetze = re.split(r"(?<=[a-zäöüß)][.!?])\s+(?=[A-ZÄÖÜ])", text)
+    saetze = re.split(r"(?:(?<=[^\W\d][.!?])|(?<=[)%][.!?])|(?<=\d{4}\.))(?<!Mrd\.)(?<!Mio\.)\s+(?=[A-ZÄÖÜ])", text)
     return " ".join(s for s in saetze if not FREMD.search(s)) or ersatz + "."
 
 
