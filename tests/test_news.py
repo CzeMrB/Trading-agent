@@ -114,7 +114,7 @@ class News(unittest.TestCase):
                            {"firma": 3, "text": "Fremd.", "meldungen": [{"nummer": 0, "titel": "A"}]}], p)
         self.assertEqual([(f["n"], t, [x["t"] for x in ml]) for f, t, ml in l], [("Sixt", "Gut.", ["B"])])
         self.assertNotIn("_b", l[0][2][0])
-        self.assertEqual(aktien.nur_euro("Oracle leiht rund 16 Milliarden bei Broadcom. Die Schulden steigen.", "X"), "Die Schulden steigen.")
+        self.assertEqual(aktien.nur_euro("Oracle leiht rund 16 Milliarden bei Broadcom. Die Schulden steigen.", "Kredit"), "Kredit. Die Schulden steigen.")
         self.assertEqual(aktien.nur_euro("Der Kauf kostet 3 Mrd. Euro und 5 Millionen Aktien.", "X"), "Der Kauf kostet 3 Mrd. Euro und 5 Millionen Aktien.")
         self.assertEqual(aktien.nur_euro("Kosten: 3 Mrd. Dollar.", "Kauf"), "Kauf.")
 

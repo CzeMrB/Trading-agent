@@ -263,9 +263,10 @@ FREMD = re.compile(r"\$|\bUSD\b|Dollar|\d\s*(Milliarden|Millionen|Mrd|Mio)\b(?!\
 
 
 def nur_euro(text, ersatz):
-    """Sätze mit fremder oder fehlender Währung fallen weg, zur Not bleibt der Titel."""
+    """Sätze mit fremder oder fehlender Währung fallen weg. Fehlt der erste Satz, steht dort der Titel."""
     saetze = re.split(r"(?:(?<=[^\W\d][.!?])|(?<=[)%][.!?])|(?<=\d{4}\.))(?<!Mrd\.)(?<!Mio\.)\s+(?=[A-ZÄÖÜ])", text)
-    return " ".join(s for s in saetze if not FREMD.search(s)) or ersatz + "."
+    gut = [s for s in saetze if not FREMD.search(s)]
+    return " ".join(([] if gut and gut[0] == saetze[0] else [ersatz + "."]) + gut)      # ohne ersten Satz hinge der Rest in der Luft
 
 
 def pruefe(antwort, pakete):
