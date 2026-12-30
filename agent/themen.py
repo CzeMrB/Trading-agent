@@ -127,11 +127,11 @@ def regeln(meldungen, namen):
     return begrenzt(sorted(news.zusammen(meldungen), key=lambda m: (punkte(m), m["z"]), reverse=True))
 
 
-def frage(zweck, anweisung, text, felder):
+def frage(zweck, anweisung, text, felder=(), schema_=None):
     import anthropic
     r = anthropic.Anthropic(timeout=240).messages.create(
         model=MODELL, max_tokens=20000, system=anweisung, messages=[{"role": "user", "content": text}],
-        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema(*felder)}})
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": schema_ or schema(*felder)}})
     print(f"KI {zweck}: {r.usage.input_tokens} Token gelesen, {r.usage.output_tokens} geschrieben")
     if r.stop_reason != "end_turn":
         raise RuntimeError(f"keine brauchbare Antwort: {r.stop_reason}")

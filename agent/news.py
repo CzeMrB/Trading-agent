@@ -335,6 +335,11 @@ def lauf(jetzt=None):
     ZIEL.write_text(json.dumps({"stand": jetzt.isoformat(timespec="seconds"), "fehler": fehler, "geprueft": bool(geprueft), "rubriken": rubriken,
                                 "insider": ins, "themen": th, "quellen": quellen}, ensure_ascii=False, separators=(",", ":")),
                     encoding="utf-8")
+    from agent import aktien
+    try:
+        aktien.lauf(alle, jetzt)
+    except Exception as e:                          # eigener Reiter, eigene Datei
+        print(f"::warning::Aktien: {e.__class__.__name__}: {e}")
 
 
 if __name__ == "__main__":

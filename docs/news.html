@@ -23,7 +23,7 @@ nav a{background:var(--tab);border-color:var(--tabr)}@media(min-width:700px){nav
 .pill{font:inherit;font-size:14px;background:none;color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;white-space:nowrap}
 .pill.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 h1{font-size:24px;margin:22px 0 0}
-.m{padding:12px 0;border-bottom:1px solid var(--line)}.m>a{display:block;color:var(--fg);text-decoration:none;font-weight:600;overflow-wrap:anywhere}.m .mut{margin-top:3px}
+.m{padding:12px 0;border-bottom:1px solid var(--line)}.m>a{display:block;color:var(--fg);text-decoration:none;font-weight:600;overflow-wrap:anywhere}.m .mut{margin-top:3px}.kt{margin:3px 0 5px}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
 .links a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--fg);text-decoration:none;font-weight:600}.links .mut{display:block;font-weight:400}
 </style></head><body><main><a href="./" style="text-decoration:none;color:inherit"><div class="logo" aria-label="Lynkeus by Valentin Fundus"><b>LYNKEUS</b><small>by Valentin Fundus</small></div></a><nav><a href="./">← Start</a><a href="app.html">Watchlist</a><a href="app.html#depots">Depots</a></nav><h1>News</h1>
@@ -34,7 +34,20 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const url=u=>/^https?:\/\//.test(u)?esc(u):'#',a=(u,t)=>`<a href="${url(u)}" target="_blank" rel="noopener">${t}</a>`;
 const zahl=x=>Number(x).toLocaleString('de-DE'),tag=d=>d.slice(8,10)+'.'+d.slice(5,7)+'.';
 const her=z=>{const m=Math.max(0,Math.round((Date.now()-new Date(z))/6e4));return m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:m<2880?'gestern':m<14400?`vor ${Math.floor(m/1440)} Tagen`:new Date(z).toLocaleDateString('de-DE')};
-let D,id;
+let D,id,A=null;
+/* Reiter „Meine Aktien“: Die Datei enthält alle handelbaren Aktien mit Neuigkeiten. Welche im manuellen Depot liegen, bleibt in diesem Browser. */
+const kern=s=>s.replace(/\.DE$/,'.XETRA');
+function manuell(){const n={};try{for(const t of JSON.parse(localStorage.getItem('ta_manuell')||'[]'))n[t.s]=(n[t.s]||0)+(t.art==='kauf'?t.stk:-t.stk)}catch(e){}return Object.keys(n).filter(s=>n[s]>1e-9)}
+function aktien(){if(!A){fetch('aktien.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>A=d).catch(()=>A={leer:1}).then(()=>{if(id==='aktien')zeig()});return '<p class="mut">Lade …</p>'}
+if(A.leer)return '<p class="mut">Noch keine Meldungen geladen.</p>';
+const satz=l=>new Set((l||[]).map(kern)),M=satz(manuell()),G=A.gruppen,W=satz(G.watch),U=satz(G.auto),O=satz(G.momentum),alle=new Set([...M,...W,...U,...O]);
+const l=A.firmen.map(f=>{const s=f.s.map(kern),in_=x=>s.some(y=>x.has(y));return{f,wo:[in_(M)&&'Manuelles Depot',in_(U)&&'Autodepot',in_(O)&&'Momentum-Depot',in_(W)&&'Watchlist'].filter(Boolean)}}).filter(x=>x.wo.length);
+const dep=x=>x.wo.some(w=>w!=='Watchlist');l.sort((a,b)=>dep(b)-dep(a));
+return `<p class="mut">Neues zu den Aktien in deinen Depots und auf der Watchlist, letzte 14 Tage. Von einer KI zusammengefasst, es gilt die verlinkte Meldung. Keine Signale.</p>`
++(l.map(({f,wo})=>`<div class="m"><b>${esc(f.n)}</b> <span class="mut">${wo.join(' · ')}</span><div class="kt">${esc(f.text)}</div>${f.meldungen.map(m=>`<div class="mut">${a(m.u,esc(m.t))} · ${esc(m.q)} · ${her(m.z)}</div>`).join('')}</div>`).join('')||'<p class="mut">Gerade nichts Neues zu deinen Aktien.</p>')
++`<p class="mut">${l.length} von ${alle.size} Aktien mit Neuigkeiten. Dein manuelles Depot wird nur auf diesem Gerät abgeglichen.</p>`
++`<p class="mut">Stand ${stand(A.stand)} Uhr${A.fehler.length?' · zuletzt nicht erreichbar: '+A.fehler.map(esc).join(', '):''}</p>`}
+const stand=z=>new Date(z).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const TEXT={wissen:'Fachleute mit eigener Analyse. Manche Artikel sind nur für Abonnenten.',
 labore:'Direkt von den Laboren, also ihre eigene Darstellung.',
 newsletter:'Die neueste Ausgabe.',
@@ -45,12 +58,14 @@ const thema=m=>`<div class="m">${a(m.u,`${esc(m.t)} <span class="mut" style="fon
 const themenText=t=>`Vom ${tag(t.tag)}, jeden Morgen neu. ${t.ki?'Auswahl und Titel stammen von einer KI, es gilt der verlinkte Artikel.':'Automatisch nach festen Regeln ausgewählt, Titel im Original.'}`;
 function zeig(){const r=D.rubriken.find(r=>r.id===id)||D.rubriken[0];id=r.id;
 $('#wahl').innerHTML=D.rubriken.map(x=>`<button class="pill ${x.id===id?'on':''}" role="tab" aria-selected="${x.id===id}" onclick="nimm('${esc(x.id)}')">${esc(x.titel)}</button>`).join('');
+if(id==='aktien'){$('#app').innerHTML=aktien();mitte();return}
 const T=D.themen||{},l=id==='themen'?T.liste.map(thema):id==='insider'?(D.insider.liste||[]).map(kauf):r.meldungen.map(meldung);
 $('#app').innerHTML=(['themen','newsletter','insider'].includes(id)?'':D.geprueft?'<p class="mut">Von einer KI ausgewählt und betitelt, es gilt der verlinkte Artikel.</p>':'<p class="mut">Gerade ohne KI-Prüfung, neueste Meldungen im Original.</p>')+(TEXT[id]||id==='themen'?`<p class="mut">${id==='themen'?themenText(T):TEXT[id]}</p>`:'')+(l.join('')||'<p class="mut">Gerade keine Meldungen.</p>')
 +(r.links.length?`<h3>Direkt zur Seite</h3><div class="links">${r.links.map(x=>a(x.u,`${esc(x.q)} ↗<span class="mut">${esc(x.was)}</span>`)).join('')}</div>`:'')
-+`<p class="mut">Stand ${new Date(D.stand).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} Uhr${D.fehler.length?' · zuletzt nicht erreichbar: '+D.fehler.map(esc).join(', '):''}</p>`;
-const an=$('#wahl .on');an.parentNode.scrollLeft=an.offsetLeft-an.parentNode.offsetLeft-16}
++`<p class="mut">Stand ${stand(D.stand)} Uhr${D.fehler.length?' · zuletzt nicht erreichbar: '+D.fehler.map(esc).join(', '):''}</p>`;
+mitte()}
+function mitte(){const an=$('#wahl .on');an.parentNode.scrollLeft=an.offsetLeft-an.parentNode.offsetLeft-16}
 function nimm(x){id=x;history.replaceState(null,'','#'+x);zeig()}
 addEventListener('hashchange',()=>{if(D){id=location.hash.slice(1);zeig()}});
-fetch('news.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;const t=d.themen;if(t&&t.liste&&t.liste.length)d.rubriken.unshift({id:'themen',titel:'Themen des Tages',meldungen:[],links:[]});id=location.hash.slice(1);zeig()}).catch(()=>$('#app').textContent='Noch keine News geladen.');
+fetch('news.json?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;d.rubriken.unshift({id:'aktien',titel:'Meine Aktien',meldungen:[],links:[]});const t=d.themen;if(t&&t.liste&&t.liste.length)d.rubriken.unshift({id:'themen',titel:'Themen des Tages',meldungen:[],links:[]});id=location.hash.slice(1);zeig()}).catch(()=>$('#app').textContent='Noch keine News geladen.');
 </script></body></html>
