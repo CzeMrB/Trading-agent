@@ -149,7 +149,7 @@ function depots(){const pp=autoJetzt(D&&D.journal),mo=momJetzt(MO,KU),v=D&&D.jou
  const k=(ziel,titel,wert,start,unten,id)=>{const g=wert/start-1;return `<a class="card" href="app.html#${ziel}"><div class="mut">${titel} ›</div><div class="big">${nf(wert)} €</div><span class="${kl(g)}">${pc(g)}</span> <span class="mut">${unten}</span><canvas id="${id}"></canvas></a>`},out=[];
  if(pp)out.push(k('auto','Autodepot',pp.stand,pp.start,pp.trades_offen+' offen · '+pp.trades_zu+' abgeschlossen','d1'));
  if(MO)out.push(k('momentum','Momentum-Depot',mo.wert,MO.startwert,(MO.positionen.length?MO.positionen.length+' Werte':'noch in bar')+' · S&P-500-ETF '+pc(MO.sp500),'d2'));
- const wert=m.offen.reduce((x,p)=>x+p.stk*((kursJetzt(p.s)||[])[0]??(KU[p.s]?KU[p.s][1]:p.kosten/p.stk)),0),kosten=m.offen.reduce((x,p)=>x+p.kosten,0);
+ const wert=m.offen.reduce((x,p)=>x+p.stk*(KU[p.s]?KU[p.s][1]:p.kosten/p.stk),0),kosten=m.offen.reduce((x,p)=>x+p.kosten,0);
  out.push(`<a class="card" href="app.html#manuell"><div class="mut">Manuelles Depot ›</div><div class="big">${nf(wert)} €</div>${m.offen.length?`<span class="${kl(wert-kosten)}">${pc(wert/kosten-1)}</span> <span class="mut">${m.offen.length} Werte</span>`:'<span class="mut">noch keine Käufe</span>'}</a>`);
  $('#depots').innerHTML=out.join('');
  if($('#d1'))linie($('#d1'),v&&v.stand.length?v.stand:[pp.stand],css('--fg'),pp.start);
