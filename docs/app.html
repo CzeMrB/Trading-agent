@@ -1,220 +1,247 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lynkeus</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>Lynkeus</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="stil.css?v=1">
 <style>
-:root{--bg:#f7f7f5;--fg:#16181d;--mut:#6b7078;--line:#e2e3e6;--card:#fff;--up:#15803d;--dn:#c2410c;--acc:#1d4ed8;--warn:#b45309}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--fg:#e7e9ec;--mut:#9aa0a8;--line:#272b33;--card:#171a20;--up:#4ade80;--dn:#fb923c;--acc:#7aa2ff;--warn:#fbbf24}}
-:root[data-theme=dark]{--bg:#0e1014;--fg:#e7e9ec;--mut:#9aa0a8;--line:#272b33;--card:#171a20;--up:#4ade80;--dn:#fb923c;--acc:#7aa2ff;--warn:#fbbf24}
-summary{cursor:pointer;font-size:13px;color:var(--mut);margin-top:8px;padding:4px 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{font:inherit;font-size:13px;background:var(--card);color:var(--fg);border:1px solid var(--fg);border-radius:99px;padding:4px 10px;cursor:pointer}.chips button.aus{border-color:var(--line);color:var(--mut)}.chips button.aus i{opacity:.25}.chips i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
-.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:8px 0}.leg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,sans-serif}
-main{max-width:760px;margin:auto;padding:12px 16px 40px}
-.tv{display:inline-block;text-decoration:none;font-size:14px;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:6px 14px;margin-top:8px;font-weight:600}
-.spalten>div{min-width:0}
-@media(min-width:1000px){main{max-width:1500px;padding:16px 28px 40px}.spalten{display:grid;gap:18px;align-items:start}
-.spalten.start{grid-template-columns:minmax(360px,440px) 1fr}.spalten.start .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.spalten.start .wl .card{margin:0}
-.spalten.detail{grid-template-columns:1fr minmax(320px,380px);margin-top:10px}.spalten.detail .haupt{order:1}.spalten.detail .info{order:2}}
-h1{font-size:19px;margin:6px 0 2px}
-h2{font-size:12px;color:var(--mut);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.06em}
-.mut{color:var(--mut);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
-.tabs button{flex:1 0 auto}.tabs button,.back{font:inherit;font-size:16px;font-weight:600;min-height:44px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:5px 14px;cursor:pointer}
-.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.big{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums}
-.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
-.bar i{display:block;height:100%;background:var(--acc)}
-.comp{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
-.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin:4px 4px 0 0}
-.tag.alert{border-color:var(--acc);color:var(--acc);font-weight:600}
-.w{cursor:pointer}.w.al{border-left:4px solid var(--acc)}
-.fz{display:inline-block;font-size:12px;border:1px solid;border-radius:99px;padding:1px 8px;margin:4px 4px 0 0;color:#15803d}.fz.ab{color:#dc2626}.fz.viele{color:#fff;background:#15803d;border-color:#15803d;font-weight:600}.fz.ab.viele{background:#dc2626;border-color:#dc2626}td.fz{display:table-cell;border-radius:0;margin:0}
-.note{font-weight:700;font-size:13px;border-radius:6px;padding:1px 7px;border:1px solid var(--line)}
-.up{color:var(--up)}.dn{color:var(--dn)}.warn{color:var(--warn)}
-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
-th{color:var(--mut);font-weight:500}
-canvas{width:100%;display:block}
-#achse{position:absolute;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center;font-size:13px;line-height:15px;color:var(--mut)}
-ul{margin:6px 0;padding-left:18px}li{margin:2px 0}
-@font-face{font-family:'Elite';src:url(logo.woff2) format('woff2');font-display:swap}
-.logo{display:inline-block;margin:0;font-weight:400;line-height:1;white-space:nowrap}
-.logo b{display:block;position:relative;font:400 28px/1 'Elite','Courier New',monospace;letter-spacing:.07em;border-top:1.5px solid var(--fg);padding-top:6px;margin-top:11px}
-.logo b:before{content:'';position:absolute;right:14%;top:-13px;width:8px;height:8px;border-radius:50%;background:#b3261e}
-.gross{display:block;width:100%;text-align:center;font-size:15px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:10px;padding:10px;margin-top:10px}
-:root{--tab:#e6ecf7;--tabr:#c3d0ea}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tab:#1b2740;--tabr:#2f4470}}:root[data-theme=dark]{--tab:#1b2740;--tabr:#2f4470}
-.tabs button:not(.on){background:var(--tab);border-color:var(--tabr)}@media(min-width:700px){.tabs{justify-content:flex-end}.tabs button{flex:0 0 auto;padding:8px 22px}}
-</style><script src="depot.js"></script><script src="live.js"></script></head><body><main id="app">Lade …</main>
+/* Linien im Chart: nebeneinander unterscheidbar, auch bei Farbschwäche */
+:root{--l20:#2f7fc4;--l50:#b37d1f;--l200:#7b5ea7;--lbb:#00a08a;--lst:#4f7300;--ltr:#c0508f;--lwo:#c9a94f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--l20:#338ced;--l50:#c98f2a;--l200:#9a7fd0;--lbb:#00a888;--lst:#8a7a00;--ltr:#d8509f}}
+:root[data-theme=dark]{--l20:#338ced;--l50:#c98f2a;--l200:#9a7fd0;--lbb:#00a888;--lst:#8a7a00;--ltr:#d8509f}
+canvas{display:block}
+/* Marktlage als Leiste */
+.lb{display:grid;gap:4px 28px;margin-top:16px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.lb .big{font-size:28px}
+.teil>span{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.teil small{display:block;color:var(--mut);font-size:12px;margin-top:5px}.teile{display:grid;gap:14px;padding:4px 0 8px}
+/* Watchlist als Tabelle */
+.wt{display:grid;gap:30px 40px;align-items:start;margin-top:14px}.wt>div{min-width:0}
+.wz{display:grid;grid-template-columns:30px minmax(0,1fr) 56px 88px;gap:0 12px;align-items:center;min-height:60px;padding:5px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.wl{border-top:1px solid var(--line)}.wz b{font-weight:600}.wz .name{min-width:0}.wz .name b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wz small{display:block;color:var(--mut);font-size:12px;line-height:1.35}.wz .name small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wz .name .um{white-space:normal}.wz .name .warn{color:var(--warn)}
+.wz>span{white-space:nowrap}.wz canvas{width:56px;height:28px}.wz .tag{font-size:13px;font-weight:600}
+.nt{display:inline-block;width:28px;height:28px;border:1px solid var(--fg);border-radius:6px;text-align:center;font:400 16px/29px var(--elite)}.nt.B{border-color:var(--line);color:var(--mut)}
+.wz.kopfz{display:none;color:var(--mut);font-size:12px;min-height:30px;padding:0}.kopfz button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;text-align:inherit}.kopfz .an{color:var(--fg);font-weight:600}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 90px 28px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.sk b{text-align:right;font-weight:600}
+.fz{font-weight:600;color:var(--up)}.fz.ab{color:var(--dn)}
+/* Aktien-, Index- und Tradeseite */
+.preis{display:flex;gap:14px 28px;align-items:flex-end;flex-wrap:wrap}.preis b{font-size:17px}
+.leg{display:inline-flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:16px;height:2px;margin-right:6px;vertical-align:4px}.leg i.f{height:9px;border-radius:2px;vertical-align:-1px;opacity:.5}
+#cv,.kurve{width:100%}#achse{position:absolute;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.chips button{font:inherit;font-size:13px;background:var(--card);color:var(--fg);border:1px solid var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer}.chips button.aus{color:var(--mut);border-color:var(--line)}.chips button.aus i{opacity:.25}.chips i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.chips .ohne{border-color:var(--line)}
+.pm{list-style:none;margin:0;padding:0;font-size:14px;columns:260px;column-gap:32px}.pm li{padding:4px 0 4px 20px;position:relative;break-inside:avoid}.pm li:before{content:'+';position:absolute;left:2px;font-weight:700;color:var(--up)}.pm li.m:before{content:'−';color:var(--dn)}
+/* Depots */
+.drei{display:grid;gap:12px;margin-top:20px}.drei>.card{display:flex;flex-direction:column}.drei .stand{margin-top:auto}.drei canvas{width:100%;height:56px;margin-top:10px}
+.pos{display:grid;gap:12px;margin-bottom:12px}.pos .knoepfe,.treffer .knoepfe{margin-top:10px}.treffer{border-top:1px solid var(--line);padding:10px 0}
+#suche{width:100%;margin:4px 0 8px}tr[onclick]{cursor:pointer}.runter{margin-top:22px}
+@media(min-width:900px){.wl{border:0}.lb{grid-template-columns:200px repeat(5,1fr);align-items:end}.wt{margin-top:18px}
+ .wz{grid-template-columns:62px minmax(0,1fr) 84px 88px 66px 86px 86px 66px 70px;gap:0 12px;min-height:50px;padding:3px 0}.wz canvas{width:84px}.wz.kopfz{display:grid}.wz.ohne{grid-template-columns:62px minmax(0,1fr) 84px 92px 74px 100px 100px 78px}a.wz:hover{background:var(--card)}.wz .tag{font-size:14px}
+ .drei{grid-template-columns:repeat(3,1fr);gap:16px}.pos{grid-template-columns:1fr 1fr}}
+@media(min-width:1200px){.wt{grid-template-columns:minmax(0,1fr) 300px}.wz{column-gap:18px}}
+</style><script src="depot.js?v=2"></script><script src="live.js?v=2"></script></head><body><main><script src="kopf.js?v=1"></script><div id="app"></div></main>
 <script>
-const $=s=>document.querySelector(s),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const nf=(x,n=2)=>x==null||isNaN(x)?'–':Number(x).toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
-const eur=x=>x==null?'–':nf(x)+' €',pc=(x,n=1)=>x==null?'–':(x>0?'+':'')+nf(100*x,n)+' %';
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let D,BT=null,FO=null,R=0,view='home',hier=null,MK=null,KU={};
-fetch('kurse.json?'+Date.now()).then(r=>r.ok?r.json():{}).then(x=>{KU=x;if(hier===manuell)manuell()}).catch(()=>{});
+/* Dateien lädt die Seite erst, wenn eine Ansicht sie braucht. undefined: lädt noch, null: nicht zu bekommen. */
+let D,BT,FO,MK,KU,MO,ST,wartet=new Set();const geladen={};
+const ABLAGE={data:x=>D=x,backtest:x=>BT=x,fonds:x=>FO=x,maerkte:x=>MK=x,kurse:x=>KU=x,momentum_depot:x=>MO=x,start:x=>{ST=x;live()}};
+function brauche(...dateien){for(const n of dateien)if(!(n in geladen)){geladen[n]=false;hole(n+'.json').then(x=>{geladen[n]=true;ABLAGE[n](x);if(wartet.has(n))zeichne()})}wartet=new Set(dateien.filter(n=>!geladen[n]))}
+const FEHLT=()=>leer('Die Daten konnten gerade nicht geladen werden.','Bitte die Seite in ein paar Minuten neu laden.');
+
+/* Jede Ansicht hat eine Adresse hinter dem #. So führt „Zurück“ im Browser zur vorigen Ansicht und an dieselbe Stelle. */
+history.scrollRestoration='manual';let eintrag=0,stellen={},ziel=0;try{stellen=JSON.parse(sessionStorage.getItem('ta_stellen'))||{}}catch(e){}
+const breit=()=>matchMedia('(min-width:900px)').matches,adresse=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return ''}};
+function geh(){eintrag=history.state&&history.state.n;if(!eintrag){eintrag=Date.now();history.replaceState({n:eintrag},'')}ziel=stellen[eintrag]||0;akt=null;zeichne();scrollTo(0,ziel)}
+addEventListener('hashchange',geh);addEventListener('scroll',()=>{if(!wartet.size)stellen[eintrag]=scrollY},{passive:true});
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('ta_stellen',JSON.stringify(stellen))}catch(e){}});
+/* Zeichnet die Ansicht zur Adresse. Aufgeklappte Teile bleiben offen, solange die Adresse gleich ist. */
+let gezeigt=null;
+function zeichne(){const h=adresse(),i=h.indexOf('='),was=h.slice(i+1),art=i<0?h:h.slice(0,i),offen=h===gezeigt?[...document.querySelectorAll('#app details[open]')].map(d=>d.id):[];
+ const f={depots:depotsSeite,journal:depotsSeite,auto:autoSeite,momentum:momSeite,manuell:manuell,t:tradeSeite,m:marktSeite,w:aktieSeite}[art]||liste;gezeigt=h;window.nachHandel=zeichne;f(was);
+ offen.forEach(id=>{const d=id&&document.getElementById(id);if(d)d.open=true});if(ziel&&!wartet.size){scrollTo(0,ziel);ziel=0}}
+function seitenkopf(menue,titel){aktiv(menue);document.title='Lynkeus · '+titel}
+function neuZeichnen(){if(gezeigt===null)return;if(akt)chart(akt.c,akt.plan);else zeichne()}
+let weite=innerWidth;addEventListener('resize',()=>{if(innerWidth!==weite){weite=innerWidth;neuZeichnen()}});
+
+/* Zwischenstände (live.js): Listen neu zeichnen, auf Detailseiten nur den Kurs. Offene Eingaben bleiben stehen. */
+async function live(){if(!ST||!await liveHolen(ST.zeit||'')||gezeigt===null)return;if($('#preis'))return preis();if(document.querySelector('.md-o')||($('#suche')&&$('#suche').value))return;zeichne()}
+setInterval(()=>{if(!document.hidden)live()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)live()});
+window.nachStops=()=>{if(['manuell','depots'].includes(gezeigt)&&!($('#suche')&&$('#suche').value))zeichne()};
+/* Kurs, Änderung zum Vortag und Stand: Zwischenstand, sonst Tagesschluss */
+function jetzt(w){const l=kursJetzt(w.symbol,w.datum),x=w.chart&&w.chart.close;return l?{k:l[0],t:l[1],zeit:l[3]}:{k:w.kurs,t:x&&x.length>1?x.at(-1)/x.at(-2)-1:null}}
+const vom=(zeit,datum)=>zeit?`abgerufen ${uhr(zeit)}, verzögert`:`Tagesschluss ${dat(datum)}`;
+/* Begriffe aus den Tagesläufen in Klartext */
+const klar=s=>String(s).replace('Regime risk-off','Marktlage schlecht, keine Käufe').replace('starkem Regime','starker Marktlage').replace('schwaches Regime','schwache Marktlage').replace(/(\d{4})-(\d\d)-(\d\d)/g,'$3.$2.$1').replace(/SMA20\/50/g,'20- und 50-Tage-Linie').replace(/SMA(\d+)/g,'$1-Tage-Linie').replace(/[+-]0 %/g,'0 %').replace(/(^|\s)-(?=\d)/g,'$1−');
+
+const LAND={DE:'Deutschland',US:'USA',EURO:'Euro-Länder'};let R=0;try{R=+localStorage.getItem('ta_region')||0}catch(e){}
+function setR(i){R=i;try{localStorage.setItem('ta_region',i)}catch(e){}zeichne()}
+/* Spalten zum Sortieren: Titel, Wert, zuerst aufsteigend */
+const SPALTEN={score:['Note',w=>w.score],name:['Aktie',w=>kn(w.name).toLowerCase(),true],t:['Heute',w=>jetzt(w).t],rs:['Stärke',w=>w.rs],fund:['Fundamental',w=>w.fund],zahlen:['Zahlen am',w=>w.zahlen,true]};
+let spalte='score',auf=false;
+function sortiere(k){auf=k===spalte?!auf:!!SPALTEN[k][2];spalte=k;zeichne()}
+function liste(){seitenkopf('Watchlist','Watchlist');brauche('data','fonds','start');const el=$('#app');
+ if(!D){el.innerHTML='<div class="ot"><h1>Watchlist</h1></div>'+(D===null?FEHLT():`<div class="lb"><span class="lade" style="height:${breit()?44:78}px;grid-column:1/-1"></span></div><div style="margin-top:20px">${platz(12,breit()?36:44,breit()?14:16)}</div>`);return}
+ if(R>=D.regionen.length)R=0;const r=D.regionen[R],g=r.regime,n=LAND[r.region]||r.region,beob=r.nur_watchlist,tag=r.watch.map(w=>w.datum).sort().at(-1)||r.stand.slice(0,10);
+ const risiko=g.faktor>=1?'volles Risiko':g.faktor>0?`Risiko mal ${nf(g.faktor)}`:'keine Käufe',teile=text=>Object.entries(g.teile).map(([k,v])=>`<div class="teil" title="${esc(klar(v.text))}"><span><span class="mut">${esc(k)}</span><b>${v.wert}</b></span><div class="bar"><i style="width:${v.wert}%"></i></div>${text?`<small>${esc(klar(v.text))}</small>`:''}</div>`).join('');
+ const wert=SPALTEN[spalte][1],l=[...r.watch].sort((a,b)=>{const x=wert(a),y=wert(b);return x==null||y==null?(x==null)-(y==null):x===y?b.score-a.score:(x<y?-1:1)*(auf?1:-1)});
+ const kz=(k,c='')=>`<span class="${c}"><button class="${k===spalte?'an':''}" onclick="sortiere('${k}')" title="Sortieren">${SPALTEN[k][0]}${k===spalte?auf?' ↑':' ↓':''}</button></span>`;
+ const marke=w=>{const f=fonds(w.name),z=k=>new Set(f.filter(x=>x.kauf===k).map(x=>x.fonds)).size,a=z(true),b=z(false);return (a?`<span class="fz" title="${a} Fonds Zukauf">▲ ${a}</span> `:'')+(b?`<span class="fz ab" title="${b} Fonds Abbau">▼ ${b}</span>`:'')},mitF=r.watch.some(marke),o=mitF?'':' ohne';
+ const zeilen=l.map(w=>{const j=jetzt(w),t=pc(j.t),m=marke(w),art=w.paare.length?w.paare.map(p=>p[1]).join(', '):'';
+  return `<a class="wz${o}" href="#w=${encodeURIComponent(w.symbol)}"><span><span class="nt ${esc(w.note)}">${esc(w.note)}</span><span class="nur-pc" style="float:right;line-height:28px;margin-right:8px">${w.score}</span></span><span class="name"><b>${w.alert?'<span class="punkt"></span>':''}${esc(kn(w.name))}</b><small><span class="nur-pc" style="display:${breit()?'inline':'none'}">${esc(w.symbol.replace(/\.[A-Z]+$/,''))} · </span><span class="nur-handy">Stärke ${w.rs} · </span>${esc(br(w.sektor))}</small>${art?`<small class="um">${w.alert?'Alert':'Auslöser'}: ${esc(art)}</small>`:''}${w.gesperrt?`<small class="warn" title="${esc(klar(w.gesperrt))}">Kein Alert: ${esc(klar(w.gesperrt).split(':')[0])}</small>`:''}</span>${w.chart?`<canvas data-s="${esc(w.symbol)}"></canvas>`:'<span></span>'}<span class="re">${eur(j.k)}<small class="nur-handy tag ${farbe(t)}" style="${farbe(t)?`color:var(--${farbe(t)})`:''}">${t}</small></span><span class="re nur-pc tag ${farbe(t)}">${t}</span><span class="nur-pc"><span class="kz" style="font-size:14px">${w.rs}${w.rs_steigt?'<small>steigt</small>':''}</span><div class="bar"><i style="width:${w.rs}%"></i></div></span><span class="nur-pc"><span style="font-size:14px">${nf(w.fund,1)}</span><div class="bar"><i style="width:${(w.fund||0)*10}%"></i></div></span><span class="re nur-pc mut">${w.zahlen?kurz(w.zahlen):'–'}</span>${mitF?`<span class="re nur-pc" style="font-size:12px">${m||'<span class="mut">–</span>'}</span>`:''}</a>`}).join('');
+ const z=r.watch.map(w=>jetzt(w).zeit).find(Boolean),al=r.watch.filter(w=>w.alert).length,zahl=r.watch.length===1?'Eine Aktie':r.watch.length+' Aktien';
+ el.innerHTML=`<div class="ot"><h1>Watchlist</h1><div class="seg">${D.regionen.map((x,i)=>`<button class="${i===R?'on':''}" aria-pressed="${i===R}" onclick="setR(${i})">${LAND[x.region]||x.region} ${x.watch.length}</button>`).join('')}</div></div>
+ <div class="lb"><div><div class="mut">Marktlage ${n}, ${kurz(tag)}</div><span class="big">${g.score}</span> <b>${esc(g.stufe)}</b> <span class="mut">· ${risiko}</span>${g.fehlend.length?`<div class="mut warn">Fehlend: ${g.fehlend.map(esc).join(', ')}</div>`:''}</div>${breit()?teile():`<details id="woraus"><summary>Woraus sich das ergibt</summary><div class="teile">${teile(true)}</div></details>`}</div>
+ ${beob?'<p class="mut" style="margin:14px 0 0">Nur zur Beobachtung: Das Autodepot und das Momentum-Depot kaufen hier nicht. Frankreich, Niederlande, Italien, Spanien, Belgien, Finnland und Portugal.</p>':''}
+ <div class="wt"><div><div class="kz mut" style="margin-bottom:8px"><span>${zahl}${beob?'':al?`, <b style="color:var(--fg)">${al===1?'ein Alert':al+' Alerts'}</b>`:', kein Alert'}. Kurse ${vom(z,tag)}${z?', Noten vom Tagesschluss':''}.</span><label class="nur-handy">Sortieren <select onchange="spalte='';sortiere(this.value)">${Object.entries(SPALTEN).map(([k,[t]])=>`<option value="${k}"${k===spalte?' selected':''}>${t}</option>`).join('')}</select></label></div>
+ ${zeilen?`<div class="wz kopfz${o}">${kz('score')}${kz('name')}<span>60 Tage</span><span class="re">Kurs</span>${kz('t','re')}${kz('rs')}${kz('fund')}${kz('zahlen','re')}${mitF?'<span class="re">Fonds</span>':''}</div><div class="wl">${zeilen}</div>`:leer('Heute erfüllt keine Aktie die Bedingungen.','Die Liste entsteht nach jedem Börsenschluss neu.')}</div>
+ <div><h2>Stärkste Branchen</h2><div style="border-top:1px solid var(--line);margin-top:9px">${r.sektoren.map(s=>`<div class="sk" title="${esc(s.quelle)}"><span>${esc(br(s.name))}</span><div class="bar"><i style="width:${s.perz}%"></i></div><b>${s.perz}</b></div>`).join('')||'<div class="mut" style="padding:9px 0">Keine Branchenangaben.</div>'}</div></div></div>
+ <div class="fuss mut">${breit()?`<details id="woraus"><summary>Woraus sich die Marktlage ergibt</summary><div class="teile" style="max-width:760px">${teile(true)}</div></details>`:''}<details id="wie"><summary>So entsteht die Liste</summary><p>Geprüft wurden ${r.n} Aktien${Object.keys(r.raus).length?', aussortiert: '+Object.entries(r.raus).map(([k,v])=>v+' '+esc(k)).join(', '):''}. Die Note ergibt sich aus Muster, Stärke und Fundamentaldaten. Stärke ist der Rang nach der Kursentwicklung von 0 bis 100, ebenso bei den Branchen. Fundamental geht bis 10 Punkte.${mitF?' Fonds: ▲ Zukauf und ▼ Abbau im letzten Quartal.':''}</p></details>${beob?'':`<details id="regeln"><summary>So handelt der Agent</summary><div style="max-width:560px">${regeln()}</div></details>`}Filter und Pläne, keine Anlageberatung.</div>`;
+ document.querySelectorAll('canvas[data-s]').forEach(c=>linie(c,r.watch.find(w=>w.symbol===c.dataset.s).chart.close.slice(-60)))}
+function regeln(){const g=D&&D.regeln;if(!g)return '';const z=(t,w)=>`<tr><td>${t}</td><td>${w}</td></tr>`,p=(x,n=0)=>nf(x,n)+'\u00a0%',h=x=>'höchstens '+p(x);
+ return `<table class="werte">${z('Muster',g.muster.map(esc).join(', '))}${z('Depot',eur(g.depot))}${z('Risiko je Trade',p(g.risiko))}${z('Je Position',h(g.position))}${z('Verkauf',g.exit==='nachgezogen'?`nachgezogener Stop (${nf(g.trail_atr,1)}\u00a0ATR)`:'festes Ziel')}${z('Offenes Risiko',h(g.gesamt))}${z('Davon je Branche',h(g.branche))}${g.branche_wert?z('Investiert je Branche',h(g.branche_wert)):''}</table>`}
 const fnorm=n=>String(n).toUpperCase().replace(/\(.*\)/g,' ').replace(/[^A-Z0-9 ]/g,' ').replace(/\b(INC|CORP|CORPORATION|CO|COMPANY|PLC|LTD|HOLDINGS?|GROUP|CLASS [ABC]|CL [ABC]|DEL|NEW|THE)\b/g,' ').split(' ').filter(Boolean).join(' ');
 // SEC kürzt lange Namen ab, daher zählt auch ein langer gemeinsamer Anfang. Optionen zählen nicht.
 function fonds(name){const a=fnorm(name),out=[];if(!FO||!a)return out;
  for(const f of FO.fonds)for(const z of f.zeilen){if(z.option)continue;const b=fnorm(z.name);
   if(a===b||(Math.min(a.length,b.length)>=14&&(a.startsWith(b)||b.startsWith(a))))out.push({fonds:f.name,stand:f.stand,kauf:z.was==='neu'||z.was==='aufgestockt',...z})}
  return out}
-function fondsZeichen(name){const l=fonds(name),n=k=>new Set(l.filter(x=>x.kauf===k).map(x=>x.fonds)).size;
- return [[n(true),'kauf','▲','Zukauf'],[n(false),'ab','▼','Abbau']].filter(x=>x[0]).map(([c,k,p,t])=>`<span class="fz ${k}${c>1?' viele':''}">${p} ${c} Fonds ${t}</span>`).join('')}
 function fondsKarte(name){const l=fonds(name);if(!l.length)return '';
- return `<div class="card"><b>Fonds im letzten Quartal</b><table><tr><th>Fonds</th><th>Änderung</th><th>Stück</th></tr>${l.map(x=>`<tr><td>${esc(x.fonds)}</td><td class="fz ${x.kauf?'kauf':'ab'}" style="border:0">${x.kauf?'▲':'▼'} ${esc(x.was)}</td><td>${x.stueck==null?'–':pc(x.stueck,0)}</td></tr>`).join('')}</table><div class="mut" style="margin-top:6px">13F-Meldungen, Stand ${esc(l[0].stand)}, bis zu sechs Wochen alt. Kein Signal.</div></div>`}
-/* Zwischenstände (live.js): Listen neu zeichnen, in der Detailansicht nur die Kurszeile. Offene Eingaben bleiben stehen. */
-let LZ=null;
-async function live(){if(!D)return;if(LZ==null)LZ=await fetch('start.json?'+Date.now()).then(r=>r.json()).then(s=>s.zeit||'').catch(()=>null);
- if(LZ==null||!await liveHolen(LZ))return;if(view==='detail')return liveZeile();
- if(view==='laden'||document.querySelector('.md-o,details[open]')||($('#suche')&&$('#suche').value))return;const y=scrollY;(hier||home)();scrollTo(0,y)}
-setInterval(()=>{if(!document.hidden)live()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)live()});
-function liveZeile(){const el=$('#live');if(!el)return;const{s,e,ab}=el.dataset,l=kursJetzt(s,ab);if(!l)return;
- el.innerHTML=`<b style="color:var(--fg);font-size:17px">${nf(l[0])}${e?' '+esc(e):''}</b> <span class="${l[1]>0?'up':l[1]<0?'dn':''}">${pc(l[1],2)}</span> · Zwischenstand vom ${l[2].slice(8)}.${l[2].slice(5,7)}., abgerufen ${liveUhr(l[3])}, verzögert`;
- const h=$('#mheute');if(h)h.innerHTML=`<span class="${l[1]>0?'up':l[1]<0?'dn':''}">${pc(l[1])}</span>`}
-const liveFuss=z=>z?`<div class="mut">Mit Zwischenstand, abgerufen ${liveUhr(z)}</div>`:'';
-try{R=+localStorage.getItem('ta_region')||0}catch(e){}
-let MO=null;fetch('momentum_depot.json?'+Date.now()).then(r=>r.ok?r.json():null).then(x=>{MO=x;if(hier===momSeite)momSeite()}).catch(()=>{});
-Promise.all([fetch('data.json?'+Date.now()).then(r=>r.json()),fetch('backtest.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('fonds.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)])
- .then(([d,b,f])=>{D=d;BT=b;FO=f;if(R>=D.regionen.length)R=0;sprung();live()}).catch(e=>$('#app').textContent='Noch keine Daten vorhanden ('+e+')');
-try{const t=localStorage.getItem('ta_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
-function dunkelJetzt(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
-function ansicht(){const t=dunkelJetzt()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('ta_theme',t)}catch(e){}if(view==='detail'&&akt)chart(akt.c,akt.plan);else if(view==='journal'&&hier)hier();}
-function sprung(){const h=decodeURIComponent(location.hash.slice(1));if(h==='journal'||h==='depots')return depotsSeite();if(h==='auto')return journal();if(h==='momentum')return momSeite();if(h==='manuell')return manuell();
- if(h.startsWith('m='))return marktSeite(h.slice(2));
- if(h.startsWith('w=')){for(let r=0;r<D.regionen.length;r++){const i=D.regionen[r].watch.findIndex(w=>w.symbol===h.slice(2));if(i>=0){R=r;return show(i)}}}home()}
-const rName=r=>r.region==='EURO'?'Euro-Länder':r.region;
-function tabs(){return `<div class="tabs"><button onclick="location.href='./'">← Start</button><button onclick="location.href='news.html'">News</button><button class="${view=='journal'?'on':''}" onclick="depotsSeite()">Depots</button>${D.regionen.map((r,i)=>`<button class="${i==R&&view!='journal'?'on':''}" onclick="setR(${i})">${rName(r)}</button>`).join('')}<button onclick="location.href='fonds.html'">Fonds</button><button onclick="ansicht()">Hell / Dunkel</button></div>`}
-function setR(i){R=i;try{localStorage.setItem('ta_region',i)}catch(e){}home()}
-function momentum(){const m=momJetzt(MO);if(!m)return '';const g=m.wert/m.startwert-1;
- return `<h2>Momentum-Depot · ohne echtes Geld</h2><div class="card"><div class="row"><div><div class="mut">Stand nach Kosten</div><div class="big">${eur(m.wert)}</div></div><div style="text-align:right"><b class="${g>=0?'up':'dn'}">${pc(g)}</b><div class="mut">S&amp;P-500-ETF ${pc(m.sp500)}</div></div></div>${m.positionen.length?`<table><tr><th>Wert</th><th>€</th><th>seit Kauf</th></tr>${m.positionen.map(p=>`<tr><td>${esc(p.name)}</td><td>${nf(p.wert,0)}</td><td class="${p.plus>=0?'up':'dn'}">${pc(p.plus)}</td></tr>`).join('')}</table>`:`<div class="mut">${m.gekauft_einmal?'Derzeit alles in bar.':'Erster Kauf zur Eröffnung des ersten Handelstags im Jänner, gebucht am Abend.'}</div>`}<div class="mut" style="margin-top:6px">Die ${m.anzahl} stärksten Aktien der letzten 12 Monate ohne den letzten, monatlich neu. Stand ${esc(m.stand)}, ohne Steuern.</div>${liveFuss(m.zeit)}${m.vorschau&&m.vorschau.length?`<details><summary class="gross">Vorschau: wer heute vorne liegt ▾</summary><table><tr><th>Wert</th><th>12 Monate ohne den letzten</th></tr>${m.vorschau.map((p,i)=>`<tr><td>${i+1}. ${esc(p.name)}</td><td class="${p.plus>=0?'up':'dn'}">${pc(p.plus)}</td></tr>`).join('')}</table><div class="mut">Stand ${esc(m.stand)}. Keine Kaufliste: entschieden wird am Monatsende.</div></details>`:''}</div>`}
-function regeln(){const g=D.regeln;if(!g)return '';
- return `<h2>So handelt der Agent</h2><div class="card"><table><tr><td>Muster</td><td>${g.muster.map(esc).join(', ')}</td></tr><tr><td>Depot</td><td>${eur(g.depot)}</td></tr><tr><td>Risiko je Trade</td><td>${nf(g.risiko,0)} %, Position höchstens ${nf(g.position,0)} %</td></tr><tr><td>Verkauf</td><td>${g.exit==='nachgezogen'?'nachgezogener Stop ('+nf(g.trail_atr,1)+' ATR)':'festes Ziel'}</td></tr><tr><td>Offenes Risiko</td><td>höchstens ${nf(g.gesamt,0)} %, je Branche ${nf(g.branche,0)} %</td></tr>${g.branche_wert?`<tr><td>Investiert je Branche</td><td>höchstens ${nf(g.branche_wert,0)} %</td></tr>`:''}</table></div>`}
-function kopf(){return `<h1 class="logo" aria-label="Lynkeus"><b>LYNKEUS</b></h1>${tabs()}`}
-function depotSeite(f){view='journal';hier=f;scrollTo(0,0)}
-function depotsSeite(){depotSeite(depotsSeite);const pp=autoJetzt(D.journal),mo=momJetzt(MO),m=mdSumme(KU);
- const k=(f,t,u,w)=>`<div class="card w" onclick="${f}()"><div class="row"><b>${t} ›</b><b>${w}</b></div><div class="mut">${u}</div></div>`;
- $('#app').innerHTML=kopf()+'<h2>Depots · ohne echtes Geld</h2>'+k('journal','Autodepot','Der Agent handelt Ausbrüche nach Trend, Stärke und Fundamentaldaten.',eur(pp&&pp.stand))+k('momSeite','Momentum-Depot','Die stärksten Aktien der letzten 12 Monate, monatlich neu.',eur(mo&&mo.wert))+k('manuell','Manuelles Depot','Du wählst Aktie und Kaufzeitpunkt, der Rest läuft wie im Autodepot.',m.start?eur(m.stand):m.offen.length+' Werte')}
-function momSeite(){depotSeite(momSeite);const m=MO;
- $('#app').innerHTML=kopf()+`<h2>Was der Agent hier macht</h2><div class="card mut">Einmal im Monat ordnet er alle Aktien nach dem Gewinn der letzten 12 Monate ohne den letzten und hält die ${m?m.anzahl:20} stärksten zu gleichen Teilen. Er kauft nur, wenn der Gesamtmarkt über dem 200-Tage-Schnitt liegt. Was aus der Liste fällt, wird verkauft.</div>${momentum()||'<div class="card mut">Lade …</div>'}`}
-window.nachStops=()=>{if(!D)return;if(hier===manuell||hier===depotsSeite){const y=scrollY,q=$('#suche');if(q&&q.value)return;hier();scrollTo(0,y)}};
-function manuell(){depotSeite(manuell);window.nachHandel=manuell;const m=mdSumme(KU),l=mdLesen(),g=MH&&MH.regeln,plus=x=>x>=0?'up':'dn';
- const zeilen=m.offen.map(p=>{const kurs=mdKurs(p.s,KU[p.s]&&KU[p.s][1]),k=kurs??p.einkauf/p.stk,w=p.stk*k;
-  return `<div class="card"><div class="row"><b>${esc(p.n)}</b><b class="${plus(w-p.kosten)}">${pc(w/p.kosten-1)}</b></div><table><tr><td>Bestand</td><td>${mdStk(p.stk)} Stück = ${eur(w)}</td></tr><tr><td>Kaufkurs</td><td>${eur(p.einkauf/p.stk)}</td></tr><tr><td>Kurs</td><td>${kurs==null?'kein aktueller Kurs':eur(kurs)}</td></tr><tr><td>Stop</td><td>${p.r?`${eur(p.r.stop)} (${pc(p.r.stop/k-1)})`:'keiner'}</td></tr>${p.r?`<tr><td>Risiko bis zum Stop</td><td>${mdRisiko(p)>0?eur(mdRisiko(p)):'keines, Stop über Kaufkurs'}</td></tr>`:''}</table>${p.r?(k<=p.r.stop?'<div class="mut warn">Kurs unter dem Stop. Der Verkauf wird nach Börsenschluss verbucht.</div>':''):'<div class="mut">Vor der Umstellung gekauft, daher ohne Stop. Zählt beim Betrag, nicht beim Risiko mit.</div>'}${mdKnoepfe(p.s,p.n,k)}${!p.r&&MH&&MH.werte[p.s]?`<button class="md-k" data-s="${esc(p.s)}" onclick="mdStopSetzen(this.dataset.s)">Stop nach Regeln setzen</button>`:''}</div>`}).join('');
- $('#app').innerHTML=kopf()+`<h2>Manuelles Depot · ohne echtes Geld</h2><div class="card"><div class="row"><div><div class="mut">${m.start?'Stand nach Kosten':'Wert der offenen Positionen'}</div><div class="big">${eur(m.start?m.stand:m.wert)}</div></div>${m.start?`<div style="text-align:right"><b class="${plus(m.stand-m.start)}">${pc(m.stand/m.start-1)}</b><div class="mut">Start ${eur(m.start)}</div></div>`:''}</div><table><tr><td>Realisiert (${m.zu} Trades)</td><td class="${plus(m.real)}">${eur(m.real)}</td></tr><tr><td>Offen (${m.offen.length} Positionen)</td><td class="${plus(m.schwebend)}">${eur(m.schwebend)}</td></tr><tr><td>Investiert</td><td>${eur(m.einkauf)}</td></tr><tr><td>Offenes Risiko</td><td>${eur(m.risiko)}${g?' von '+eur(g.depot*g.gesamt/100):''}</td></tr></table></div>
- ${g?`<details style="margin-bottom:8px"><summary class="gross">Regeln wie im Autodepot ▾</summary><div class="card"><table><tr><td>Aktie und Kaufzeitpunkt</td><td>wählst du</td></tr><tr><td>Risiko je Trade</td><td>${nf(g.risiko,0)} % von ${eur(g.depot)}, bei schwächerer Marktlage weniger</td></tr><tr><td>Je Aktie</td><td>höchstens ${nf(g.position,0)} %</td></tr><tr><td>Offenes Risiko</td><td>höchstens ${nf(g.gesamt,0)} %, je Branche ${nf(g.branche,0)} %</td></tr><tr><td>Investiert je Branche</td><td>höchstens ${nf(g.branche_wert,0)} %</td></tr><tr><td>Verkauf</td><td>nachgezogener Stop (${nf(g.trail_atr,1)} ATR), spätestens nach ${g.max_tage} Handelstagen</td></tr></table><div class="mut" style="margin-top:6px">Der Stop rechnet mit Tageskursen. Verkäufe erscheinen nach Börsenschluss, sobald du die Seite öffnest, mit dem richtigen Tag und Kurs.</div></div></details>`:''}
- ${zeilen||'<div class="card mut">Keine offenen Positionen. Kaufen kannst du bei jeder Aktie in der Watchlist, in der Heatmap oder hier über die Suche.</div>'}
- <div class="card"><b>Aktie suchen und kaufen</b><input id="suche" placeholder="Name oder Kürzel" oninput="suchen(this.value)" style="width:100%;font-size:16px;padding:8px;margin-top:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)"><div id="treffer"></div></div>
- ${l.length?`<div class="card"><b>Buchungen</b><table><tr><th>Wert</th><th>Stück</th><th>Kurs</th></tr>${[...l].reverse().map(t=>`<tr><td>${esc(t.n)}<div class="mut">${esc(mdTag(t.d))} · ${t.art==='kauf'?'Kauf':'Verkauf'}${t.auto?' automatisch ('+esc(t.auto)+')':''}</div></td><td>${mdStk(t.stk)}</td><td style="white-space:nowrap">${eur(t.kurs)}</td></tr>`).join('')}</table><button class="md-k" onclick="mdLoeschen()">Letzten Eintrag löschen</button></div>`:''}
- <div class="card"><b>Sicherung</b><div class="mut">Die Einträge liegen nur in diesem Browser.</div><button class="md-k" onclick="mdSichern()">Herunterladen</button><label class="md-k" style="display:inline-block">Einspielen<input type="file" accept="application/json" style="display:none" onchange="mdLaden(this)"></label></div>`}
-function suchen(q){q=q.trim().toLowerCase();const t=q.length<2?[]:Object.entries(KU).filter(([s,v])=>v[0].toLowerCase().includes(q)||s.toLowerCase().startsWith(q)).slice(0,6);
- $('#treffer').innerHTML=t.map(([s,v])=>`<div style="margin-top:10px"><b>${esc(v[0])}</b> <span class="mut">${esc(s)} · ${eur(v[1])}</span><br>${mdKnoepfe(s,v[0],v[1])}</div>`).join('')}
-function chartKarte(einheit){return '<div class="card"><div class="tabs"><button onclick="zeitraum(21)">1M</button><button onclick="zeitraum(63)">3M</button><button onclick="zeitraum(126)">6M</button><button onclick="zeitraum(260)">1J</button><button onclick="dreiJahre(this)">3J</button><button onclick="stufe(.7)">+</button><button onclick="stufe(1.4)">−</button><button onclick="ansicht()">Hell / Dunkel</button></div><div class="mut" id="von"></div><div style="position:relative"><canvas id="cv" style="touch-action:pan-y"></canvas><div id="achse" title="Ziehen streckt oder staucht, doppelt antippen setzt zurück">↕</div></div><details><summary>Legende · antippen blendet ein oder aus</summary><div class="chips"><button data-an="s20" onclick="schalten(\'s20\')"><i style="background:#3b82f6"></i>20-Tage</button><button data-an="s50" onclick="schalten(\'s50\')"><i style="background:#f59e0b"></i>50-Tage</button><button data-an="s200" onclick="schalten(\'s200\')"><i style="background:#a855f7"></i>200-Tage</button><button data-an="hoch" onclick="schalten(\'hoch\')"><i style="background:var(--up)"></i>20-Tage-Hoch</button><button data-an="bb" onclick="schalten(\'bb\')"><i style="background:#14b8a6"></i>Bollinger</button><button data-an="wolke" onclick="schalten(\'wolke\')"><i style="background:#eab308"></i>Ichimoku</button><button data-an="stuetze" onclick="schalten(\'stuetze\')"><i style="background:#84cc16"></i>Unterstützung</button><button data-an="trend" onclick="schalten(\'trend\')"><i style="background:#ec4899"></i>Trendlinien</button><button data-an="fort" onclick="schalten(\'fort\')"><i style="background:var(--fg)"></i>Fortschreibung</button><button data-an="marken" onclick="schalten(\'marken\')"><i style="background:var(--acc)"></i>Ausbrüche</button><button data-an="vol" onclick="schalten(\'vol\')"><i style="background:var(--mut)"></i>Volumen</button><button data-an="rsi" onclick="schalten(\'rsi\')"><i style="background:var(--acc)"></i>RSI</button><button data-an="macd" onclick="schalten(\'macd\')"><i style="background:var(--acc)"></i>MACD</button><button data-an="stoch" onclick="schalten(\'stoch\')"><i style="background:var(--acc)"></i>Stochastik</button><button onclick="alle(true)">Alle ein</button><button onclick="alle(false)">Alle aus</button></div><div class="mut">Waagrecht gestrichelt: Ausbruchsmarke. Dreieck: Ausbruch mit Volumen. Rechts der senkrechten Linie: Fortschreibung des 40-Tage-Trends mit üblicher Schwankung, keine Vorhersage. RSI mit dem Bereich 40–62. Wischen oder Ziehen verschiebt, nach links über das Ende hinaus sieht man bis zu 6 Monate Fortschreibung, zwei Finger oder das Mausrad zoomen. An der Kursachse rechts (↕) nach oben ziehen streckt den Kurs in der Höhe, nach unten staucht ihn, doppelt antippen setzt zurück. Antippen zeigt das Fadenkreuz mit Datum und Kurs, nochmal antippen blendet es aus. Das Etikett rechts ist der letzte Schlusskurs, kein Live-Kurs. '+(einheit?'In '+einheit+'.':'In Punkten.')+'</div></details></div>'}
-async function marktSeite(id){view='laden';hier=null;
- if(!MK)MK=await fetch('maerkte.json?'+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
- const m=MK[id];if(!m){view='home';hier=()=>marktSeite(id);$('#app').innerHTML='<a class="tv" href="./">← Start</a><p class="mut">Noch keine Chartdaten.</p>';return}
- view='detail';const z=x=>`<span class="${x>0?'up':x<0?'dn':''}">${pc(x)}</span>`;
- $('#app').innerHTML=`<button class="back" onclick="location.href='./'">← Zurück</button><h1>${esc(m.name)}</h1><div class="mut">Letzter Tageslauf: ${nf(m.kurs)} ${esc(m.einheit)} am ${esc(m.datum)}</div><div class="mut" id="live" data-s="${esc(id)}" data-e="${esc(m.einheit)}" data-ab="${esc(m.datum)}"></div>${TV_WELT[id]?`<a class="tv" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(TV_WELT[id])}" target="_blank" rel="noopener">In TradingView öffnen ↗</a>`:''}
- <div class="spalten detail" style="margin-top:10px"><div class="info"><div class="card"><table><tr><td>Heute</td><td id="mheute">${z(m.tag)}</td></tr><tr><td>Ein Monat</td><td>${z(m.monat)}</td></tr><tr><td>Ein Jahr</td><td>${z(m.jahr)}</td></tr><tr><td>Abstand zum Jahreshoch</td><td>${z(m.hoch)}</td></tr><tr><td>Zum 50-Tage-Schnitt</td><td>${z(m.sma50)}</td></tr><tr><td>Zum 200-Tage-Schnitt</td><td>${z(m.sma200)}</td></tr><tr><td>RSI 14</td><td>${m.rsi==null?'–':nf(m.rsi,0)}</td></tr></table></div></div><div class="haupt">${chartKarte(m.einheit)}</div></div>`;
- scrollTo(0,0);liveZeile();akt={c:m.chart,plan:null,einheit:m.einheit,id};fenster=null;kreuz=null;knoepfe();chart(m.chart,null);bedienen($('#cv'))}
-const liveKopf=r=>{const l=r.watch.map(w=>kursJetzt(w.symbol,w.datum)).find(Boolean);return l?`<div class="mut" style="margin-bottom:8px">Kurse: Zwischenstand, abgerufen ${liveUhr(l[3])}. Noten und Signale vom Tagesschluss.</div>`:''};
-function home(){
- hier=null;
- view='home';const r=D.regionen[R];if(!r){$('#app').innerHTML='<h1 class="logo" aria-label="Lynkeus"><b>LYNKEUS</b></h1><p class="mut">Keine Regionen</p>';return}
- const g=r.regime,col=g.faktor>=1?'up':g.faktor>0?'warn':'dn';
- const comps=Object.entries(g.teile).map(([k,v])=>`<div class="comp"><span>${k}</span><div><div class="bar"><i style="width:${v.wert}%"></i></div><div class="mut">${esc(v.text)}</div></div><b>${v.wert}</b></div>`).join('');
- const sek=r.sektoren.map(s=>`<div class="comp"><span>${esc(s.name)}</span><div><div class="bar"><i style="width:${s.perz}%"></i></div><div class="mut">${esc(s.quelle)}</div></div><b>${s.perz}</b></div>`).join('');
- const al=r.watch.filter(w=>w.alert),wl=r.watch.map((w,i)=>{const l=kursJetzt(w.symbol,w.datum);return `<div class="card w ${w.alert?'al':''}" onclick="show(${i})"><div class="row"><b>${esc(w.name)}</b><span><span class="note">${w.note}</span> ${w.score}</span></div><div class="mut">${esc(w.symbol)} · ${eur(l?l[0]:w.kurs)}${l?` <span class="${l[1]>0?'up':l[1]<0?'dn':''}">${pc(l[1])}</span>`:''} · RS ${w.rs}${w.rs_steigt?' ↑':''} · Fund. ${w.fund==null?'–':nf(w.fund,1)+'/10'}</div>${w.alert?'<span class="tag alert">Alert</span>':''}${fondsZeichen(w.name)}${w.setups.map(s=>`<span class="tag">${esc(s.name)}</span>`).join('')}${w.paare.map(p=>`<span class="tag">${esc(p[1])}</span>`).join('')}${w.gesperrt?`<div class="mut warn">Kein Alert: ${esc(w.gesperrt)}</div>`:''}</div>`}).join('');
- $('#app').innerHTML=`<h1 class="logo" aria-label="Lynkeus"><b>LYNKEUS</b></h1><div class="mut">Stand ${esc(r.stand)}</div>${tabs()}
- <div class="spalten start"><div><div class="card"><div class="row"><div><div class="mut">Regime ${rName(r)}</div><div class="big">${g.score}<span class="mut" style="font-size:15px">/100</span></div></div><div style="text-align:right"><b class="${col}">${esc(g.stufe)}</b><div class="mut">Risiko-Faktor ${nf(g.faktor)}</div></div></div>${comps}${g.fehlend.length?`<div class="mut warn">Fehlend: ${g.fehlend.join(', ')}</div>`:''}</div>
- <h2>Sektoren nach relativer Stärke</h2><div class="card">${sek||'<span class="mut">keine Sektorangaben</span>'}</div>
- ${r.nur_watchlist?'':regeln()}</div><div><h2>Watchlist · ${r.watch.length} Werte ${r.nur_watchlist?'':` · ${al.length} Alerts`}</h2>${r.nur_watchlist?'<div class="card mut">Nur zur Beobachtung: Das Autodepot und das Momentum-Depot kaufen hier nicht. Frankreich, Niederlande, Italien, Spanien, Belgien, Finnland und Portugal.</div>':''}${liveKopf(r)}<div class="wl">${wl||'<div class="card mut">Heute erfüllt kein Wert die Bedingungen.</div>'}</div></div></div>
- <p class="mut">Universum ${r.n} Werte${Object.keys(r.raus).length?', aussortiert: '+Object.entries(r.raus).map(([k,v])=>v+' '+k).join(', '):''}. Filter und Pläne, keine Anlageberatung.</p>`;
- scrollTo(0,0);
-}
+ return `<div class="card"><h2>Fonds im letzten Quartal</h2><table>${l.map(x=>`<tr><td>${esc(x.fonds)}</td><td>${esc(x.was)}</td><td><span class="${x.kauf?'up':'dn'}">${x.stueck==null?x.kauf?'▲':'▼':pc(x.stueck,0)}</span></td></tr>`).join('')}</table><div class="mut" style="margin-top:8px">13F-Meldungen, Stand ${dat(l[0].stand)}, bis zu sechs Wochen alt. Kein Signal.</div></div>`}
 function tvLink(sym){const i=sym.lastIndexOf('.'),k=sym.slice(0,i).replace(/-/g,'.'),b=sym.slice(i+1);
  const B={PA:'EURONEXT',AS:'EURONEXT',BR:'EURONEXT',LS:'EURONEXT',MI:'MIL',MC:'BME',HE:'OMXHEX'},s=b==='XETRA'?'XETR:'+k.replace(/\./g,'_'):B[b]?B[b]+':'+k:k;return 'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(s)}
-function show(i){
- view='detail';hier=null;const w=D.regionen[R].watch[i],p=w.plan;window.nachHandel=()=>{$('#handel').innerHTML=mdKnoepfe(w.symbol,w.name,w.kurs)};
- $('#app').innerHTML=`<button class="back" onclick="home()">← Zurück</button><h1>${esc(w.name)}</h1><div class="mut">${esc(w.symbol)} · ${esc(w.sektor||'')} · ${esc(w.index||'')} · Schluss ${eur(w.kurs)} am ${w.datum}</div><div class="mut" id="live" data-s="${esc(w.symbol)}" data-e="€" data-ab="${esc(w.datum)}"></div><a class="tv" href="${tvLink(w.symbol)}" target="_blank" rel="noopener">In TradingView öffnen ↗</a> <span id="handel">${mdKnoepfe(w.symbol,w.name,w.kurs)}</span>
- <div class="spalten detail" style="margin-top:10px"><div class="info"><div class="card"><div class="row"><b>Note ${w.note} (${w.score})</b><span class="mut">RS ${w.rs}${w.rs_steigt?' ↑':''} · Sektor ${w.sektor_perz}</span></div>
- <ul>${w.setups.map(s=>`<li><b>${esc(s.name)}</b>: ${esc(s.text)}</li>`).join('')}</ul>${w.paare.length?`<div>Auslöser heute: <b>${w.paare.map(p=>esc(p[1])).join(', ')}</b></div>`:w.ausloeser.length?`<div class="mut">Auslöser ohne passendes Setup: ${w.ausloeser.map(esc).join(', ')}</div>`:'<div class="mut">Noch kein Auslöser, Wert bleibt auf der Watchlist.</div>'}${w.gesperrt?`<div class="warn">Kein Alert: ${esc(w.gesperrt)}</div>`:''}</div>
- ${p?`<div class="card"><b>Handelsplan</b><table><tr><td>Einstieg</td><td>${eur(p.einstieg)}</td></tr><tr><td>Stop</td><td>${eur(p.stop)} (${pc(p.stop_pct)})</td></tr><tr><td>Verkauf</td><td>${D.regeln&&D.regeln.exit==='nachgezogen'?'Stop wird nachgezogen':eur(p.ziel)+' ('+nf(p.crv,1)+'R)'}</td></tr><tr><td>Stückzahl</td><td>${p.stueck} = ${eur(p.wert)}</td></tr><tr><td>Risiko</td><td>${eur(p.risiko)}</td></tr></table>${(p.hinweise||[]).map(h=>`<div class="mut">${esc(h)}</div>`).join('')}</div>`:''}
- <div class="card"><b>Fundamental ${w.fund==null?'–':nf(w.fund,1)+'/10'}</b>${w.zahlen?`<span class="mut"> · nächste Zahlen ${esc(w.zahlen.slice(0,10))}</span>`:''}<ul>${w.fund_details.map(d=>`<li class="${d[0]=='+'?'up':d[0]=='–'?'dn':''}">${esc(d.slice(d[0]=='+'||d[0]=='–'?2:0))}</li>`).join('')}</ul></div>
- ${fondsKarte(w.name)}${szenarioKarte(w)}</div><div class="haupt">
- ${w.chart?chartKarte('€'):'<div class="card mut">Für diesen Wert ist kein Chart hinterlegt.</div>'}</div></div>`;
- liveZeile();scrollTo(0,0);if(w.chart){akt={c:w.chart,plan:p,id:w.symbol};fenster=null;if(matchMedia('(min-width:1000px)').matches){const d=document.querySelector('.haupt details');d.open=true}kreuz=null;knoepfe();chart(w.chart,p);bedienen($('#cv'))}
-}
-function stat(list){return list&&list.length?`<table><tr><th>Gruppe</th><th>n</th><th>Treffer</th><th>Ø R</th><th>${list[0].eur!=null?'Σ €':'Σ R'}</th></tr>${list.map(s=>`<tr><td>${esc(s.gruppe)}</td><td>${s.n}</td><td>${nf(100*s.treffer,0)} %</td><td class="${s.r_schnitt>0?'up':'dn'}">${nf(s.r_schnitt)}</td><td>${s.eur!=null?nf(s.eur,0):nf(s.r_summe,1)}</td></tr>`).join('')}</table>`:'<div class="mut">Noch keine abgeschlossenen Trades.</div>'}
-function journal(){
- depotSeite(journal);const j=D.journal||{stats:[],letzte:[]};
- const pp=autoJetzt(j);
- $('#app').innerHTML=`<h1 class="logo" aria-label="Lynkeus"><b>LYNKEUS</b></h1>${tabs()}<h2>Was der Agent hier macht</h2><div class="card mut">Er prüft täglich nach Börsenschluss alle Aktien auf Marktlage, Trend, relative Stärke und Fundamentaldaten. Bricht ein Kandidat aus der Watchlist mit hohem Volumen aus, bucht er den Kauf, zieht den Stop nach und verkauft, wenn dieser erreicht wird.</div>${regeln()}${pp?`<h2>Autodepot · ohne echtes Geld${D.regeln&&D.regeln.start?' · seit '+esc(D.regeln.start):''}</h2><div class="card"><div class="row"><div><div class="mut">Stand nach Kosten</div><div class="big">${eur(pp.stand)}</div></div><div style="text-align:right"><b class="${pp.stand>=pp.start?'up':'dn'}">${pc(pp.stand/pp.start-1)}</b><div class="mut">Start ${eur(pp.start)}</div></div></div><table><tr><td>Realisiert (${pp.trades_zu} Trades)</td><td class="${pp.realisiert>=0?'up':'dn'}">${eur(pp.realisiert)}</td></tr><tr><td>Offen (${pp.trades_offen} Positionen)</td><td class="${pp.offen>=0?'up':'dn'}">${eur(pp.offen)}</td></tr><tr><td>Investiert</td><td>${eur(pp.investiert)}</td></tr></table>${liveFuss(pp.zeit)}</div>`:''}${j.verlauf&&j.verlauf.d.length>1?`<h2>Depotverlauf</h2><div class="card"><canvas id="eq"></canvas><div class="mut">Schlussstände in Euro, gestrichelt der Startbetrag.</div></div>`:''}<h2>Ergebnis je Kombination</h2><div class="card">${stat(j.stats)}</div><h2>Letzte Alerts · antippen für den Verlauf</h2><div class="card">${j.letzte.length?`<table><tr><th>Wert</th><th>Status</th><th>R</th><th>€</th></tr>${j.letzte.map((t,i)=>{const e=t.status==='offen'?(pp&&pp.je[t.symbol+'|'+t.datum])??t.offen_eur:t.gewinn_eur;return `<tr class="w" onclick="trade(${i})"><td>${esc(t.name)}<div class="mut">${esc(t.datum)} · ${esc(t.setup)} + ${esc(t.ausloeser)}</div></td><td>${esc(t.status)}</td><td class="${t.r>0?'up':t.r<0?'dn':''}">${t.r===''?'–':nf(+t.r)}</td><td class="${e>0?'up':e<0?'dn':''}">${e===''||e==null?'–':nf(+e,0)}</td></tr>`}).join('')}</table>`:'<div class="mut">Noch keine Alerts.</div>'}</div>
- ${BT&&BT.depot?`<details><summary class="gross">Backtest mit den heutigen Regeln ▾</summary><div class="card"><div class="mut">Rechnet nach, wie die heutigen Regeln früher abgeschnitten hätten. Er nutzt die heutigen Indexmitglieder und fällt deshalb zu schön aus.</div><table><tr><th>Zeitraum</th><th>Trades</th><th>€ je Jahr</th><th>Rückgang</th></tr>${BT.depot.filter(z=>z.gruppe.startsWith('mit Limit')).map(z=>`<tr><td>${z.gruppe.endsWith('gesamt')?'seit 2005':'ab '+esc(BT.grenze.slice(0,4))}</td><td>${z.n}</td><td class="${z.eur>0?'up':'dn'}">${nf(z.eur_je_jahr,0)}</td><td>${nf(100*z.rueckgang,1)} %</td></tr>`).join('')}</table><div class="mut" style="margin-top:6px">Stand ${esc(BT.stand)}. ${esc(BT.hinweis)}</div></div></details>`:''}`;
- scrollTo(0,0);
- if($('#eq'))linien('#eq',j.verlauf.d,[[j.verlauf.stand,css('--acc'),2]],[[pp?pp.start:j.verlauf.stand[0],css('--mut')]]);
-}
-function linien(sel,tage,reihen,marken,h=190){
- const cv=$(sel),dpr=devicePixelRatio||1,W=cv.parentElement.clientWidth-28,n=tage.length,L=2,T=14,B=18;
- cv.width=W*dpr;cv.height=h*dpr;cv.style.height=h+'px';const g=cv.getContext('2d');g.scale(dpr,dpr);
- const alle=[...reihen.flatMap(r=>r[0]),...marken.map(m=>m[0])].filter(v=>v!=null);let lo=Math.min(...alle),hi=Math.max(...alle);const rand=(hi-lo)*.08||1;lo-=rand;hi+=rand;
- const X=i=>n>1?L+i*(W-2*L)/(n-1):W/2,Y=v=>T+(h-T-B)*(1-(v-lo)/(hi-lo));
- marken.forEach(([v,col])=>{if(v==null)return;g.save();g.setLineDash([4,4]);g.strokeStyle=col;g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();g.restore()});
- reihen.forEach(([a,col,w])=>{g.beginPath();g.strokeStyle=col;g.lineWidth=w;let an=0;a.forEach((v,i)=>{if(v==null){an=0;return}an?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));an=1});g.stroke();if(n<30){g.fillStyle=col;a.forEach((v,i)=>{if(v!=null){g.beginPath();g.arc(X(i),Y(v),2,0,7);g.fill()}})}});
- g.fillStyle=css('--mut');g.font='11px system-ui';const tag=d=>d.slice(8,10)+'.'+d.slice(5,7)+'.';
- g.fillText(tag(tage[0]),2,h-4);const e=tag(tage[n-1]);g.fillText(e,W-g.measureText(e).width-2,h-4);
- g.fillText(nf(hi,0)+' €',2,10);g.fillText(nf(lo,0)+' €',2,h-B-2);
-}
-function trade(i){
- view='journal';hier=()=>trade(i);const j=D.journal,t=j.letzte[i],v=(j.trades||{})[t.symbol+'|'+t.datum],e=t.status==='offen'?autoJetzt(j)?.je[t.symbol+'|'+t.datum]??t.offen_eur:t.gewinn_eur;
- const stop=v?v.s[v.s.length-1]:t.stop;
- $('#app').innerHTML=`<button class="back" onclick="journal()">← Zurück</button><h1>${esc(t.name)}</h1><div class="mut">${esc(t.symbol)} · Signal ${esc(t.datum)} · ${esc(t.setup)} + ${esc(t.ausloeser)}</div>
- <div class="card" style="margin-top:10px"><table><tr><td>Status</td><td>${esc(t.status)}${t.ausstieg_datum?' am '+esc(t.ausstieg_datum):''}</td></tr><tr><td>Einstieg</td><td>${t.einstieg===''?'noch nicht gekauft':eur(+t.einstieg)}</td></tr><tr><td>Stop</td><td>${eur(+stop)}</td></tr><tr><td>Stückzahl</td><td>${nf(+t.stueck,0)}</td></tr><tr><td>Ergebnis</td><td class="${e>0?'up':e<0?'dn':''}">${e===''||e==null?'–':eur(+e)}</td></tr></table></div>
- ${v?`<div class="card"><canvas id="tr"></canvas><div class="mut">Blau: Schlusskurs. Orange: nachgezogener Stop. Gestrichelt: Einstieg. In Euro.</div></div>`:'<div class="card mut">Noch kein Kursverlauf vorhanden.</div>'}`;
- scrollTo(0,0);
- if(v)linien('#tr',v.d,[[v.c,css('--acc'),2],[v.s,'#f59e0b',1.5]],[[v.einstieg,css('--mut')],[v.ziel,css('--up')]]);
-}
-function linienAus(c,lang,ab=0){
- const n=c.d.length,k=5,tief=[],hoch=[];
- for(let i=k;i<n-k;i++){const l=c.low.slice(i-k,i+k+1),h=c.high.slice(i-k,i+k+1);if(c.low[i]===Math.min(...l))tief.push(i);if(c.high[i]===Math.max(...h))hoch.push(i)}
- const letzter=c.close[n-1];
- const u=[...tief].reverse().find(i=>c.low[i]<letzter&&Math.min(...c.close.slice(i))>=c.low[i]);
- const trend=(p,w,auf)=>{let best=null;for(let b=p.length-1;b>0;b--)for(let a=b-1;a>=0;a--){const i=p[a],j=p[b];if(lang&&(i<ab||(best&&i>=best.i)))continue;const m=(w[j]-w[i])/(j-i);if(auf?m<=0:m>=0)continue;let ok=true;for(let t=i;t<n;t++){const y=w[i]+m*(t-i);if(auf?c.close[t]<y*0.995:c.close[t]>y*1.005){ok=false;break}}if(ok){const l={i,y0:w[i],y1:w[i]+m*(n-1-i)};if(!lang)return l;best=l}}return best};
- const aus=[];for(let i=20;i<n;i++){const h=Math.max(...c.high.slice(i-20,i)),v=c.volume.slice(i-20,i).reduce((a,x)=>a+x,0)/20;if(c.close[i]>h&&c.volume[i]>=1.5*v)aus.push(i)}
- return{stuetze:u===undefined?null:{i:u,y:c.low[u]},auf:trend(tief,c.low,true),ab:trend(hoch,c.high,false),aus};
-}
-function szenario(w){
+/* Detailseiten: Kurs oben rechts, bei neuen Zwischenständen wird nur er neu geschrieben */
+let kursQuelle=null;
+function preis(){const j=kursQuelle(),t=pc(j.t,2);$('#preis').innerHTML=`<span class="big">${j.text}</span> <b class="${farbe(t)}">${t}</b><div class="mut">Kurs ${j.am}</div>`}
+const fakt=(t,b,u='',tip='')=>`<div${tip?` title="${esc(tip)}"`:''}><span class="mut">${t}</span><b>${b}${u?` <span class="mut">${u}</span>`:''}</b></div>`;
+const laedt=(zur,titel)=>`<a class="zur" href="${zur[0]}">‹ ${zur[1]}</a><div class="ot"><h1>${titel}</h1></div><div style="margin-top:16px">${platz(1,64,20)}${platz(1,breit()?460:360)}</div>`;
+function aktieSeite(sym){seitenkopf('Watchlist','Aktie');brauche('data','fonds','start');const el=$('#app'),zur=['#liste','Watchlist'];
+ if(!D){el.innerHTML=D===null?`<a class="zur" href="#liste">‹ Watchlist</a>`+FEHLT():laedt(zur,'&nbsp;');return}
+ const r=D.regionen.find(r=>r.watch.some(w=>w.symbol===sym)),w=r&&r.watch.find(w=>w.symbol===sym);
+ if(!w){el.innerHTML=`<a class="zur" href="#liste">‹ Watchlist</a>`+leer('Diese Aktie steht gerade nicht auf der Watchlist.','Die Liste entsteht nach jedem Börsenschluss neu. Den Chart gibt es nur für Aktien, die darauf stehen.');return}
+ const p=w.plan,z=szenario(w,r),kauf=()=>mdKnoepfe(w.symbol,w.name,w.kurs);window.nachHandel=()=>{$('#handel').innerHTML=kauf()};document.title='Lynkeus · '+kn(w.name);
+ kursQuelle=()=>{const j=jetzt(w);return{text:eur(j.k),t:j.t,am:vom(j.zeit,w.datum)}};
+ el.innerHTML=`<a class="zur" href="#liste">‹ Watchlist</a><div class="ot"><div><h1>${esc(kn(w.name))}</h1><div class="mut">${[w.symbol.replace(/\.[A-Z]+$/,''),br(w.sektor),w.index].filter(Boolean).map(esc).join(' · ')}</div></div><div class="preis"><div id="preis"></div><div class="knoepfe voll"><span id="handel">${kauf()}</span><a class="knopf" href="${tvLink(w.symbol)}" target="_blank" rel="noopener">TradingView ↗</a></div></div></div>
+ <div class="fakten f5">${fakt('Note',esc(w.note),w.score,'Aus Muster, Stärke und Fundamentaldaten, höchstens 100')}${fakt('Stärke',w.rs,w.rs_steigt?'steigt':'','Rang nach der Kursentwicklung, 100 ist am stärksten')}${fakt('Fundamental',nf(w.fund,1),'/ 10')}${fakt('Ausbruch ab',z?eur(z.marke):'–',z?pc(z.abstand):'')}${fakt('Nächste Zahlen',w.zahlen?dat(w.zahlen):'–')}</div>
+ <div class="spalten breitu"><div>${w.chart?chartKarte('€'):leer('Für diese Aktie ist kein Chart hinterlegt.')}</div><div class="info">
+ <div class="card"><h2>Warum auf der Liste</h2>${w.setups.map(s=>`<div><b>${esc(s.name)}.</b> ${esc(klar(s.text))}.</div>`).join('')}<div style="margin-top:6px">${w.paare.length?`Auslöser: <b>${w.paare.map(p=>esc(p[1])).join(', ')}</b>`:w.ausloeser.length?`<span class="mut">Auslöser ohne passendes Muster: ${w.ausloeser.map(esc).join(', ')}</span>`:'<span class="mut">Noch kein Auslöser, die Aktie bleibt auf der Watchlist.</span>'}</div>${w.gesperrt?`<div class="warn">Kein Alert: ${esc(klar(w.gesperrt))}</div>`:''}<div class="mut" style="margin-top:6px">Branche ${esc(br(w.sektor))}: Rang ${w.sektor_perz??'–'} von 100</div></div>
+ ${p?`<div class="card"><h2>Handelsplan</h2><table class="werte"><tr><td>Einstieg</td><td>${eur(p.einstieg)}</td></tr><tr><td>Stop</td><td>${eur(p.stop)}\u00a0(${pc(p.stop_pct)})</td></tr><tr><td>Verkauf</td><td>${D.regeln&&D.regeln.exit==='nachgezogen'?'Stop wird nachgezogen':eur(p.ziel)+' ('+nf(p.crv,1)+'R)'}</td></tr><tr><td>Stückzahl</td><td>${p.stueck} = ${eur(p.wert)}</td></tr><tr><td>Risiko</td><td>${eur(p.risiko)}</td></tr></table>${(p.hinweise||[]).map(h=>`<div class="mut" style="margin-top:6px">${esc(h)}</div>`).join('')}</div>`:''}
+ ${z?`<div class="card"><h2>Wenn, dann</h2><table class="werte"><tr><td>Ausbruch: Schluss über</td><td>${eur(z.marke)}</td></tr><tr><td>mit Volumen ab</td><td>${nf(z.vol,0)} Stück</td></tr><tr><td>Stop dann etwa</td><td>${eur(z.stop)}\u00a0(${pc(-z.r/z.marke)})</td></tr><tr><td>Kaufmenge</td><td>${z.stueck?z.stueck+' = '+eur(z.stueck*z.marke):'keine, zu teuer für die Regeln'}</td></tr><tr><td>Risiko</td><td>${eur(z.stueck*z.r)}</td></tr>${z.stuetze?`<tr><td>Schwäche, wenn unter</td><td>${eur(z.stuetze.y)}</td></tr>`:''}</table><div class="mut" style="margin-top:8px">Keine Vorhersage, sondern Marken für den nächsten Handelstag. ${r.nur_watchlist?'Alerts gibt es für die Euro-Länder nicht.':'Ein Alert kommt nur, wenn auch die übrigen Regeln passen.'}</div></div>`:''}
+ </div><div class="unten"><div class="card"><h2>Fundamental</h2>${w.fund_details.length?`<ul class="pm">${w.fund_details.map(d=>`<li class="${d[0]==='–'?'m':''}">${esc(klar(/^[+–]/.test(d)?d.slice(2):d))}</li>`).join('')}</ul>`:'<div class="mut">Keine Angaben.</div>'}</div>${fondsKarte(w.name)}</div></div>`;
+ preis();if(w.chart)chartStart({c:w.chart,plan:p,id:w.symbol})}
+/* Marken für den nächsten Handelstag, gerechnet wie in agent/plan.py */
+function szenario(w,r){
  const c=w.chart,g=D.regeln;if(!c||!g)return null;
  const n=c.d.length;let atr=c.high[0]-c.low[0];
  for(let i=1;i<n;i++){const tr=Math.max(c.high[i]-c.low[i],Math.abs(c.high[i]-c.close[i-1]),Math.abs(c.low[i]-c.close[i-1]));atr+=(tr-atr)/14}
  const marke=Math.max(...c.high.slice(-20)),vol=1.5*c.volume.slice(-20).reduce((a,x)=>a+x,0)/20;
  let stop=Math.max(marke-g.stop_atr*atr,Math.min(...c.low.slice(-10))-.25*atr);if(marke-stop<atr)stop=marke-atr;
- const r=marke-stop,faktor=D.regionen[R].regime.faktor,budget=g.depot*g.risiko/100*faktor;
- const stueck=Math.max(0,Math.min(Math.floor(budget/r),Math.floor(g.depot*g.position/100/marke)));
- return{marke,abstand:marke/c.close[n-1]-1,vol,stop,r,stueck,stuetze:linienAus(c).stuetze};
+ const abst=marke-stop,budget=g.depot*g.risiko/100*r.regime.faktor;
+ const stueck=Math.max(0,Math.min(Math.floor(budget/abst),Math.floor(g.depot*g.position/100/marke)));
+ return{marke,abstand:marke/c.close[n-1]-1,vol,stop,r:abst,stueck,stuetze:linienAus(c).stuetze};
 }
-function szenarioKarte(w){
- const z=szenario(w);if(!z)return '';
- return `<div class="card"><b>Wenn-dann-Szenario</b><table><tr><td>Ausbruch, wenn Schluss über</td><td>${eur(z.marke)} (${pc(z.abstand)})</td></tr><tr><td>mit Volumen ab</td><td>${nf(z.vol,0)} Stück</td></tr><tr><td>Stop dann etwa</td><td>${eur(z.stop)} (${pc(-z.r/z.marke)})</td></tr><tr><td>Kaufmenge</td><td>${z.stueck?z.stueck+' = '+eur(z.stueck*z.marke):'keine, zu teuer für die Regeln'}</td></tr><tr><td>Risiko</td><td>${eur(z.stueck*z.r)}</td></tr>${z.stuetze?`<tr><td>Schwäche, wenn unter</td><td>${eur(z.stuetze.y)}</td></tr>`:''}</table><div class="mut">Keine Vorhersage, sondern Marken für den nächsten Handelstag. ${D.regionen[R].nur_watchlist?'Alerts gibt es für die Euro-Länder nicht.':'Ein Alert kommt nur, wenn auch die übrigen Regeln passen.'}</div></div>`;
-}
+function marktSeite(id){seitenkopf('','Markt');brauche('maerkte','start');const el=$('#app'),zur=['./','Start'];
+ if(MK===undefined){el.innerHTML=laedt(zur,'&nbsp;');return}
+ const m=MK&&MK[id];if(!m){el.innerHTML=`<a class="zur" href="./">‹ Start</a>`+(MK===null?FEHLT():leer('Für diesen Wert gibt es noch keine Chartdaten.','Sie kommen mit dem nächsten Tageslauf.'));return}
+ const [name,land]=m.name.split(' · '),p=x=>pz(x),n=x=>nf(x,x>=1000?0:2);document.title='Lynkeus · '+name;
+ kursQuelle=()=>{const l=kursJetzt(id,m.datum),e=m.einheit?'\u00a0'+m.einheit:'';return l?{text:n(l[0])+e,t:l[1],am:vom(l[3])}:{text:n(m.kurs)+e,t:m.tag,am:vom(null,m.datum)}};
+ el.innerHTML=`<a class="zur" href="./">‹ Start</a><div class="ot"><div><h1>${esc(name)}</h1><div class="mut">${esc(land||(m.einheit?'in '+m.einheit:'Index, in Punkten'))}</div></div><div class="preis"><div id="preis"></div>${TV_WELT[id]?`<a class="knopf" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(TV_WELT[id])}" target="_blank" rel="noopener">TradingView ↗</a>`:''}</div></div>
+ <div class="fakten f2">${fakt('Ein Monat',p(m.monat))}${fakt('Ein Jahr',p(m.jahr))}${fakt('Zum Jahreshoch',p(m.hoch))}${fakt('RSI 14',m.rsi==null?'–':nf(m.rsi,0),'','Unter 30 gilt als überverkauft, über 70 als überkauft')}${fakt('Zum 50-Tage-Schnitt',p(m.sma50))}${fakt('Zum 200-Tage-Schnitt',p(m.sma200))}</div>
+ <div style="margin-top:20px">${chartKarte(m.einheit)}</div>`;
+ preis();chartStart({c:m.chart,plan:null,einheit:m.einheit,id})}
+
+/* Depots */
+const DEPOTS=[['depots','Übersicht'],['auto','Autodepot'],['momentum','Momentum'],['manuell','Manuell']];
+const depotKopf=an=>`<div class="ot"><h1>Depots <small>ohne echtes Geld</small></h1><div class="seg">${DEPOTS.map(([h,t])=>`<a class="${h===an?'on':''}" href="#${h}"${h===an?' aria-current="page"':''}>${t}</a>`).join('')}</div></div>`;
+const summe=(w,start,text)=>`<div class="kz" style="align-items:flex-end;margin-top:20px"><div><div class="mut">Stand nach Kosten</div><span class="big">${eur(w)}</span> ${start?`<b style="font-size:17px">${pz(w/start-1)}</b>`:''}</div><div class="mut">${text}</div></div>`;
+const standAuto=()=>D.regionen.filter(r=>!r.nur_watchlist).map(r=>r.watch.map(w=>w.datum).sort().at(-1)||r.stand.slice(0,10)).sort().at(-1);
+const bewegt=w=>w&&w.length>1&&Math.max(...w)>Math.min(...w);
+function depotsSeite(){seitenkopf('Depots','Depots');brauche('data','momentum_depot','kurse','start');const pp=autoJetzt(D&&D.journal),mo=momJetzt(MO),m=mdSumme(KU||{}),v=D&&D.journal&&D.journal.verlauf,zu=[];
+ const k=(da,ziel,titel,text,w,start,am,werte)=>{if(da===undefined)return `<div class="card">${platz(3,34)}</div>`;if(w==null)return '';if(bewegt(werte))zu.push([ziel,werte,start]);
+  return `<a class="card" href="#${ziel}"><h2>${titel}</h2><div class="mut" style="margin:4px 0 12px">${text}</div><div class="stand"><div class="big">${eur(w)}</div>${start?`<b>${pz(w/start-1)}</b> `:''}<span class="mut">${am}</span>${bewegt(werte)?`<canvas data-z="${ziel}"></canvas>`:''}</div></a>`},n=(o,z)=>`${o} offen, ${z} abgeschlossen`;
+ $('#app').innerHTML=depotKopf('depots')+(D===null&&MO===null?`<div style="margin-top:20px">${FEHLT()}</div>`:'')+`<div class="drei">${k(D,'auto','Autodepot','Der Agent handelt Ausbrüche nach Trend, Stärke und Fundamentaldaten.',pp&&pp.stand,pp&&pp.start,pp?pp.trades_offen||pp.trades_zu?n(pp.trades_offen,pp.trades_zu):'noch kein Trade':'',v&&v.stand)}${k(MO,'momentum','Momentum-Depot','Die stärksten Aktien der letzten zwölf Monate, monatlich neu.',mo&&mo.wert,mo&&mo.startwert,mo?mo.positionen.length?mo.positionen.length+' Aktien':mo.gekauft_einmal?'derzeit alles in bar':'erster Kauf im Jänner':'',mo&&(mo.verlauf||[]).map(z=>z.wert))}${k(MDda?1:undefined,'manuell','Manuelles Depot','Du wählst Aktie und Kaufzeitpunkt, der Rest läuft wie im Autodepot.',m.start?m.stand:m.wert,m.start,m.offen.length||m.zu?n(m.offen.length,m.zu):'noch keine Käufe')}</div>
+ <p class="mut">Kurse ${vom([pp&&pp.zeit,mo&&mo.zeit].filter(Boolean).sort().at(-1),D?standAuto():mo&&mo.stand)}.</p>`.replace(/<p class="mut">Kurse Tagesschluss \.<\/p>/,'');
+ document.querySelectorAll('canvas[data-z]').forEach(c=>{const [,w,s]=zu.find(z=>z[0]===c.dataset.z);linie(c,w,s)})}
+let MDda=false;mdBereit.then(()=>{MDda=true;if(['depots','manuell'].includes(gezeigt)&&!($('#suche')&&$('#suche').value))zeichne()});
+const statTafel=l=>l&&l.length?`<table><tr><th>Gruppe</th><th>Trades</th><th>Treffer</th><th>Ø R</th><th>${l[0].eur!=null?'Summe €':'Summe R'}</th></tr>${l.map(s=>`<tr><td>${esc(s.gruppe)}</td><td>${s.n}</td><td>${nf(100*s.treffer,0)} %</td><td>${bunt(mitPlus(nf(s.r_schnitt)))}</td><td>${s.eur!=null?bunt(mitPlus(nf(s.eur,0))):bunt(mitPlus(nf(s.r_summe,1)))}</td></tr>`).join('')}</table>`:'';
+const tradeGewinn=(t,pp)=>{const e=t.status==='offen'?(pp&&pp.je[t.symbol+'|'+t.datum])??t.offen_eur:t.gewinn_eur;return e===''||e==null?null:+e};
+function autoSeite(){seitenkopf('Depots','Autodepot');brauche('data','backtest','start');const el=$('#app');
+ if(!D){el.innerHTML=depotKopf('auto')+(D===null?FEHLT():`<div style="margin-top:20px">${platz(1,58,20)}${platz(1,230,20)}${platz(5,30)}</div>`);return}
+ const j=D.journal||{stats:[],letzte:[]},pp=autoJetzt(j),v=j.verlauf,kurve=v&&bewegt(v.stand),l=j.letzte||[];
+ el.innerHTML=depotKopf('auto')+(pp?summe(pp.stand,pp.start,`Start ${eur(pp.start)}${D.regeln&&D.regeln.start?' am '+esc(D.regeln.start):''}. Kurse ${vom(pp.zeit,standAuto())}.`)+`<div class="fakten f2">${fakt('Realisiert',gv(pp.realisiert),pp.trades_zu===1?'1 Trade':pp.trades_zu+' Trades')}${fakt('Offen',gv(pp.offen),pp.trades_offen===1?'1 Position':pp.trades_offen+' Positionen')}${fakt('Investiert',eur(pp.investiert))}</div>`:'')+
+ `<div class="spalten"><div class="haupt">${kurve?`<section><h2>Verlauf</h2><canvas class="kurve" id="eq"></canvas><div class="mut">Schlussstände in Euro, gestrichelt der Startbetrag.</div></section>`:''}
+ <section><h2>Trades</h2>${l.length?`<table><tr><th>Aktie</th><th>Status</th><th>R</th><th>Ergebnis</th></tr>${l.map(t=>{const e=tradeGewinn(t,pp);return `<tr onclick="location.hash='t='+encodeURIComponent('${esc(t.symbol)}|${esc(t.datum)}')"><td><a href="#t=${encodeURIComponent(t.symbol+'|'+t.datum)}"><b>${esc(kn(t.name))}</b></a><div class="mut">${dat(t.datum)} · ${esc(t.setup)} + ${esc(t.ausloeser)}</div></td><td>${esc(t.status)}</td><td>${t.r===''||t.r==null?'–':bunt(mitPlus(nf(+t.r)))}</td><td>${gv(e)}</td></tr>`}).join('')}</table>`:leer('Noch kein Trade.','Der Agent kauft, sobald eine Aktie der Watchlist mit hohem Volumen ausbricht und die Regeln es erlauben. Dann erscheint sie hier mit ihrem Verlauf.')}</section>
+ ${j.stats&&j.stats.length?`<section><h2>Ergebnis je Kombination</h2>${statTafel(j.stats)}</section>`:''}</div>
+ <div class="info"><div class="card"><h2>So handelt der Agent</h2>${regeln()}</div>
+ <details id="macht"><summary>Was der Agent hier macht</summary><div class="mut">Er prüft täglich nach Börsenschluss alle Aktien auf Marktlage, Trend, relative Stärke und Fundamentaldaten. Bricht ein Kandidat aus der Watchlist mit hohem Volumen aus, bucht er den Kauf, zieht den Stop nach und verkauft, wenn dieser erreicht wird. R ist das Ergebnis je riskiertem Euro.</div></details>
+ ${BT&&BT.depot?`<details id="backtest"><summary>Backtest mit den heutigen Regeln</summary><div class="mut">Rechnet nach, wie die heutigen Regeln früher abgeschnitten hätten. Er nutzt die heutigen Indexmitglieder und fällt deshalb zu schön aus.</div><table><tr><th>Zeitraum</th><th>Trades</th><th>€ je Jahr</th><th>Rückgang</th></tr>${BT.depot.filter(z=>z.gruppe.startsWith('mit Limit')).map(z=>`<tr><td>${z.gruppe.endsWith('gesamt')?'seit 2005':'ab '+esc(BT.grenze.slice(0,4))}</td><td>${z.n}</td><td>${bunt(mitPlus(nf(z.eur_je_jahr,0)))}</td><td>${nf(100*z.rueckgang,1)} %</td></tr>`).join('')}</table><div class="mut" style="margin-top:6px">Stand ${dat(BT.stand)}. ${esc(BT.hinweis)}</div></details>`:''}</div></div>`;
+ if(kurve)kurven($('#eq'),v.d,[[v.stand,'--fg','Stand']],[[pp?pp.start:v.stand[0],'--mut']])}
+function tradeSeite(k){seitenkopf('Depots','Trade');brauche('data','start');const el=$('#app'),zur=`<a class="zur" href="#auto">‹ Autodepot</a>`;
+ if(!D){el.innerHTML=zur+(D===null?FEHLT():`<div style="margin-top:20px">${platz(1,58,20)}${platz(1,280)}</div>`);return}
+ const j=D.journal||{},t=(j.letzte||[]).find(t=>t.symbol+'|'+t.datum===k);if(!t){el.innerHTML=zur+leer('Diesen Trade gibt es nicht mehr.');return}
+ const v=(j.trades||{})[k],pp=autoJetzt(j),stop=v?v.s[v.s.length-1]:t.stop;document.title='Lynkeus · '+kn(t.name);
+ el.innerHTML=`${zur}<div class="ot"><div><h1>${esc(kn(t.name))}</h1><div class="mut">${esc(t.symbol.replace(/\.[A-Z]+$/,''))} · Signal ${dat(t.datum)} · ${esc(t.setup)} + ${esc(t.ausloeser)}</div></div><div class="preis"><div><span class="big">${gv(tradeGewinn(t,pp))}</span><div class="mut">Ergebnis${pp&&pp.zeit&&t.status==='offen'?', Kurs '+vom(pp.zeit):''}</div></div></div></div>
+ <div class="fakten f4">${fakt('Status',esc(t.status),t.ausstieg_datum?kurz(t.ausstieg_datum):'')}${fakt('Einstieg',t.einstieg===''?'noch nicht gekauft':eur(+t.einstieg))}${fakt('Stop',eur(+stop))}${fakt('Stückzahl',nf(+t.stueck,0))}</div>
+ <div style="margin-top:20px">${v?`<div class="leg" style="margin-bottom:8px"><span><i style="background:var(--fg)"></i>Schlusskurs</span><span><i style="background:var(--l50)"></i>nachgezogener Stop</span><span><i style="background:none;border-top:2px dashed var(--mut)"></i>Einstieg</span>${v.ziel?'<span><i style="background:none;border-top:2px dashed var(--up)"></i>Ziel</span>':''}</div><canvas class="kurve" id="tr"></canvas><div class="mut">In Euro, Tagesschluss.</div>`:leer('Noch kein Kursverlauf vorhanden.','Er beginnt am Tag nach dem Kauf.')}</div>`;
+ if(v)kurven($('#tr'),v.d,[[v.c,'--fg','Kurs'],[v.s,'--l50','Stop']],[[v.einstieg,'--mut'],[v.ziel,'--up']],breit()?380:260)}
+function momSeite(){seitenkopf('Depots','Momentum-Depot');brauche('momentum_depot','start');const el=$('#app'),m=momJetzt(MO);
+ if(!m){el.innerHTML=depotKopf('momentum')+(MO===null?FEHLT():`<div style="margin-top:20px">${platz(1,58,20)}${platz(6,34)}</div>`);return}
+ const v=m.verlauf||[],kurve=bewegt(v.map(z=>z.wert)),vl=m.vorschau||[],liste=`<table><tr><th>Aktie</th><th>12 Monate ohne den letzten</th></tr>${vl.map((p,i)=>`<tr><td>${i+1}. ${esc(kn(p.name))}</td><td>${pz(p.plus)}</td></tr>`).join('')}</table><div class="mut" style="margin-top:6px">Stand ${dat(m.stand)}. Keine Kaufliste: entschieden wird am Monatsende.</div>`;
+ const vorschau=!vl.length?'':m.positionen.length?`<details id="vorschau"><summary>Vorschau: wer heute vorne liegt</summary>${liste}</details>`:`<section><h2>Vorschau: wer heute vorne liegt</h2>${liste}</section>`;
+ el.innerHTML=depotKopf('momentum')+summe(m.wert,m.startwert,`Start ${eur(m.startwert)} am ${dat(m.start)}. Kurse ${vom(m.zeit,m.stand)}.`)+`<div class="fakten f4">${fakt('S&amp;P-500-ETF',pz(m.sp500),'zum Vergleich')}${fakt('Aktien',m.positionen.length,'von '+m.anzahl)}${fakt('In bar',eur(m.kasse))}${fakt('Orders',m.orders??'–','bisher')}</div>
+ <div class="spalten"><div class="haupt">${kurve?`<section><h2>Verlauf</h2><div class="leg" style="margin-bottom:8px"><span><i style="background:var(--fg)"></i>Momentum-Depot</span><span><i style="background:var(--l50)"></i>S&amp;P-500-ETF</span></div><canvas class="kurve" id="mo"></canvas></section>`:''}
+ <section><h2>Aktien im Depot</h2>${m.positionen.length?`<table><tr><th>Aktie</th><th>Wert</th><th>seit Kauf</th></tr>${m.positionen.map(p=>`<tr><td>${esc(kn(p.name))}</td><td>${eur(p.wert)}</td><td>${pz(p.plus)}</td></tr>`).join('')}</table>`:leer(m.gekauft_einmal?'Derzeit alles in bar.':'Noch keine Aktien.',m.gekauft_einmal?'Gekauft wird wieder am Monatsanfang, wenn der Gesamtmarkt über seinem 200-Tage-Schnitt liegt.':'Der erste Kauf folgt zur Eröffnung des ersten Handelstags im Jänner und wird am Abend gebucht.')}</section>${m.positionen.length?'':vorschau}</div>
+ <div class="info"><div class="card"><h2>So handelt der Agent</h2><div class="mut">Einmal im Monat ordnet er alle Aktien nach dem Gewinn der letzten zwölf Monate ohne den letzten und hält die ${m.anzahl} stärksten zu gleichen Teilen. Er kauft nur, wenn der Gesamtmarkt über dem 200-Tage-Schnitt liegt. Was aus der Liste fällt, wird verkauft. Ohne Steuern gerechnet.</div></div>
+ ${m.positionen.length?vorschau:''}</div></div>`;
+ if(kurve)kurven($('#mo'),v.map(z=>z.d),[[v.map(z=>z.wert),'--fg','Depot'],[v.map(z=>m.startwert*(1+z.sp)),'--l50','ETF']],[[m.startwert,'--mut']])}
+function manuell(){seitenkopf('Depots','Manuelles Depot');brauche('kurse','start');const el=$('#app');
+ if(!MDda){el.innerHTML=depotKopf('manuell')+`<div style="margin-top:20px">${platz(1,58,20)}${platz(6,34)}</div>`;return}
+ const kurse=KU||{},m=mdSumme(kurse),l=mdLesen(),g=MH&&MH.regeln,zeit=m.offen.map(p=>(kursJetzt(p.s)||[])[3]).filter(Boolean).sort().at(-1);
+ const karten=m.offen.map(p=>{const kurs=mdKurs(p.s,kurse[p.s]&&kurse[p.s][1]),k=kurs??p.einkauf/p.stk,w=p.stk*k;
+  return `<div class="card"><div class="kz"><b>${esc(kn(p.n))}</b><b>${pz(w/p.kosten-1)}</b></div><table class="werte"><tr><td>Bestand</td><td>${mdStk(p.stk)} Stück = ${eur(w)}</td></tr><tr><td>Kaufkurs</td><td>${eur(p.einkauf/p.stk)}</td></tr><tr><td>Kurs</td><td>${kurs==null?'kein aktueller Kurs':eur(kurs)}</td></tr><tr><td>Stop</td><td>${p.r?`${eur(p.r.stop)}\u00a0(${pc(p.r.stop/k-1)})`:'keiner'}</td></tr>${p.r?`<tr><td>Risiko bis zum Stop</td><td>${mdRisiko(p)>0?eur(mdRisiko(p)):'keines, Stop über Kaufkurs'}</td></tr>`:''}</table>${p.r?k<=p.r.stop?'<div class="warn" style="font-size:14px">Kurs unter dem Stop. Der Verkauf wird nach Börsenschluss verbucht.</div>':'':'<div class="mut">Vor der Umstellung gekauft, daher ohne Stop. Zählt beim Betrag, nicht beim Risiko mit.</div>'}<div class="knoepfe">${mdKnoepfe(p.s,p.n,k)}${!p.r&&MH&&MH.werte[p.s]?`<button class="md-k" data-s="${esc(p.s)}" onclick="mdStopSetzen(this.dataset.s)">Stop nach Regeln setzen</button>`:''}</div></div>`}).join('');
+ el.innerHTML=depotKopf('manuell')+(m.start?summe(m.stand,m.start,`Start ${eur(m.start)}. ${m.offen.length?`Kurse ${zeit?vom(zeit):'vom letzten Tagesschluss'}.`:''}`):`<div style="margin-top:20px"><div class="mut">Wert der offenen Positionen</div><span class="big">${eur(m.wert)}</span></div>`)
+ +`<div class="fakten f4">${fakt('Realisiert',gv(m.real),m.zu===1?'1 Trade':m.zu+' Trades')}${fakt('Offen',gv(m.schwebend),m.offen.length===1?'1 Position':m.offen.length+' Positionen')}${fakt('Investiert',eur(m.einkauf))}${fakt('Offenes Risiko',eur(m.risiko),g?'von '+eur(g.depot*g.gesamt/100,0):'')}</div>
+ <div class="spalten"><div class="haupt"><section><h2>Positionen</h2>${karten?`<div class="pos">${karten}</div>`:leer('Noch keine offenen Positionen.','Kaufen kannst du über die Suche, bei jeder Aktie der Watchlist und in der Heatmap auf der Startseite.')}</section>
+ ${l.length?`<section><h2>Buchungen</h2><table><tr><th>Aktie</th><th>Stück</th><th>Kurs</th></tr>${[...l].reverse().map(t=>`<tr><td>${esc(kn(t.n))}<div class="mut">${esc(mdTag(t.d))} · ${t.art==='kauf'?'Kauf':'Verkauf'}${t.auto?' automatisch ('+esc(t.auto)+')':''}</div></td><td>${mdStk(t.stk)}</td><td>${eur(t.kurs)}</td></tr>`).join('')}</table><button class="md-k klein" style="margin-top:12px" onclick="mdLoeschen()">Letzten Eintrag löschen</button></section>`:''}</div>
+ <div class="info"><div class="card"><h2>Aktie kaufen</h2><input id="suche" type="search" placeholder="Name oder Kürzel" aria-label="Aktie suchen" autocomplete="off" oninput="suchen(this.value)"><div id="treffer" class="mut">Such eine der rund ${Math.floor(Object.keys(kurse).length/50)*50} Aktien. Die Stückzahl und der Stop folgen aus den Regeln.</div></div>
+ ${g?`<details id="regeln"><summary>Regeln wie im Autodepot</summary><table class="werte"><tr><td>Aktie und Kaufzeitpunkt</td><td>wählst du</td></tr><tr><td>Risiko je Trade</td><td>${nf(g.risiko,0)} % von ${eur(g.depot)}, bei schwächerer Marktlage weniger</td></tr><tr><td>Je Aktie</td><td>höchstens ${nf(g.position,0)} %</td></tr><tr><td>Offenes Risiko</td><td>höchstens ${nf(g.gesamt,0)} %, je Branche ${nf(g.branche,0)} %</td></tr><tr><td>Investiert je Branche</td><td>höchstens ${nf(g.branche_wert,0)} %</td></tr><tr><td>Verkauf</td><td>nachgezogener Stop (${nf(g.trail_atr,1)} ATR), spätestens nach ${g.max_tage} Handelstagen</td></tr></table><div class="mut" style="margin-top:6px">Der Stop rechnet mit Tageskursen. Verkäufe erscheinen nach Börsenschluss, sobald du die Seite öffnest, mit dem richtigen Tag und Kurs.</div></details>`:''}
+ <details id="sicherung"><summary>Sicherung</summary><div class="mut">Die Einträge liegen nur in diesem Browser.</div><div class="knoepfe" style="margin-top:10px"><button class="md-k klein" onclick="mdSichern()">Herunterladen</button><label class="md-k klein">Einspielen<input type="file" accept="application/json" hidden onchange="mdLaden(this)"></label></div></details></div></div>`}
+function suchen(q){q=q.trim().toLowerCase();const t=q.length<2?[]:Object.entries(KU||{}).filter(([s,v])=>v[0].toLowerCase().includes(q)||s.toLowerCase().startsWith(q)).slice(0,6);
+ $('#treffer').innerHTML=t.map(([s,v])=>`<div class="treffer" style="color:var(--fg)"><div class="kz"><b>${esc(v[0])}</b><span>${eur(mdKurs(s,v[1]))}</span></div><span class="mut">${esc(s)}</span><div class="knoepfe">${mdKnoepfe(s,v[0],v[1])}</div></div>`).join('')||(q.length<2?'Mindestens zwei Buchstaben eingeben.':KU?'Keine Aktie gefunden.':'Die Kurse laden noch.')}
+/* Schöne Stufen für eine Achse */
+function stufen(lo,hi,k=5){const roh=(hi-lo)/k||1,zehn=10**Math.floor(Math.log10(roh)),s=[1,2,5,10].map(f=>f*zehn).find(x=>x>=roh),l=[];for(let x=Math.ceil(lo/s)*s;x<=hi;x+=s)l.push(x);return l}
+/* Einfache Kurve für Depots und Trades mit Fadenkreuz. reihen: [Werte, Farbe, Name], marken: [Wert, Farbe] gestrichelt. */
+function kurven(cv,tage,reihen,marken,h=230){let hier=null;const n=tage.length,AX=62,T=10,B=22;
+ const alle=[...reihen.flatMap(r=>r[0]),...marken.map(m=>m[0])].filter(v=>v!=null),rand=(Math.max(...alle)-Math.min(...alle))*.08||1,lo=Math.min(...alle)-rand,hi=Math.max(...alle)+rand;
+ const malen=()=>{const dpr=devicePixelRatio||1,W=cv.clientWidth,WP=W-AX;cv.style.height=h+'px';cv.width=W*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const X=i=>n>1?4+i*(WP-10)/(n-1):WP/2,Y=v=>T+(h-T-B)*(1-(v-lo)/(hi-lo));g.font='11px system-ui';g.lineWidth=1;
+  for(const x of stufen(lo,hi,4)){g.strokeStyle=css('--line');g.beginPath();g.moveTo(0,Y(x));g.lineTo(WP,Y(x));g.stroke();g.fillStyle=css('--mut');g.fillText(nf(x,hi>=1000?0:2)+' €',WP+6,Y(x)+4)}
+  g.setLineDash([4,4]);marken.forEach(([v,f])=>{if(v==null)return;g.strokeStyle=css(f);g.beginPath();g.moveTo(0,Y(v));g.lineTo(WP,Y(v));g.stroke()});g.setLineDash([]);g.lineJoin='round';
+  reihen.forEach(([a,f])=>{g.strokeStyle=g.fillStyle=css(f);g.lineWidth=2;g.beginPath();let an=0;a.forEach((v,i)=>{if(v==null){an=0;return}an?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));an=1});g.stroke();g.beginPath();g.arc(X(n-1),Y(a.at(-1)),3,0,7);g.fill()});
+  g.fillStyle=css('--mut');[0,Math.floor((n-1)/2),n-1].filter((x,i,l)=>l.indexOf(x)===i).forEach((i,k,l)=>{g.textAlign=k?k===l.length-1?'right':'center':'left';g.fillText(kurz(tage[i]),k===l.length-1&&k?WP:k?X(i):0,h-5)});g.textAlign='left';
+  if(hier!=null){g.strokeStyle=css('--fg');g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(hier),0);g.lineTo(X(hier),h-B);g.stroke();g.setLineDash([]);
+   const txt=kurz(tage[hier])+'  '+reihen.map(([a,,name])=>`${name} ${eur(a[hier])}`).join('  ');g.font='600 12px system-ui';const b=g.measureText(txt).width+14,x=Math.max(0,Math.min(W-b,X(hier)-b/2));g.fillStyle=css('--fg');g.fillRect(x,0,b,20);g.fillStyle=css('--bg');g.fillText(txt,x+7,14)}};
+ const zeig=e=>{const r=cv.getBoundingClientRect();hier=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-4)/((r.width-AX-10)/((n-1)||1)))));malen()};
+ cv.style.touchAction='pan-y';cv.onpointermove=cv.onpointerdown=zeig;cv.onpointerleave=cv.onpointercancel=()=>{hier=null;malen()};malen()}
+
+/* Linien und Anzeigen im Chart. Ab Werk nur Kurs, 50 und 200 Tage, Ausbrüche und Volumen, alles andere per Schalter. */
+const LINIEN={s20:['--l20','20 Tage'],s50:['--l50','50 Tage'],s200:['--l200','200 Tage'],hoch:['--up','20-Tage-Hoch'],bb:['--lbb','Bollinger'],wolke:['--lwo','Ichimoku'],stuetze:['--lst','Unterstützung'],trend:['--ltr','Trendlinien'],fort:['--fg','Fortschreibung']};
+const ANZEIGEN={marken:'Ausbrüche',vol:'Volumen',rsi:'RSI',macd:'MACD',stoch:'Stochastik'};
+const AN={};for(const k in {...LINIEN,...ANZEIGEN})AN[k]=['s50','s200','marken','vol'].includes(k);try{Object.assign(AN,JSON.parse(localStorage.getItem('ta_an2')||'{}'))}catch(e){}
+function chartKarte(einheit){const chip=(k,f,t)=>`<button data-an="${k}" onclick="schalten('${k}')"><i style="background:var(${f})"></i>${t}</button>`;
+ return `<div class="kz" style="margin-bottom:8px"><div class="seg" id="zr">${[['1M',21],['3M',63],['6M',126],['1J',260]].map(([n,t])=>`<button data-zr="${n}" onclick="zeitraum(${t},'${n}')">${n}</button>`).join('')}<button data-zr="3J" onclick="dreiJahre(this)">3J</button></div><div class="leg" id="leg"></div></div>
+ <div style="position:relative"><canvas id="cv" style="touch-action:pan-y"></canvas><div id="achse" title="Ziehen streckt oder staucht den Kurs, doppelt antippen setzt zurück"></div></div><div class="mut" id="von" style="margin-top:6px"></div>
+ <details id="linien"><summary>Linien und Anzeigen wählen</summary><div class="chips">${Object.entries(LINIEN).map(([k,[f,t]])=>chip(k,f,t)).join('')}${Object.entries(ANZEIGEN).map(([k,t])=>chip(k,'--mut',t)).join('')}<button class="ohne" onclick="alle(true)">Alle ein</button><button class="ohne" onclick="alle(false)">Alle aus</button><button class="ohne" onclick="stufe(.7)" aria-label="Vergrößern">+</button><button class="ohne" onclick="stufe(1.4)" aria-label="Verkleinern">−</button></div></details>
+ <details id="hilfe"><summary>So bedienst du den Chart</summary><div class="mut" style="max-width:760px"><p style="margin-top:0">Wischen oder Ziehen verschiebt, zwei Finger oder das Mausrad zoomen. Über das Ende hinaus nach links geschoben erscheint die Fortschreibung für bis zu sechs Monate. An der Kursachse rechts nach oben ziehen streckt den Kurs, nach unten staucht ihn, doppelt antippen setzt zurück. Antippen zeigt das Fadenkreuz mit Datum und Kurs, nochmal antippen blendet es aus.</p><p>Waagrecht gestrichelt ist die Ausbruchsmarke, ein Dreieck steht für einen Ausbruch mit Volumen. Die Fortschreibung verlängert den Trend der letzten 40 Tage mit der üblichen Schwankung und ist keine Vorhersage. Beim RSI ist der Bereich von 40 bis 62 markiert. Das Etikett rechts ist der letzte Schlusskurs. ${einheit?'Alles in '+esc(einheit)+'.':'Alles in Punkten.'}</p></div></details>`}
+let akt=null,kreuz=null;                // akt: gezeigter Chart {c, plan, einheit, id}
 let dehnung=1;                          // Höhe der Kursachse: unter 1 gestreckt, über 1 gestaucht
 let fenster=null,zuk=0;                 // zuk: Handelstage, um die in die Zukunft geschoben wurde
 const ZUKUNFT=126;                       // etwa 6 Monate
+function chartStart(a){akt=a;kreuz=null;dehnung=1;$('#leg').dataset.an='';knoepfe();bedienen($('#cv'));zeitraum(126,'6M')}
+const bereich=n=>document.querySelectorAll('#zr button').forEach(b=>{const an=b.dataset.zr===n;b.classList.toggle('on',an);b.setAttribute('aria-pressed',an)});
 function zoom(n,von,bis){const len=Math.min(n,Math.max(20,Math.round(bis-von)));const v=Math.max(0,Math.min(n-len+ZUKUNFT,Math.round(von))),a=Math.min(v,n-len);zuk=v-a;fenster=[a,a+len]}
-const lage=()=>[fenster[0]+zuk,fenster[1]+zuk];
-function zeitraum(t){const c=akt.c,n=c.d.length;zoom(n,n-t,n);chart(c,akt.plan)}
+const stelleImChart=()=>[fenster[0]+zuk,fenster[1]+zuk];
+function zeitraum(t,name){const c=akt.c,n=c.d.length;zoom(n,n-t,n);bereich(name);chart(c,akt.plan)}
 // 3-Jahres-Ansicht: lange Kerzen erst beim Antippen laden, die Linien hier nachrechnen
 async function dreiJahre(knopf){const a=akt;
- if(!a.lang){knopf.textContent='lädt…';
-  const l=await fetch('lang/'+a.id.replace(/[^A-Za-z0-9.-]/g,'_')+'.json?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-  knopf.textContent='3J';if(a!==akt)return;
-  if(!l){$('#von').textContent='Für diesen Wert kommen die 3 Jahre mit dem nächsten Datenlauf.';return}
+ if(!a.lang){knopf.textContent='lädt';const l=await hole('lang/'+a.id.replace(/[^A-Za-z0-9.-]/g,'_')+'.json');knopf.textContent='3J';if(a!==akt)return;
+  if(!l){$('#von').textContent='Für diesen Wert kommen die drei Jahre mit dem nächsten Datenlauf.';return}
   a.c=nachrechnen(zusammen(l,a.c));a.lang=true}
  const c=a.c,d=c.d[c.d.length-1],ab=(d.slice(0,4)-3)+d.slice(4),von=c.d.findIndex(x=>x>=ab);
- kreuz=null;zeitraum(c.d.length-Math.max(0,von))}
+ kreuz=null;zeitraum(c.d.length-Math.max(0,von),'3J')}
 // lange Reihe bis zum Beginn der kurzen, danach die aktuellen Kerzen
 function zusammen(l,k){const o={},n=l.d.filter(x=>x<k.d[0]).length;for(const f of ['d','open','high','low','close','volume'])o[f]=l[f].slice(0,n).concat(k[f]);return o}
 function nachrechnen(c){const x=c.close,n=x.length;
@@ -233,26 +260,34 @@ function nachrechnen(c){const x=c.close,n=x.length;
  const t=mitte(9),k=mitte(26),b=mitte(52),a=t.map((v,i)=>v==null||k[i]==null?null:(v+k[i])/2);
  const wolke=fn=>x.map((_,i)=>i<26||a[i-26]==null||b[i-26]==null?null:fn(a[i-26],b[i-26]));
  c.cloud_top=wolke(Math.max);c.cloud_bot=wolke(Math.min);return c}
-function stufe(f){const c=akt.c,[a,b]=fenster,len=(b-a)*f,r=b+zuk;zoom(c.d.length,r-len,r);chart(c,akt.plan)}
-let akt=null,kreuz=null,warBreit=matchMedia('(min-width:1000px)').matches;
-addEventListener('resize',()=>{const b=matchMedia('(min-width:1000px)').matches;if(view==='detail'&&akt&&$('#cv'))chart(akt.c,akt.plan);warBreit=b});
-const AN={s20:true,s50:true,s200:true,hoch:true,bb:true,wolke:true,stuetze:true,trend:true,fort:true,marken:true,vol:true,rsi:true,macd:true,stoch:true};try{Object.assign(AN,JSON.parse(localStorage.getItem('ta_an')||'{}'))}catch(e){}
+function stufe(f){const c=akt.c,[a,b]=fenster,len=(b-a)*f,r=b+zuk;zoom(c.d.length,r-len,r);bereich('');chart(c,akt.plan)}
 function knoepfe(){document.querySelectorAll('[data-an]').forEach(b=>{const an=AN[b.dataset.an];b.classList.toggle('aus',!an);b.setAttribute('aria-pressed',an)})}
-function merken(){try{localStorage.setItem('ta_an',JSON.stringify(AN))}catch(e){}knoepfe();chart(akt.c,akt.plan)}
+function merken(){try{localStorage.setItem('ta_an2',JSON.stringify(AN))}catch(e){}knoepfe();chart(akt.c,akt.plan)}
 function schalten(k){AN[k]=!AN[k];merken()}
 function alle(an){for(const k in AN)AN[k]=an;merken()}
+/* Legende: nur die Linien, die gerade zu sehen sind */
+function legende(an){const l=Object.keys(LINIEN).filter(k=>an[k]),el=$('#leg');if(el.dataset.an===l.join())return;el.dataset.an=l.join();el.innerHTML=l.map(k=>`<span><i${k==='wolke'?' class="f"':''} style="background:var(${LINIEN[k][0]})"></i>${LINIEN[k][1]}</span>`).join('')}
+function linienAus(c,lang,ab=0){
+ const n=c.d.length,k=5,tief=[],hoch=[];
+ for(let i=k;i<n-k;i++){const l=c.low.slice(i-k,i+k+1),h=c.high.slice(i-k,i+k+1);if(c.low[i]===Math.min(...l))tief.push(i);if(c.high[i]===Math.max(...h))hoch.push(i)}
+ const letzter=c.close[n-1];
+ const u=[...tief].reverse().find(i=>c.low[i]<letzter&&Math.min(...c.close.slice(i))>=c.low[i]);
+ const trend=(p,w,auf)=>{let best=null;for(let b=p.length-1;b>0;b--)for(let a=b-1;a>=0;a--){const i=p[a],j=p[b];if(lang&&(i<ab||(best&&i>=best.i)))continue;const m=(w[j]-w[i])/(j-i);if(auf?m<=0:m>=0)continue;let ok=true;for(let t=i;t<n;t++){const y=w[i]+m*(t-i);if(auf?c.close[t]<y*0.995:c.close[t]>y*1.005){ok=false;break}}if(ok){const l={i,y0:w[i],y1:w[i]+m*(n-1-i)};if(!lang)return l;best=l}}return best};
+ const aus=[];for(let i=20;i<n;i++){const h=Math.max(...c.high.slice(i-20,i)),v=c.volume.slice(i-20,i).reduce((a,x)=>a+x,0)/20;if(c.close[i]>h&&c.volume[i]>=1.5*v)aus.push(i)}
+ return{stuetze:u===undefined?null:{i:u,y:c.low[u]},auf:trend(tief,c.low,true),ab:trend(hoch,c.high,false),aus};
+}
 function bedienen(cv){
  let start=null,tipp=null,zug=null;
  const punkte=e=>[...e.touches].map(t=>t.clientX),ort=(x,y)=>{const r=cv.getBoundingClientRect();return{x:x-r.left,y:y-r.top}};
  const schieben=(von,dx,n)=>{const[a,b]=von,len=b-a,d=dx/(cv.clientWidth-50)*(b>=n&&(dx<0||b>n)?Math.max(len,ZUKUNFT):len);zoom(n,a-d,b-d)};
- cv.addEventListener('touchstart',e=>{start={x:punkte(e),f:lage()};tipp=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+ cv.addEventListener('touchstart',e=>{start={x:punkte(e),f:stelleImChart()};tipp=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
  cv.addEventListener('touchmove',e=>{if(!start)return;const x=punkte(e),[a,b]=start.f,len=b-a,n=akt.c.d.length,t=e.touches[0];
   if(tipp&&Math.hypot(t.clientX-tipp.x,t.clientY-tipp.y)>8)tipp=null;if(tipp)return;
-  if(x.length>1&&start.x.length>1){e.preventDefault();const f=Math.abs(start.x[0]-start.x[1])/Math.max(20,Math.abs(x[0]-x[1])),neu=len*f,mitte=(a+b)/2;zoom(n,mitte-neu/2,mitte+neu/2)}
+  if(x.length>1&&start.x.length>1){e.preventDefault();const f=Math.abs(start.x[0]-start.x[1])/Math.max(20,Math.abs(x[0]-x[1])),neu=len*f,mitte=(a+b)/2;zoom(n,mitte-neu/2,mitte+neu/2);bereich('')}
   else if(x.length===1&&start.x.length===1)schieben(start.f,x[0]-start.x[0],n);
   chart(akt.c,akt.plan)},{passive:false});
  cv.addEventListener('touchend',e=>{if(!tipp)return;e.preventDefault();const o=ort(tipp.x,tipp.y);kreuz=kreuz&&Math.hypot(o.x-kreuz.x,o.y-kreuz.y)<18?null:o;tipp=null;chart(akt.c,akt.plan)});
- cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){zug={x:e.clientX,f:lage()};cv.setPointerCapture(e.pointerId)}});
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){zug={x:e.clientX,f:stelleImChart()};cv.setPointerCapture(e.pointerId)}});
  cv.addEventListener('pointerup',()=>zug=null);
  cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(zug)schieben(zug.f,e.clientX-zug.x,akt.c.d.length);kreuz=ort(e.clientX,e.clientY);chart(akt.c,akt.plan)});
  cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){kreuz=null;chart(akt.c,akt.plan)}});
@@ -269,60 +304,57 @@ function chart(c,plan){
  // ältere Daten ohne diese Linien: aus den Kerzen nachrechnen
  const roll=(x,fn,v)=>x.map((_,i)=>i<19+v?null:fn(x.slice(i-19-v,i+1-v))),mittel=a=>a.reduce((s,y)=>s+y,0)/a.length;
  if(!c.sma20)c.sma20=roll(c.close,mittel,0);if(!c.vol20)c.vol20=roll(c.volume,mittel,0);if(!c.hoch20)c.hoch20=roll(c.high,a=>Math.max(...a),1);
- const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.parentElement.clientWidth,AX=50,WP=W-AX,hoehe=matchMedia('(min-width:1000px)').matches?460:280,voll=c;
+ const cv=$('#cv'),dpr=devicePixelRatio||1,W=cv.parentElement.clientWidth,AX=50,WP=W-AX,hoehe=breit()?400:280,voll=c;
  if(!fenster){fenster=[0,voll.d.length];zuk=0;dehnung=1}
  const[a0,b0]=fenster,weit=b0-a0>260,L=linienAus(voll,weit,a0);
  const an=weit?{...AN,s20:false,hoch:false,bb:false,wolke:false,stuetze:false,marken:false,rsi:false,macd:false,stoch:false}:AN;c={};for(const k in voll)c[k]=Array.isArray(voll[k])?voll[k].slice(a0,b0):voll[k];
- const n=c.d.length,F=b0>=voll.d.length?Math.max(20,Math.round((b0-a0)*.08))+zuk:0,bw=WP/(n+F),X=i=>i*bw+bw/2;
+ // Fortschreibung auch ohne Schalter, sobald in die Zukunft geschoben wird
+ const fort=an.fort||zuk>0,n=c.d.length,F=b0>=voll.d.length?(an.fort?Math.max(20,Math.round((b0-a0)*.08)):2)+zuk:0,bw=WP/(n+F),X=i=>i*bw+bw/2;
  // Trendfortschreibung: Gerade durch die letzten 40 Schlusskurse, ab dem letzten Kurs verlängert
  const N=voll.d.length,K=Math.min(40,N),ys=voll.close.slice(-K),mx=(K-1)/2,my=ys.reduce((a,x)=>a+x,0)/K;
  const steig=ys.reduce((a,y,i)=>a+(i-mx)*(y-my),0)/ys.reduce((a,y,i)=>a+(i-mx)**2,0);
  let atr=voll.high[0]-voll.low[0];for(let i=1;i<N;i++)atr+=(Math.max(voll.high[i]-voll.low[i],Math.abs(voll.high[i]-voll.close[i-1]),Math.abs(voll.low[i]-voll.close[i-1]))-atr)/14;
  const mitte=t=>voll.close[N-1]+steig*t,spanne=t=>0.8*atr*Math.sqrt(t);
  const tag=(d,plus)=>{const x=new Date(d+'T12:00:00Z');for(let k=0;k<plus;){x.setUTCDate(x.getUTCDate()+1);if(x.getUTCDay()%6)k++}return x.toISOString().slice(0,10)};
- const kurz=d=>n>260?d.slice(5,7)+'/'+d.slice(2,4):d.slice(8,10)+'.'+d.slice(5,7)+'.';
- $('#von').textContent=c.d[0]+' bis '+c.d[n-1]+' · '+n+' Handelstage'+(weit?' · vereinfacht: 50- und 200-Tage-Linie, lange Trendlinie':'');
+ const tagKurz=d=>n>260?d.slice(5,7)+'/'+d.slice(2,4):kurz(d);
+ legende({...an,fort});$('#von').textContent=`${dat(c.d[0])} bis ${dat(c.d[n-1])}, ${n} Handelstage, Tagesschluss`+(weit?'. Vereinfacht: nur 50 und 200 Tage und lange Trendlinien.':'');
  const H=hoehe+16+16+[an.vol&&Math.max(...c.volume)>0&&60,an.rsi&&80,an.macd&&70,an.stoch&&70].reduce((a,h)=>a+(h?h+16:0),0);
  cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';const g=cv.getContext('2d');g.scale(dpr,dpr);let y0=0;
  $('#achse').style.cssText=`left:${WP}px;top:0;width:${AX}px;height:${hoehe+16}px`;
- const panel=(t,h,lo,hi,fn)=>{y0+=16;g.fillStyle=css('--mut');g.font='11px system-ui';g.fillText(t,2,y0-4);const Y=v=>y0+h-(v-lo)/((hi-lo)||1)*h;g.save();g.beginPath();g.rect(0,y0,WP,h);g.clip();fn(Y);g.restore();g.strokeStyle=css('--line');g.strokeRect(.5,y0+.5,WP-1,h-1);y0+=h};
+ const panel=(t,h,lo,hi,fn)=>{y0+=16;g.fillStyle=css('--mut');g.font='11px system-ui';g.fillText(t,2,y0-4);const Y=v=>y0+h-(v-lo)/((hi-lo)||1)*h;g.save();g.beginPath();g.rect(0,y0,WP,h);g.clip();fn(Y);g.restore();g.strokeStyle=css('--line');g.beginPath();g.moveTo(0,y0+h-.5);g.lineTo(WP,y0+h-.5);g.stroke();y0+=h};
  const line=(a,Y,col,w=1.3)=>{g.beginPath();g.strokeStyle=col;g.lineWidth=w;let s=0;(a||[]).forEach((v,i)=>{if(v==null){s=0;return}s?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));s=1});g.stroke()};
  const hl=(v,Y,col)=>{g.save();g.setLineDash([4,4]);g.strokeStyle=col||css('--line');g.beginPath();g.moveTo(0,Y(v));g.lineTo(WP,Y(v));g.stroke();g.restore()};
- const v=[c.low,c.high,(an.s200&&c.sma200)||[],(an.bb&&c.bb_up)||[],(an.bb&&c.bb_lo)||[],(an.wolke&&c.cloud_top)||[],(an.wolke&&c.cloud_bot)||[],plan?[plan.stop]:[],F&&an.fort?[mitte(F)+spanne(F),mitte(F)-spanne(F)]:[]].flat().filter(x=>x!=null);
+ const v=[c.low,c.high,(an.s200&&c.sma200)||[],(an.bb&&c.bb_up)||[],(an.bb&&c.bb_lo)||[],(an.wolke&&c.cloud_top)||[],(an.wolke&&c.cloud_bot)||[],plan?[plan.stop]:[],F&&fort?[mitte(F)+spanne(F),mitte(F)-spanne(F)]:[]].flat().filter(x=>x!=null);
  // gestreckt wird um den letzten sichtbaren Schlusskurs, damit er immer im Bild bleibt
  const anker=c.close[n-1],lo=Math.max(0,anker-(anker-Math.min(...v))*dehnung),hi=anker+(Math.max(...v)-anker)*dehnung,oben=16,YP=x=>oben+hoehe-(x-lo)/((hi-lo)||1)*hoehe;
  panel(akt.einheit===undefined?'Kurs (€)':akt.einheit?'Kurs ('+akt.einheit+')':'Punkte',hoehe,lo,hi,Y=>{
-  const roh=(hi-lo)/5||1,zehn=10**Math.floor(Math.log10(roh)),schritt=[1,2,5,10].map(f=>f*zehn).find(x=>x>=roh),gitter=[];
-  for(let x=Math.ceil(lo/schritt)*schritt;x<=hi;x+=schritt)gitter.push(x);
-  g.strokeStyle=css('--line');g.lineWidth=1;gitter.forEach(x=>{g.beginPath();g.moveTo(0,Y(x));g.lineTo(WP,Y(x));g.stroke()});
-  if(F&&an.fort){const t=[...Array(F+1).keys()];g.fillStyle=css('--mut')+'2e';g.beginPath();t.forEach((k,j)=>j?g.lineTo(X(n-1+k),Y(mitte(k)+spanne(k))):g.moveTo(X(n-1),Y(mitte(0))));[...t].reverse().forEach(k=>g.lineTo(X(n-1+k),Y(mitte(k)-spanne(k))));g.fill();
+  g.strokeStyle=css('--line');g.lineWidth=1;stufen(lo,hi).forEach(x=>{g.beginPath();g.moveTo(0,Y(x));g.lineTo(WP,Y(x));g.stroke()});
+  if(F&&fort){const t=[...Array(F+1).keys()];g.fillStyle=css('--mut')+'2e';g.beginPath();t.forEach((k,j)=>j?g.lineTo(X(n-1+k),Y(mitte(k)+spanne(k))):g.moveTo(X(n-1),Y(mitte(0))));[...t].reverse().forEach(k=>g.lineTo(X(n-1+k),Y(mitte(k)-spanne(k))));g.fill();
    g.save();g.setLineDash([6,4]);g.strokeStyle=css('--fg');g.lineWidth=1.6;g.beginPath();g.moveTo(X(n-1),Y(mitte(0)));g.lineTo(X(n-1+F),Y(mitte(F)));g.stroke();g.setLineDash([]);g.strokeStyle=css('--line');g.lineWidth=1;g.beginPath();g.moveTo(X(n-.5),0);g.lineTo(X(n-.5),H);g.stroke();g.restore()}
-  
-  const ct=(an.wolke&&c.cloud_top)||[],cb=(an.wolke&&c.cloud_bot)||[];g.fillStyle='#eab30840';g.beginPath();let on=0;for(let i=0;i<n;i++){if(ct[i]==null)continue;on?g.lineTo(X(i),Y(ct[i])):g.moveTo(X(i),Y(ct[i]));on=1}for(let i=n-1;i>=0;i--)if(cb[i]!=null)g.lineTo(X(i),Y(cb[i]));g.fill();
-  if(an.bb){line(c.bb_up,Y,'#14b8a6',1);line(c.bb_lo,Y,'#14b8a6',1)}
-  if(an.s20)line(c.sma20,Y,'#3b82f6',2);if(an.s50)line(c.sma50,Y,'#f59e0b');if(an.s200)line(c.sma200,Y,'#a855f7');if(an.hoch)line(c.hoch20,Y,css('--up'),1);
+  const ct=(an.wolke&&c.cloud_top)||[],cb=(an.wolke&&c.cloud_bot)||[];g.fillStyle=css('--lwo')+'40';g.beginPath();let on=0;for(let i=0;i<n;i++){if(ct[i]==null)continue;on?g.lineTo(X(i),Y(ct[i])):g.moveTo(X(i),Y(ct[i]));on=1}for(let i=n-1;i>=0;i--)if(cb[i]!=null)g.lineTo(X(i),Y(cb[i]));g.fill();
+  if(an.bb){line(c.bb_up,Y,css('--lbb'),1);line(c.bb_lo,Y,css('--lbb'),1)}
+  if(an.s20)line(c.sma20,Y,css('--l20'),1.5);if(an.s50)line(c.sma50,Y,css('--l50'),1.5);if(an.s200)line(c.sma200,Y,css('--l200'),1.5);if(an.hoch)line(c.hoch20,Y,css('--up'),1);
   if(bw<2)line(c.close,Y,css('--fg'),1.4);else for(let i=0;i<n;i++){const u=c.close[i]>=c.open[i];g.strokeStyle=g.fillStyle=u?css('--up'):css('--dn');g.lineWidth=1;g.beginPath();g.moveTo(X(i),Y(c.high[i]));g.lineTo(X(i),Y(c.low[i]));g.stroke();const a=Y(c.open[i]),b=Y(c.close[i]);g.fillRect(X(i)-bw*.35,Math.min(a,b),Math.max(1,bw*.7),Math.max(1,Math.abs(a-b)))}
-  if(plan){hl(plan.stop,Y,css('--dn'));hl(plan.einstieg,Y,css('--acc'))}else hl(Math.max(...voll.high.slice(-20)),Y,css('--up'));
+  if(plan){hl(plan.stop,Y,css('--dn'));hl(plan.einstieg,Y,css('--fg'))}else hl(Math.max(...voll.high.slice(-20)),Y,css('--mut'));
   const voll_n=voll.d.length,strich=(i,a,b,col)=>{const w=t=>a+(b-a)*(t-i)/((voll_n-1-i)||1),von=Math.max(i,a0),bis=Math.min(b0,voll_n)-1;if(von>bis)return;g.beginPath();g.strokeStyle=col;g.lineWidth=2;g.moveTo(X(von-a0),Y(w(von)));g.lineTo(X(bis-a0),Y(w(bis)));g.stroke();if(F){g.save();g.setLineDash([5,4]);g.beginPath();g.moveTo(X(bis-a0),Y(w(bis)));g.lineTo(X(bis-a0+F),Y(w(bis+F)));g.stroke();g.restore()}};
-  if(an.stuetze&&L.stuetze)strich(L.stuetze.i,L.stuetze.y,L.stuetze.y,'#84cc16');
-  if(an.trend&&L.auf)strich(L.auf.i,L.auf.y0,L.auf.y1,'#ec4899');
-  if(an.trend&&L.ab)strich(L.ab.i,L.ab.y0,L.ab.y1,'#dc2626');
-  g.fillStyle=css('--acc');(an.marken?L.aus:[]).map(i=>i-a0).filter(i=>i>=0&&i<n).forEach(i=>{const y=Y(c.low[i])+6;g.beginPath();g.moveTo(X(i),y);g.lineTo(X(i)-4,y+7);g.lineTo(X(i)+4,y+7);g.fill()})});
+  if(an.stuetze&&L.stuetze)strich(L.stuetze.i,L.stuetze.y,L.stuetze.y,css('--lst'));
+  if(an.trend&&L.auf)strich(L.auf.i,L.auf.y0,L.auf.y1,css('--ltr'));
+  if(an.trend&&L.ab)strich(L.ab.i,L.ab.y0,L.ab.y1,css('--ltr'));
+  g.fillStyle=css('--fg');(an.marken?L.aus:[]).map(i=>i-a0).filter(i=>i>=0&&i<n).forEach(i=>{const y=Y(c.low[i])+6;g.beginPath();g.moveTo(X(i),y);g.lineTo(X(i)-4,y+7);g.lineTo(X(i)+4,y+7);g.fill()})});
  g.fillStyle=css('--mut');g.font='11px system-ui';
- [0,.33,.66].forEach(q=>{const i=Math.round((n-1)*q);if(F&&q>.6&&X(n-1)-X(i)<80)return;if(q&&X(i)<75)return;g.textAlign=q?'center':'left';g.fillText(kurz(c.d[i]),q?X(i):0,y0+12)});
- g.textAlign=F&&n<=260?'center':'right';g.fillText(kurz(c.d[n-1]),F&&n<=260?X(n-1):WP,y0+12);
- if(F&&n<=260){g.textAlign='right';g.fillText('≈'+kurz(tag(c.d[n-1],F)),WP,y0+12)}
+ [0,.33,.66].forEach(q=>{const i=Math.round((n-1)*q);if(F&&q>.6&&X(n-1)-X(i)<80)return;if(q&&X(i)<75)return;g.textAlign=q?'center':'left';g.fillText(tagKurz(c.d[i]),q?X(i):0,y0+12)});
+ g.textAlign=F&&n<=260?'center':'right';g.fillText(tagKurz(c.d[n-1]),F&&n<=260?X(n-1):WP,y0+12);
+ if(F&&n<=260&&WP-X(n-1)>70){g.textAlign='right';g.fillText('≈'+tagKurz(tag(c.d[n-1],F)),WP,y0+12)}
  g.textAlign='left';y0+=16;
  const schwelle=(c.vol20||[]).map(x=>x==null?null:1.5*x);
- if(an.vol&&Math.max(...c.volume)>0)panel('Volumen',60,0,Math.max(...c.volume,...schwelle.filter(x=>x!=null)),Y=>{c.volume.forEach((v,i)=>{g.fillStyle=schwelle[i]!=null&&v>=schwelle[i]?css('--acc'):css('--mut')+'88';g.fillRect(X(i)-bw*.35,Y(v),Math.max(1,bw*.7),Y(0)-Y(v))});line(schwelle,Y,'#f59e0b',1)});
- if(an.rsi)panel('RSI 14',80,0,100,Y=>{hl(40,Y);hl(62,Y);line(c.rsi,Y,css('--acc'))});
+ if(an.vol&&Math.max(...c.volume)>0)panel('Volumen',60,0,Math.max(...c.volume,...schwelle.filter(x=>x!=null)),Y=>{c.volume.forEach((v,i)=>{g.fillStyle=schwelle[i]!=null&&v>=schwelle[i]?css('--fg'):css('--mut')+'88';g.fillRect(X(i)-bw*.35,Y(v),Math.max(1,bw*.7),Y(0)-Y(v))});line(schwelle,Y,css('--l50'),1)});
+ if(an.rsi)panel('RSI 14',80,0,100,Y=>{hl(40,Y);hl(62,Y);line(c.rsi,Y,css('--fg'))});
  const m=c.macd||[],ms=c.macd_sig||[],mv=[0,...m,...ms,...m.map((v,i)=>v==null||ms[i]==null?null:v-ms[i])].filter(x=>x!=null);
- if(an.macd)panel('MACD',70,Math.min(...mv),Math.max(...mv),Y=>{hl(0,Y);m.forEach((v,i)=>{if(v==null||ms[i]==null)return;const h=v-ms[i];g.fillStyle=(h>=0?css('--up'):css('--dn'))+'88';g.fillRect(X(i)-bw*.35,Math.min(Y(0),Y(h)),Math.max(1,bw*.7),Math.abs(Y(h)-Y(0)))});line(m,Y,css('--acc'));line(ms,Y,'#f59e0b')});
- if(an.stoch)panel('Stochastik',70,0,100,Y=>{hl(20,Y);hl(80,Y);line(c.stoch_k,Y,css('--acc'));line(c.stoch_d,Y,'#f59e0b')});
+ if(an.macd)panel('MACD',70,Math.min(...mv),Math.max(...mv),Y=>{hl(0,Y);m.forEach((v,i)=>{if(v==null||ms[i]==null)return;const h=v-ms[i];g.fillStyle=(h>=0?css('--up'):css('--dn'))+'88';g.fillRect(X(i)-bw*.35,Math.min(Y(0),Y(h)),Math.max(1,bw*.7),Math.abs(Y(h)-Y(0)))});line(m,Y,css('--fg'));line(ms,Y,css('--l50'))});
+ if(an.stoch)panel('Stochastik',70,0,100,Y=>{hl(20,Y);hl(80,Y);line(c.stoch_k,Y,css('--fg'));line(c.stoch_d,Y,css('--l50'))});
  const stellen=hi>=1000?0:2,schild=(y,text,farbe,schrift)=>{g.fillStyle=farbe;g.fillRect(WP+1,y-8,AX-1,16);g.fillStyle=schrift;g.textAlign='left';g.font='bold 11px system-ui';g.fillText(text,WP+5,y+4)};
  g.font='11px system-ui';g.textAlign='left';g.fillStyle=css('--mut');
- const roh=(hi-lo)/5||1,zehn=10**Math.floor(Math.log10(roh)),schritt=[1,2,5,10].map(f=>f*zehn).find(x=>x>=roh);
- for(let x=Math.ceil(lo/schritt)*schritt;x<=hi;x+=schritt)g.fillText(nf(x,stellen),WP+5,YP(x)+4);
+ for(const x of stufen(lo,hi))g.fillText(nf(x,stellen),WP+5,YP(x)+4);
  // letzter Schlusskurs
  const zuletzt=voll.close[N-1],steigt=zuletzt>=voll.close[N-2];
  if(zuletzt>=lo&&zuletzt<=hi){g.save();g.setLineDash([2,3]);g.strokeStyle=steigt?css('--up'):css('--dn');g.beginPath();g.moveTo(0,YP(zuletzt));g.lineTo(WP,YP(zuletzt));g.stroke();g.restore();schild(YP(zuletzt),nf(zuletzt,stellen),steigt?css('--up'):css('--dn'),css('--bg'))}
@@ -335,4 +367,5 @@ function chart(c,plan){
   g.fillStyle=css('--fg');g.fillRect(xx,oben+hoehe+1,b,15);g.fillStyle=css('--bg');g.textAlign='left';g.fillText(txt,xx+5,oben+hoehe+12);
  }
 }
+brauche('start');geh();
 </script></body></html>

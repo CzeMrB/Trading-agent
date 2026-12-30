@@ -8,7 +8,6 @@ async function liveHolen(zeit){LVZ=zeit||'';if(!LIVE_URL)return false;const z=aw
  if(!z)return false;const neu=JSON.stringify(z)!==JSON.stringify(LV);LV=z;return neu}
 /* [Kurs, Änderung zum Vortag, Handelstag, Abrufzeit] oder null */
 function kursJetzt(s,ab=''){for(const m of ['EU','US','WELT']){const b=LV&&LV[m],k=b&&b.zeit>LVZ&&b.k[s];if(k){const tag=k[2]||b.tag;return tag>=ab?[k[0],k[1],tag,b.zeit]:null}}return null}
-const liveUhr=z=>new Date(z).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',','')+' Uhr';
 /* Autodepot: offene Trades vom letzten Schlusskurs auf den Zwischenstand umrechnen */
 function autoJetzt(j){const p=j&&j.papier;if(!p)return null;const je={};let plus=0,zeit=null;
  for(const t of j.letzte||[]){const l=t.status==='offen'&&+t.kurs>0&&kursJetzt(t.symbol);if(!l)continue;const d=t.stueck*(l[0]-t.kurs);plus+=d;je[t.symbol+'|'+t.datum]=+t.offen_eur+d;zeit=l[3]}
