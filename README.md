@@ -55,6 +55,7 @@ Aktie und Kaufzeitpunkt wählt der Nutzer, alles andere folgt den Regeln des Aut
 ## Aussehen
 - `docs/stil.css` enthält Farben, Schriften und Bausteine für alle Seiten, hell und dunkel. Der Hintergrund heißt `--bg`. Grün und Rot stehen nur für Plus und Minus, der rote Punkt gehört zum Logo.
 - `docs/kopf.js` setzt Logo, Menü und Umschalter für hell und dunkel auf jede Seite und liefert gemeinsame Hilfen für Zahlen, Daten, Firmennamen und Branchen auf Deutsch.
+- Bulle und Bär im Kopf zeigen die Stimmung: den Durchschnitt der Marktlage von DE und US aus `docs/stimmung.json`. `agent/stimmung.py` schreibt die Datei bei jedem Scan fort, mit dem Stand der letzten 260 Tage. Nur Anzeige.
 - Browser merken sich diese Dateien. Wer `stil.css`, `kopf.js`, `depot.js` oder `live.js` ändert, erhöht die Nummer hinter `?v=` auf allen Seiten. `tests/test_seiten.py` prüft, dass sie überall gleich ist.
 
 ## Dateien
