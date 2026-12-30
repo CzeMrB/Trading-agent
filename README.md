@@ -1,4 +1,4 @@
-# Trading-Agent
+# Lynkeus
 
 Arbeitet wie ein Profi von oben nach unten, alle Beträge in Euro:
 

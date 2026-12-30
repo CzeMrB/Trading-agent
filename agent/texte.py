@@ -9,7 +9,7 @@ KURZ = {"Volatilität": "Vola", "Kreditaufschläge": "Kredit", "Zinskurve": "Kur
 
 def digest(res, cfg, papier=None):
     r = res["regime"]
-    z = [f"Trading-Agent {res['region']} · {dt.date.today():%d.%m.%Y}",
+    z = [f"Lynkeus {res['region']} · {dt.date.today():%d.%m.%Y}",
          f"Regime {r['score']}/100 {r['stufe']}, Risiko-Faktor {zahl(r['faktor'])}",
          " · ".join(f"{KURZ.get(k, k)} {v['wert']}" for k, v in r["teile"].items())]
     if r["fehlend"]:
