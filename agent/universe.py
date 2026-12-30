@@ -1,4 +1,5 @@
-"""Aktienuniversum: Indexmitglieder von DAX, MDAX, SDAX, S&P 500, Nasdaq-100 und Dow Jones.
+"""Aktienuniversum: Indexmitglieder von DAX, MDAX, SDAX, S&P 500, Nasdaq-100 und Dow Jones,
+dazu die Leitindizes weiterer Euro-Länder (nur für Sektoren und Watchlist).
 
 Kostenlos aus den Wikipedia-Listen (Standard) oder über EODHD-Fundamentaldaten (bezahlt).
 Wird wöchentlich erneuert. Liefert eine Quelle nichts, bleiben die bisherigen Werte dieses Index erhalten.
@@ -28,6 +29,14 @@ WIKI = {
     "SDAXI.INDX": ["https://en.wikipedia.org/wiki/SDAX", "https://de.wikipedia.org/wiki/SDAX"],
 }
 MINDEST = {"GSPC.INDX": 450, "NDX.INDX": 90, "DJI.INDX": 28, "GDAXI.INDX": 35, "MDAXI.INDX": 40, "SDAXI.INDX": 55}
+
+# Euro-Länder: Index -> (Wikipedia-Seite, Yahoo-Endung, übliche Mitgliederzahl)
+EURO = {"FCHI.INDX": ("CAC_40", "PA", 40), "AEX.INDX": ("AEX_index", "AS", 25), "FTSEMIB.INDX": ("FTSE_MIB", "MI", 40),
+        "IBEX.INDX": ("IBEX_35", "MC", 35), "BEL20.INDX": ("BEL_20", "BR", 20),
+        "OMXH25.INDX": ("OMX_Helsinki_25", "HE", 25), "PSI.INDX": ("PSI-20", "LS", 16)}
+EURO_ENDUNGEN = ("PA", "AS", "MI", "MC", "BR", "HE", "LS")
+# Zweitnotierungen von Aktien, die unter einem anderen Kürzel schon dabei sind
+DOPPELT = {"AIR.PA", "STMPA.PA", "STLAP.PA", "MTS.MC"}
 
 # GICS-Sektoren (Wikipedia) auf die Yahoo-Bezeichnungen der Sektor-ETFs in config.yaml
 GICS = {"Information Technology": "Technology", "Financials": "Financial Services", "Health Care": "Healthcare",
@@ -236,6 +245,55 @@ def _wiki(idx, region):
     return None
 
 
+def _euro_kuerzel(roh, ende):
+    """Wikipedia-Kürzel in Yahoo-Schreibweise: 'Euronext Brussels: ABI' -> ABI.BR, 'MT.AS' bleibt."""
+    k = re.sub(r"\[.*?\]", "", str(roh)).upper().split(":")[-1].strip()
+    m = re.fullmatch(r"(.+)\.(%s)" % "|".join(EURO_ENDUNGEN), k)
+    if m:
+        k, ende = m.groups()
+    k = re.sub(r"[ .]+", "-", k.strip(". "))
+    return f"{k}.{ende}" if re.fullmatch(r"[A-Z0-9][A-Z0-9-]{0,11}", k) else None
+
+
+def _euro_tabelle(tabellen, ende, soll):
+    """Mitgliedertabelle eines Leitindex: Kürzelspalte vorhanden und Zeilenzahl am nächsten am Soll."""
+    beste = []
+    for t in tabellen:
+        if isinstance(t.columns, pd.MultiIndex):
+            t.columns = [c[-1] for c in t.columns]
+        tc, nc = _spalte(t, TICKER_SPALTEN), _spalte(t, NAME_SPALTEN)
+        if tc is None or nc is None:
+            continue
+        out = {}
+        for _, z in t.iterrows():
+            sym = _euro_kuerzel(z[tc], ende) if pd.notna(z[tc]) else None
+            if sym:
+                out[sym] = {"symbol": sym, "name": re.sub(r"\[.*?\]", "", str(z[nc])).strip(), "sector": ""}
+        if 0.8 * soll <= len(out) <= 1.3 * soll and (not beste or abs(len(out) - soll) < abs(len(beste) - soll)):
+            beste = list(out.values())
+    return beste
+
+
+def _euro(idx):
+    if idx == "STOXX50E.INDX":
+        from . import start
+        return [{"symbol": s, "name": n, "sector": ""} for s, n, _ in start.stoxx() if s.rsplit(".", 1)[-1] in EURO_ENDUNGEN]
+    seite, ende, soll = EURO[idx]
+    r = requests.get(f"https://en.wikipedia.org/wiki/{seite}", headers={"User-Agent": "Mozilla/5.0 (trading-agent, privat)"}, timeout=30)
+    r.raise_for_status()
+    return _euro_tabelle(pd.read_html(io.StringIO(r.text)), ende, soll)
+
+
+def _sektor(sym):
+    """Branche laut Yahoo, damit alle Euro-Länder dieselben Bezeichnungen tragen."""
+    import yfinance as yf
+    try:
+        return (yf.Ticker(data.yahoo_symbol(sym)).info or {}).get("sector") or ""
+    except Exception as e:
+        print(f"    Branche {sym}: {e.__class__.__name__}")
+        return ""
+
+
 def _eodhd(idx):
     js = data.get(f"fundamentals/{idx}")
     comps = js.get("Components") or {}
@@ -251,7 +309,8 @@ def aktualisieren(cfg, pfad="universe.csv"):
     for region, rc in cfg["regions"].items():
         for idx, name in rc["indices"].items():
             try:
-                liste = _eodhd(idx) if data.PROVIDER == "eodhd" else _wiki(idx, region)
+                liste = (_euro(idx) if idx == "STOXX50E.INDX" or idx in EURO else
+                         _eodhd(idx) if data.PROVIDER == "eodhd" else _wiki(idx, region))
             except Exception as e:
                 print(f"  Indexliste {name}: {e}")
                 liste = None
@@ -260,17 +319,23 @@ def aktualisieren(cfg, pfad="universe.csv"):
                 continue
             ok.add(name)
             for c in liste:
-                sym = f"{c['code']}.{rc['exchange']}"
+                sym = c.get("symbol") or f"{c['code']}.{rc['exchange']}"
+                if sym in DOPPELT:
+                    continue
                 if sym in neu:
                     if name not in neu[sym]["index"]:
                         neu[sym]["index"] += f"; {name}"
                     continue
-                neu[sym] = {"symbol": sym, "name": c["name"] or alt_sym.get(sym, {}).get("name") or c["code"], "region": region,
+                neu[sym] = {"symbol": sym, "name": c["name"] or alt_sym.get(sym, {}).get("name") or c.get("code") or sym, "region": region,
                             "sector": c["sector"] or alt_sym.get(sym, {}).get("sector", ""), "index": name}
             print(f"  {name}: {len(liste)} Werte")
     for u in alt:                                   # Indizes ohne neue Liste behalten
         if u["symbol"] not in neu and not any(i.strip() in ok for i in u["index"].split(";")):
             neu[u["symbol"]] = u
+    for sym, u in neu.items():                      # nur neue Werte, danach steht die Branche in universe.csv
+        if cfg["regions"].get(u["region"], {}).get("nur_watchlist") and not u["sector"]:
+            u["sector"] = _sektor(sym)
+            time.sleep(0.2)
     if not ok:
         print("  Keine Indexliste erhalten, universe.csv bleibt unverändert.")
         return False
@@ -283,7 +348,9 @@ def aktualisieren(cfg, pfad="universe.csv"):
     return True
 
 
-def faellig(state, cfg):
+def faellig(state, cfg, uni=None):
+    if uni is not None and set(cfg["regions"]) - {u["region"] for u in uni}:
+        return True                                 # neue Region ohne Werte
     zuletzt = state.get("universe_aktualisiert")
     if not zuletzt:
         return True

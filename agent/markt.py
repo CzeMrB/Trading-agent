@@ -11,6 +11,11 @@ def _eur(sym):
     return fx.in_eur(df, sym)
 
 
+def handelsregionen(cfg):
+    """Regionen, in denen die Depots handeln (ohne solche, die nur auf der Watchlist stehen)."""
+    return [r for r, rc in cfg["regions"].items() if not rc.get("nur_watchlist")]
+
+
 def laden(cfg, region, uni):
     rc = cfg["regions"][region]
     uc = cfg["universe"]

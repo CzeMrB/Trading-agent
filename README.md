@@ -12,6 +12,9 @@ Arbeitet wie ein Profi von oben nach unten, alle Beträge in Euro:
 
 Das Papierdepot wurde am 29.12.2026 neu gestartet. Die Trades nach den alten Regeln liegen unter `data/archiv/`.
 
+## Euro-Länder (nur Beobachtung)
+Region `EURO` in config.yaml: Leitindizes von Frankreich, den Niederlanden, Italien, Spanien, Belgien, Finnland und Portugal, mit denselben Regeln für Sektoren und Watchlist. `nur_watchlist: true` heißt: keine Alerts, keine Telegram-Nachricht, keine Käufe im Autodepot oder Momentum-Depot, nicht im Backtest. Der Lauf um 17:30 UTC nimmt Deutschland und die Euro-Länder zusammen. Im manuellen Depot sind die Aktien kaufbar, das Risiko richtet sich nach der Marktlage der Euro-Länder.
+
 ## Datenquellen (kostenlos)
 - Kurse und Fundamentaldaten: Yahoo Finance über die Bibliothek yfinance (inoffiziell, für den privaten Gebrauch, kann zeitweise gedrosselt werden)
 - Indexlisten: Wikipedia, wöchentlich

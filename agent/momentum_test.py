@@ -78,7 +78,7 @@ def lauf():
     data.LANG = True
     uni = universe.laden()
     opens, closes, ueber, etfs, namen = {}, {}, {}, {}, {}
-    for region in cfg["regions"]:
+    for region in markt.handelsregionen(cfg):
         bench_d, _, frames, _ = markt.laden(cfg, region, uni)
         if bench_d is None or not frames:
             print(f"{region}: keine Daten")

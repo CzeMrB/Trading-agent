@@ -35,6 +35,13 @@ regions:
       Basic Materials: XLB.US
       Real Estate: XLRE.US
       Communication Services: XLC.US
+  EURO:                     # Euro-Länder ohne Deutschland, nur Sektoren und Watchlist
+    nur_watchlist: true     # keine Alerts, keine Käufe im Autodepot, nicht im Momentum-Depot
+    benchmark: EXW1.XETRA   # Euro-Stoxx-50-ETF als Marktmaß
+    indices: {STOXX50E.INDX: Euro Stoxx 50, FCHI.INDX: CAC 40, AEX.INDX: AEX, FTSEMIB.INDX: FTSE MIB, IBEX.INDX: IBEX 35,
+              BEL20.INDX: BEL 20, OMXH25.INDX: OMX Helsinki 25, PSI.INDX: PSI}
+    min_turnover_eur: 1000000
+    sector_etfs: {}
 
 regime:
   # ab Punktzahl -> Risiko-Faktor, Bezeichnung

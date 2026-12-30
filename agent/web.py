@@ -96,13 +96,13 @@ def schreiben(ergebnisse, jr, stats, regionen, papier=None, frames=None, cfg=Non
         regs[res["region"]] = {
             "region": res["region"], "stand": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "regime": reg, "breite": [round(res["breite"][0], 3), round(res["breite"][1], 3)],
-            "n": res["n"], "raus": res["raus"],
+            "n": res["n"], "raus": res["raus"], "nur_watchlist": bool(res.get("nur_watchlist")),
             "sektoren": [{**s, "perz": round(s["perz"]), "rs": round(s["rs"], 4)} for s in res["sektoren"]],
             "watch": [_eintrag(k, i < max_charts or k.get("alert")) for i, k in enumerate(res["watch"][:max_watch])],
         }
     letzte = jr.tail(40).iloc[::-1].fillna("").to_dict("records") if not jr.empty else []
     out = {"stand": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-           "regionen": [regs[k] for k in sorted(regs)],
+           "regionen": [regs[k] for k in sorted(regs, key=lambda k: (bool(regs[k].get("nur_watchlist")), k))],
            "journal": {"stats": stats, "letzte": letzte, "papier": papier}}
     if cfg is not None:
         trades = trade_verlaeufe(jr, frames or {}, cfg, (alt.get("journal") or {}).get("trades") or {})
