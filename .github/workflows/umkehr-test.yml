@@ -2,7 +2,7 @@ name: umkehr-test
 on:
   push:
     branches: [claude/project-thread-qhfp63]
-    paths: [agent/umkehr_ziel.py, .github/workflows/umkehr-test.yml]
+    paths: [agent/umkehr_ziel.py, agent/wende.py, .github/workflows/umkehr-test.yml]
 permissions:
   contents: write
 jobs:
