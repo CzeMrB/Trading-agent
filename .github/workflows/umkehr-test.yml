@@ -1,0 +1,26 @@
+name: umkehr-test
+on:
+  push:
+    branches: [claude/project-thread-qhfp63]
+    paths: [agent/umkehr_test.py, .github/workflows/umkehr-test.yml]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: cache-keiner
+          restore-keys: cache-
+      - run: pip install -r requirements.txt
+      - run: python -m agent.umkehr_test
+      - run: |
+          git config user.name "trading-agent"
+          git config user.email "agent@users.noreply.github.com"
+          git add ergebnis && git commit -m "Ergebnis Umkehr-Test" && git push
