@@ -10,7 +10,6 @@ Laufen lassen        kein Ziel, nur der nachgezogene Stop.
 import json
 import math
 import multiprocessing
-import os
 
 import numpy as np
 import pandas as pd
@@ -121,8 +120,8 @@ def lauf():
             out["zeilen"].append({"art": art, "zeit": z, **zeile(t[m & (t["art"] == art)])})
         kand = [x for _, k in teile for x in k.get(art, [])]
         out["depot"] += [{"art": art, **z} for z in bt.depot_vergleich(kand, cfg, GRENZE) if z["gruppe"].startswith("mit Limit")]
-    os.makedirs("ergebnis", exist_ok=True)
-    json.dump(out, open("ergebnis/umkehr_ziel.json", "w"), ensure_ascii=False, indent=1)
+    json.dump(out, open("docs/umkehr_ziel.json", "w"), ensure_ascii=False)
+    print(json.dumps(out, ensure_ascii=False))
 
 
 if __name__ == "__main__":
