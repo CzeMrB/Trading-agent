@@ -5,7 +5,7 @@ Schluss mehr als 1 ATR darunter. Rücksetzer: mindestens 10 % unter dem 60-Tage-
 Unterstützung, Schluss darüber. Auf die Liste kommt, wer dort eine Umkehrkerze zeigt (Hammer, Engulfing, Morgenstern),
 am Signaltag stark genug war und genug Fundamentalpunkte hat. Bestätigung, Doppelboden und Volumen sind nur Hinweise.
 Der Stop liegt unter der Unterstützung, weil sie oft noch einmal unterschritten wird (agent/umkehr_test.py).
-Verkaufsziel für den Swing-Trade ist der Widerstand darüber, verkauft wird von Hand.
+Der Widerstand darüber wird angezeigt. Wird er erreicht, warnt die Seite nur, der Trade läuft weiter.
 Von der Liste fällt, wer unter der Unterstützung schließt, zu weit darüber steht oder dessen Signal zu alt ist.
 """
 import datetime as dt
@@ -105,7 +105,7 @@ def finden(d, ab=260):
 
 
 def widerstand(d):
-    """Verkaufsziel: das nächste Niveau über dem Kurs mit mindestens zwei Hochs im Abstand von höchstens 1 ATR,
+    """Widerstand für die Warnung: das nächste Niveau über dem Kurs mit mindestens zwei Hochs im Abstand von höchstens 1 ATR,
     sonst das nächste einzelne Hoch, sonst das höchste Hoch der letzten 60 Tage."""
     h, a, kurs, n = d["high"].values, float(d["atr"].iloc[-1]), float(d["close"].iloc[-1]), len(d)
     piv = tiefs(-h)

@@ -131,7 +131,9 @@ class Browser(unittest.TestCase):
             const r={stop:90,start:90,hoch:0,tage:0,nr:0,tag:'2026-12-30',ganz:true,sek:'',ziel:110};
             const l=[{d:'2026-12-30',art:'kauf',s:'A',n:'A',stk:4,kurs:100,r}];
             M.mdNachfuehren(l,{1:{A:[['2026-12-30',100,109,99,108,2]]},2:{A:[['2026-12-31',108,112,107,111,2]]},
-              3:{A:[['2027-01-04',55,56,54,55,1,.5]]}},3);console.log(JSON.stringify(l))""", {"g": handel.regeln(CFG)})
+              3:{A:[['2027-01-04',55,56,54,55,1,.5]]}},3);console.log(JSON.stringify([l,M.mdAmWiderstand(l).map(p=>p.s)]))""", {"g": handel.regeln(CFG)})
+        aus, warnt = aus
+        self.assertEqual(warnt, ["A"])
         self.assertEqual(len(aus), 1)
         self.assertEqual((aus[0]["r"]["erreicht"], aus[0]["r"]["ziel"]), ("2026-12-31", 55))
 
