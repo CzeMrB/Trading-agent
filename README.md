@@ -57,6 +57,7 @@ Zweites Depot mit Käufen von Hand (`ta_wende` im Browser), für Swing-Trades. `
 
 ## Aussehen
 - `docs/stil.css` enthält Farben, Schriften und Bausteine für alle Seiten, hell und dunkel. Der Hintergrund heißt `--bg`. Grün und Rot stehen nur für Plus und Minus, der rote Punkt gehört zum Logo.
+- `agent/branchen.py` teilt die Aktien der Heatmap in 20 Branchen ein, nach der genauen Yahoo-Branche. `branchen.csv` merkt sie sich, neue Aktien werden beim nächsten Lauf ergänzt. Ausnahmen stehen in `SONDER`. Nur Anzeige: Regeln und Depotlimits nutzen weiter die Spalte `sector` aus `universe.csv`.
 - `docs/kopf.js` setzt Logo, Menü und Umschalter für hell und dunkel auf jede Seite und liefert gemeinsame Hilfen für Zahlen, Daten, Firmennamen und Branchen auf Deutsch.
 - Bulle und Bär im Kopf zeigen die Stimmung: den Durchschnitt der Marktlage von DE und US aus `docs/stimmung.json`. `agent/stimmung.py` schreibt die Datei bei jedem Scan fort, mit dem Stand der letzten 260 Tage. Darunter steht der VIX auf einer Skala von 50 (Panik) bis 10 (ruhig): Tagesstand aus `agent/start.py`, Zwischenstände aus dem Workflow `live`. Nur Anzeige.
 - Browser merken sich diese Dateien. Wer `stil.css`, `kopf.js`, `depot.js` oder `live.js` ändert, erhöht die Nummer hinter `?v=` auf allen Seiten. `tests/test_seiten.py` prüft, dass sie überall gleich ist.
