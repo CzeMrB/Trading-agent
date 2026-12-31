@@ -1,113 +1,27 @@
 """Backtest: Umkehr an einer Unterstützung. Bedingungen stehen vor dem Test fest und werden nicht nachgestellt.
 
-Unterstützung: mindestens zwei bestätigte Tiefs der letzten 250 Tage im Abstand von höchstens 1 ATR, seither kein
-          Schluss mehr als 1 ATR darunter. Rücksetzer: mindestens 10 % unter dem 60-Tage-Hoch, Tief der letzten drei
-          Tage an der Unterstützung, Schluss darüber.
+Unterstützung, Rücksetzer und Kerzen stehen in agent/wende.py, die auch die Watchlist damit füllt.
 Kerze     an der Unterstützung ein Hammer, ein Engulfing oder ein Morgenstern.
 Bestätigt nach einer solchen Kerze innerhalb von 10 Tagen der erste Schluss über dem Hoch der Umkehrtage, vorher kein
           Schluss unter deren Tief.
 Doppelboden  zwei Tiefs auf gleicher Höhe (3 %) nach mindestens 10 % Rückgang, erster Schluss über dem Hoch dazwischen.
 Zufall    Kauf an zufälligen Tagen, sonst alles gleich (Vergleichsmaß: So viel bringt der Markt allein).
-Kauf zur nächsten Eröffnung, erster Stop knapp unter dem letzten Tief, Ausstieg, Kosten und Marktlage wie im Autodepot.
+Kauf zur nächsten Eröffnung, erster Stop unter dem 10-Tage-Tief, Ausstieg, Kosten und Marktlage wie im Autodepot.
 """
 import datetime as dt
 import json
 import math
 import multiprocessing
-import os
-import sys
 
 import numpy as np
 import pandas as pd
 import yaml
 
-from . import backtest as bt, data, depot, fundamentals, indicators as ind, journal, markt, regime, signals, universe
+from . import backtest as bt, data, depot, indicators as ind, journal, markt, regime, signals, universe, wende
 
 GRENZE = pd.Timestamp("2021-01-31")       # wie im Test der Einstiege (docs/einstieg.json)
 SIGNALE = ["Kerze", "Bestätigt", "Doppelboden", "Zufall"]
 FILTER = ["ohne", "Autodepot", "3 Monate"]
-K = 5                                     # ein Tief gilt erst fünf Tage später als bestätigt
-
-
-def tiefs(l):
-    m = pd.Series(l).rolling(2 * K + 1, center=True).min().values
-    return np.where(l == m)[0]
-
-
-def kerzen(d):
-    o, h, l, c, a = (d[x] for x in ("open", "high", "low", "close", "atr"))
-    koerper, spanne = (c - o).abs(), h - l
-    unten, oben = np.minimum(o, c) - l, h - np.maximum(o, c)
-    hammer = (spanne >= 0.8 * a) & (unten >= 2 * koerper) & (unten >= 0.5 * spanne) & (oben <= 0.25 * spanne)
-    engulfing = (c > o) & (c.shift() < o.shift()) & (o <= c.shift()) & (c >= o.shift()) & (koerper >= 0.5 * a)
-    stern = ((o.shift(2) - c.shift(2) >= 0.6 * a) & (koerper.shift() <= 0.3 * a) & (c > o)
-             & (c > (o.shift(2) + c.shift(2)) / 2))
-    return {"Hammer": hammer.values, "Engulfing": engulfing.values, "Morgenstern": stern.values}
-
-
-def unterstuetzung(i, piv, l, c, atr, tief3):
-    """Höhe der Unterstützung, an der Tag i gerade steht, oder None."""
-    a = atr[i]
-    p = piv[(piv >= i - 250) & (piv <= i - 10)]
-    p = p[np.abs(l[p] - tief3) <= 2 * a]
-    for n in range(len(p) - 1, 0, -1):
-        gleich = p[:n + 1][np.abs(l[p[:n + 1]] - l[p[n]]) <= a]
-        if len(gleich) < 2:
-            continue
-        hoehe = l[gleich].mean()
-        if hoehe - a <= tief3 <= hoehe + 0.5 * a and c[i] > hoehe and c[gleich[0]:i + 1].min() >= hoehe - a:
-            return float(hoehe)
-    return None
-
-
-def finden(d):
-    """{Signal: {Tag: Angaben}}"""
-    l, h, c, atr = (d[x].values for x in ("low", "high", "close", "atr"))
-    vol, vol20 = d["volume"].values, d["vol20"].shift().values
-    vol5 = d["volume"].rolling(5).mean().shift().values
-    vol50 = d["volume"].rolling(50).mean().shift().values
-    piv = tiefs(l)
-    tief3 = d["low"].rolling(3).min().values
-    hoch3 = d["high"].rolling(3).max().values
-    hoch60 = d["high"].rolling(60).max().values
-    formen = kerzen(d)
-    irgend = formen["Hammer"] | formen["Engulfing"] | formen["Morgenstern"]
-    aus = {s: {} for s in SIGNALE}
-    for i in np.where(irgend & (tief3 <= 0.9 * hoch60))[0]:
-        if i < 260:
-            continue
-        u = unterstuetzung(i, piv, l, c, atr, tief3[i])
-        if u is None:
-            continue
-        x = {"stuetze": u, "form": next(f for f in formen if formen[f][i]),
-             "vol_kerze": bool(vol[i] >= 1.2 * vol20[i]), "vol_fallend": bool(vol5[i] < vol50[i])}
-        aus["Kerze"][i] = x
-        for j in range(i + 1, min(i + 11, len(c))):
-            if c[j] < tief3[i]:
-                break
-            if c[j] > hoch3[i]:
-                aus["Bestätigt"].setdefault(j, dict(x, vol_kerze=bool(vol[j] >= 1.2 * vol20[j])))
-                break
-    for n, b in enumerate(piv):
-        for a in piv[:n][::-1]:
-            if b - a > 80:
-                break
-            if b - a < 10 or a < 260 or abs(l[a] / l[b] - 1) > 0.03:
-                continue
-            nacken, boden = h[a + 1:b].max(), min(l[a], l[b])
-            if l[a + 1:b].min() < boden or nacken < 1.05 * max(l[a], l[b]) or h[a - 60:a].max() * 0.9 < l[a]:
-                continue
-            for j in range(b + 1, min(b + 41, len(c))):
-                if c[j] < boden:
-                    break
-                if c[j] > nacken:
-                    if j >= b + K:               # vorher war das zweite Tief noch nicht bestätigt
-                        aus["Doppelboden"].setdefault(j, {"stuetze": float(boden), "form": "Doppelboden",
-                                                          "vol_kerze": bool(vol[j] >= 1.2 * vol20[j]),
-                                                          "vol_fallend": bool(vol5[b] < vol50[b])})
-                    break
-            break
-    return aus
 
 
 def stop_fuer(d, i):
@@ -115,7 +29,7 @@ def stop_fuer(d, i):
     return min(d["tief10"].iloc[i] - 0.25 * a, c - a)
 
 
-def region_test(cfg, region, uni, trades, kandidaten, jetzt):
+def region_test(cfg, region, uni, trades, kandidaten):
     bench_d, _, frames, _ = markt.laden(cfg, region, uni)
     if bench_d is None or not frames:
         print(f"{region}: keine Daten")
@@ -136,17 +50,10 @@ def region_test(cfg, region, uni, trades, kandidaten, jetzt):
     gebuehr, schlupf = journal.kosten_cfg(cfg)
     zufall = np.random.default_rng(7)
     for s, (u, d) in frames.items():
-        treffer = finden(d)
+        treffer = wende.finden(d)
         treffer["Zufall"] = {int(i): {"form": "", "vol_kerze": False, "vol_fallend": False}
                              for i in np.where(zufall.random(len(d)) < 0.01)[0]}
         r12, r3 = rs12[s].reindex(d.index).values, rs3[s].reindex(d.index).values
-        for name in SIGNALE[:3]:
-            for i, x in treffer[name].items():
-                if i >= len(d) - 5 and d.index[-1] == idx[-1]:
-                    st = stop_fuer(d, i)
-                    jetzt.append(dict(x, signal=name, region=region, symbol=s, name=u["name"], sektor=u.get("sector") or "",
-                                      tag=str(d.index[i].date()), kurs=float(d["close"].iloc[-1]), stop=float(st),
-                                      rs12=float(r12[i]), rs3=float(r3[i])))
         for name, tage in treffer.items():
             for filt in FILTER:
                 frei_ab = 0
@@ -195,9 +102,9 @@ def zeile(x):
 
 
 def region_lauf(cfg, region, uni):
-    trades, kandidaten, jetzt = [], {}, []
-    region_test(cfg, region, uni, trades, kandidaten, jetzt)
-    return trades, kandidaten, jetzt
+    trades, kandidaten = [], {}
+    region_test(cfg, region, uni, trades, kandidaten)
+    return trades, kandidaten
 
 
 def lauf():
@@ -206,12 +113,11 @@ def lauf():
     signals.aktivieren(cfg)
     data.LANG = True
     uni = universe.laden()
-    trades, kandidaten, jetzt = [], {}, []
+    trades, kandidaten = [], {}
     regionen = markt.handelsregionen(cfg)
     with multiprocessing.Pool(len(regionen)) as pool:                  # Regionen gleichzeitig rechnen
-        for tr, ka, je in pool.starmap(region_lauf, [(cfg, r, uni) for r in regionen]):
+        for tr, ka in pool.starmap(region_lauf, [(cfg, r, uni) for r in regionen]):
             trades += tr
-            jetzt += je
             for k, v in ka.items():
                 kandidaten.setdefault(k, []).extend(v)
     t = pd.DataFrame(trades)
@@ -233,15 +139,9 @@ def lauf():
         for z in bt.depot_vergleich(kand, cfg, GRENZE):
             if z["gruppe"].startswith("mit Limit"):
                 out["depot"].append({"signal": s, "filter": fi, **z})
-    for x in jetzt:                              # heutige Kandidaten mit den Fundamentalpunkten des Autodepots
-        js = fundamentals.laden(x["symbol"], 7)
-        m = fundamentals.kennzahlen(js) if js else None
-        x["fund"], x["zahlen"] = (fundamentals.punkte(m)[0], m["naechste_zahlen"]) if m else (None, None)
-    out["jetzt"] = jetzt
-    os.makedirs("ergebnis", exist_ok=True)
-    json.dump(out, open("ergebnis/umkehr.json", "w"), ensure_ascii=False, indent=1, default=str)
+    json.dump(out, open("docs/umkehr_test.json", "w"), ensure_ascii=False, indent=1, default=str)
     print(json.dumps(out["gruppen"], ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    sys.exit(lauf())
+    lauf()
