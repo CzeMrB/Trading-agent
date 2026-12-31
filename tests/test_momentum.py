@@ -72,7 +72,7 @@ class Lauf(unittest.TestCase):
         uni = [{"symbol": s, "name": s, "region": "US", "sector": SEKTOREN[i % 5]} for i, s in enumerate(roh)]
         tage = etf.index
         start = tage[400]
-        cfg = {**CFG, "momentum": {**MC, "start": str(start.date()), "qualitaet": True}}
+        cfg = {**CFG, "momentum": {**MC, "start": str(start.date()), "qualitaet": True, "stop_atr": 5}}
         gut = {"eps_paar": (2, 1), "eps_wachstum": None, "trend_jetzt": 2, "trend_vor": 1}
         meldungen = []
         alt = os.getcwd()
@@ -109,7 +109,7 @@ class Lauf(unittest.TestCase):
         rang = {t: list(punkte.loc[t].sort_values(ascending=False).index) for t in stichtage}
         wert, orders, klumpen, _, am_stop = momentum_test.simulieren_regeln(
             k, rang, stichtage, c.pct_change().rolling(MC["vola_tage"]).std(),
-            {u["symbol"]: u["sector"] for u in uni}, cfg["momentum"], MC["stop_atr"], 5000, 1.0, 0.0005)
+            {u["symbol"]: u["sector"] for u in uni}, cfg["momentum"], 5, 5000, 1.0, 0.0005)
         self.assertGreater(am_stop, 3)
         self.assertEqual(seite["orders"], orders)
         self.assertAlmostEqual(seite["wert"], wert.iloc[-1], places=4)
