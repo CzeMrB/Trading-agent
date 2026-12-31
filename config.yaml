@@ -93,7 +93,6 @@ alerts:
 
 journal:
   start: "29.12.2026"      # Neustart des Papierdepots mit den heutigen Regeln
-  max_hold_days: 30
 
 digest:
   daily: true

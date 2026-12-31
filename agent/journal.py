@@ -1,7 +1,6 @@
 """Journal und Papierdepot: jeder Alert wird wie ein echter Trade nachverfolgt, ohne echtes Geld.
 
-Kauf zur Eröffnung des nächsten Handelstags. Ausstieg am Stop, am Ziel oder nach max_hold_days
-zum Schlusskurs. Berührt ein Tag Stop und Ziel, zählt vorsichtig der Stop.
+Kauf zur Eröffnung des nächsten Handelstags. Ausstieg am Stop oder am Ziel, ohne Grenze für die Haltedauer. Berührt ein Tag Stop und Ziel, zählt vorsichtig der Stop.
 Kosten: Ordergebühr je Kauf und Verkauf (Trade Republic 1 €) plus Spread/Schlupf in Prozent.
 Ergebnis in Euro nach Kosten und in R (Gewinn nach Kosten geteilt durch das geplante Risiko).
 """
@@ -51,13 +50,14 @@ def neu(df, zeilen):
     return pd.concat([df, pd.DataFrame(zeilen, columns=SPALTEN).astype(df.dtypes.to_dict())], ignore_index=True)
 
 
-def simulieren(d, ab, stop, ziel, max_tage, trail=None):
+def simulieren(d, ab, stop, ziel, max_tage=None, trail=None):
     """Ab Index `ab` (Kauftag). Rückgabe (index, preis, grund) oder None, wenn noch offen.
 
     Mit trail (ATR-Vielfaches) gibt es kein festes Ziel: Der Stop wird nach jedem Schlusskurs auf
     höchsten Schluss seit Einstieg minus trail × ATR nachgezogen, aber nie gesenkt.
     """
-    ende = min(len(d), ab + max_tage)
+    # max_tage nutzen nur noch die Test-Skripte; die Depots halten ohne Zeitgrenze.
+    ende = len(d) if max_tage is None else min(len(d), ab + max_tage)
     if trail:
         ziel = float("inf")
         atr = d["atr"].values
@@ -76,7 +76,7 @@ def simulieren(d, ab, stop, ziel, max_tage, trail=None):
         if trail:
             hoechst = max(hoechst, d["close"].iloc[j])
             stop = max(stop, hoechst - trail * atr[j])
-    if ab + max_tage <= len(d):
+    if max_tage is not None and ab + max_tage <= len(d):
         return ende - 1, d["close"].iloc[ende - 1], "Zeit"
     return None
 
@@ -88,7 +88,7 @@ def aktueller_stop(d, ab, stop, trail):
     return float(max(stop, (hoechst - trail * d["atr"].iloc[ab:]).max()))
 
 
-def aktualisieren(df, frames, max_tage, cfg=None):
+def aktualisieren(df, frames, cfg=None):
     for i, z in df[df["status"] == "offen"].iterrows():
         d = frames.get(z["symbol"])
         if d is None:
@@ -104,8 +104,7 @@ def aktualisieren(df, frames, max_tage, cfg=None):
         stueck = float(z["stueck"] or 0)
         pc = (cfg or {}).get("plan") or {}
         trail = pc.get("trail_atr", 3.0) if z.get("ausstieg_art") == "nachgezogen" else None
-        tage = (cfg or {}).get("journal", {}).get("max_hold_days_trailing", 120) if trail else max_tage
-        res = simulieren(d, ab, z["stop"], z["ziel"], tage, trail)
+        res = simulieren(d, ab, z["stop"], z["ziel"], trail=trail)
         if res:
             j, preis, grund = res
             k = kosten(stueck, einstieg, preis, cfg)

@@ -30,10 +30,9 @@ def fertig_bis(sym, jetzt):
 
 
 def regeln(cfg):
-    p, j = cfg["plan"], cfg.get("journal") or {}
+    p = cfg["plan"]
     gebuehr, schlupf = journal.kosten_cfg(cfg)
-    return {**web.regeln(cfg), "gebuehr": gebuehr, "schlupf": schlupf,
-            "max_tage": j.get("max_hold_days_trailing", 120), "trail_atr": p.get("trail_atr", 3.0)}
+    return {**web.regeln(cfg), "gebuehr": gebuehr, "schlupf": schlupf, "trail_atr": p.get("trail_atr", 3.0)}
 
 
 def neue_kerzen(d, alt):
