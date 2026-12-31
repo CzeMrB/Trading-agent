@@ -106,13 +106,16 @@ class Pruefer:
 
     def __init__(self, aktiv, bestand, refresh_tage):
         self.aktiv, self.bestand, self.refresh, self.ergebnis = aktiv, bestand, refresh_tage, {}
+        self.werte = {}
 
     def __call__(self, s):
         if not self.aktiv:
             return True
         if s not in self.ergebnis:
             js = fundamentals.laden(s, self.refresh)
-            self.ergebnis[s] = qualitaet(fundamentals.kennzahlen(js) if js else None)
+            m = fundamentals.kennzahlen(js) if js else None
+            self.ergebnis[s] = qualitaet(m)
+            self.werte[s] = m and (m.get("eps_paar") or m["eps_wachstum"], (m["trend_vor"], m["trend_jetzt"]))
         ok = self.ergebnis[s]
         return s in self.bestand if ok is None else ok      # ohne Daten kein neuer Kauf, aber auch kein Verkauf
 
@@ -277,6 +280,8 @@ def lauf():
           f"{len(pruefer.ergebnis)} Aktien: " + ", ".join(f"{v['name']} ({v['branche'] or 'Branche unbekannt'})" for v in vorschau))
     print("  durchgefallen: " + ", ".join(namen[s] for s, ok in pruefer.ergebnis.items() if ok is False) +
           " | ohne Daten: " + ", ".join(namen[s] for s, ok in pruefer.ergebnis.items() if ok is None))
+    print("  Gewinn je Aktie (jetzt, Vorjahr) und Schätzung (vor 90 Tagen, jetzt): " +
+          "; ".join(f"{namen[s]} {w}" for s, w in pruefer.werte.items()))
 
 
 if __name__ == "__main__":
