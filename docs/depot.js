@@ -64,7 +64,7 @@ function mdKerze(r,k,g){const[tag,o,h,l,c,atr]=k;if(tag<r.tag)return null;
  else if(l<=r.stop)return{d:tag,kurs:r.stop,auto:art};
  if(r.ziel&&!kauftag&&!r.erreicht&&h>=r.ziel)r.erreicht=tag;   // nur ein Hinweis, verkauft wird von Hand
  r.tage++;r.hoch=Math.max(r.hoch,c);r.stop=Math.max(r.stop,r.hoch-g.trail_atr*atr);
- return r.tage>=g.max_tage?{d:tag,kurs:c,auto:'Haltedauer'}:null}
+ return null}   // keine Grenze für die Haltedauer, Gewinner laufen
 /* Neue Kerzendateien der Reihe nach verarbeiten. dateien: {Nummer: Inhalt} */
 function mdNachfuehren(liste,dateien,bis){let neu=false;
  for(const p of mdStand(liste).offen){const r=p.r;if(!r)continue;let stk=p.stk,aus=null;

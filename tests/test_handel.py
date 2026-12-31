@@ -83,7 +83,7 @@ class Browser(unittest.TestCase):
             if p["stueck"] < 1:
                 continue
             ab = i + 1
-            res = journal.simulieren(d, ab, p["stop"], 0, 120, 3.0)
+            res = journal.simulieren(d, ab, p["stop"], 0, None, 3.0)
             soll.append([p["stueck"], p["stop"], res and [str(d.index[res[0]].date()), res[1]],
                          journal.aktueller_stop(d, ab, p["stop"], 3.0)])
             faelle.append({"werte": ["DE", "", "", z["close"], z["atr"], z["tief10"]], "kurs": z["close"],

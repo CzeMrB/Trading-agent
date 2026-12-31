@@ -48,7 +48,7 @@ def region_test(cfg, region, uni, kandidaten):
     reg_score = (100 * (30 * ind.trend01(bench_d) + 30 * (0.5 * f(b50) + 0.5 * f(b200))) / 60).fillna(0)
 
     rc = cfg["relative_strength"]
-    max_tage = cfg["journal"]["max_hold_days"]
+    max_tage = cfg["journal"].get("max_hold_days", 30)
     max_trail = cfg["journal"].get("max_hold_days_trailing", 120)
     trail_atr = cfg["plan"].get("trail_atr", 3.0)
     gebuehr, schlupf = journal.kosten_cfg(cfg)

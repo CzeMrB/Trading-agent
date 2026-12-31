@@ -209,7 +209,7 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
     def stand_depot(frames):
         nonlocal jr
         alle_frames.update(frames)
-        jr = journal.aktualisieren(jr, frames, cfg["journal"]["max_hold_days"], cfg)
+        jr = journal.aktualisieren(jr, frames, cfg)
         return depot.offene(jr, sektoren)
 
     for region in regionen:

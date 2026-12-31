@@ -8,7 +8,7 @@ Arbeitet wie ein Profi von oben nach unten, alle Beträge in Euro:
 4. **Setup und Auslöser**: Ein Alert kommt nur bei einer Kombination, die unter `signals: pairs` in config.yaml steht (derzeit nur Trendfortsetzung + Ausbruch), außerhalb der Sperrfrist vor Quartalszahlen.
 5. **Handelsplan**: Einstieg, Stop (ATR oder Swing-Tief), Stückzahl nach Depotgröße und Risiko. Mit `plan: exit: nachgezogen` folgt der Stop dem Kurs (3 ATR unter dem höchsten Schlusskurs), mit `exit: ziel` gilt ein festes Ziel bei 2,5R.
 6. **Depotsteuerung**: offenes Risiko aller Positionen höchstens 4 % des Depots, je Branche höchstens 2 % und höchstens 25 % des Depots investiert (`depot:` in config.yaml). Die stärksten Aktien kommen zuerst.
-7. **Journal**: jeder Alert wird automatisch bis Stop oder Ziel verfolgt (höchstens 30 Handelstage bei festem Ziel, 120 bei nachgezogenem Stop) und in R ausgewertet. Freitags kommt eine Wochenbilanz.
+7. **Journal**: jeder Alert wird automatisch bis Stop oder Ziel verfolgt (ohne Grenze für die Haltedauer) und in R ausgewertet. Freitags kommt eine Wochenbilanz.
 
 Das Papierdepot wurde am 29.12.2026 neu gestartet. Die Trades nach den alten Regeln liegen unter `data/archiv/`.
 
