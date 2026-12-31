@@ -1,7 +1,9 @@
 name: news
 on:
   schedule:
-    - cron: "7 5-21/4 * * *"     # 5, 9, 13, 17, 21 Uhr UTC
+    # GitHub lässt geplante Läufe oft aus. Deshalb viele Startzeiten; geladen wird nur, wenn der letzte
+    # Stand fast vier Stunden alt ist, also weiter höchstens etwa fünfmal am Tag.
+    - cron: "7,22,37,52 5-21 * * *"     # UTC
   workflow_dispatch:
   pull_request:                  # Probelauf ohne Speichern
     paths: [agent/news.py, agent/themen.py, agent/aktien.py, tests/test_news.py, .github/workflows/news.yml]
@@ -16,7 +18,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || '' }}     # ein wartender Lauf sieht so den neuesten Stand
+      - name: Sind die News noch frisch?
+        id: alter
+        run: |
+          stand=$(python3 -c "import json; print(json.load(open('docs/news.json'))['stand'])") || stand=1970-01-01
+          minuten=$(( ($(date +%s) - $(date -d "$stand" +%s)) / 60 ))
+          echo "Letzter Stand vor $minuten Minuten"
+          if [ "${{ github.event_name }}" != schedule ] || [ "$minuten" -ge 225 ]; then echo "laden=ja" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
+        if: steps.alter.outputs.laden
         with:
           python-version: "3.12"
       - name: Alle Tests bei Änderungen
@@ -24,9 +36,12 @@ jobs:
         run: |
           pip install -q -r requirements.txt
           python -m unittest discover tests
-      - run: python -m unittest tests.test_news      # der tägliche Lauf hängt nicht an fremden Teilen
-      - run: pip install -q anthropic==2.25.0
+      - if: steps.alter.outputs.laden
+        run: python -m unittest tests.test_news      # der tägliche Lauf hängt nicht an fremden Teilen
+      - if: steps.alter.outputs.laden
+        run: pip install -q anthropic==2.25.0
       - name: News laden
+        if: steps.alter.outputs.laden
         env:
           ANTHROPIC_API_KEY: ${{ github.event_name != 'pull_request' && secrets.ANTHROPIC_API_KEY || '' }}   # Probeläufe kosten nichts
           THEMEN_NEU: ${{ github.event_name == 'workflow_dispatch' }}
@@ -37,7 +52,7 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: cat docs/news.json; echo; cat docs/aktien.json 2>/dev/null || true
       - name: Ergebnisse speichern
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: steps.alter.outputs.laden && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "trading-agent"
           git config user.email "agent@users.noreply.github.com"
