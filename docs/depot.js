@@ -84,6 +84,9 @@ let mdBereit=typeof document==='undefined'?null:mdLaden1();
 // Offen gelassene Seite: beim Zurückkehren neue Tagesdaten holen
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-mdZeit>18e5)mdBereit=mdLaden1()});
 /* Im Trendwechsel-Depot gibt es „Kaufen“ nur mit Stop, also nur für Aktien der Umkehr-Watchlist */
+/* Warnungen im Trendwechsel-Depot: offene Positionen, deren Widerstand erreicht ist. Verkauft wird dabei nichts. */
+const mdAmWiderstand=(liste=mdLesen('wende'))=>mdStand(liste).offen.filter(p=>p.r&&p.r.ziel&&(p.r.erreicht||mdKurs(p.s)>=p.r.ziel));
+const mdWarnungen=()=>mdAmWiderstand().map(p=>`<a class="meldung" style="text-decoration:none" href="app.html#wende"><b><span class="punkt"></span>${mdEsc(p.n)}: Widerstand ${mdZahl(p.r.ziel)} € erreicht</b><span class="mut">Trendwechsel-Depot, der Trade läuft weiter</span></a>`).join('');
 function mdKnoepfe(s,n,kurs,dp='manuell',stop=0,ziel=0){const d=`data-s="${mdEsc(s)}" data-n="${mdEsc(n)}" data-k="${kurs}" data-dp="${dp}" data-stop="${stop}" data-ziel="${ziel}"`,hat=mdStand(mdLesen(dp)).offen.find(p=>p.s===s);
  return `${dp==='manuell'||stop?`<button class="md-k" ${d} onclick="mdHandel(this,'kauf')">Kaufen</button>`:''}${hat?`<button class="md-k" ${d} onclick="mdHandel(this,'verkauf')">Verkaufen (${mdStk(hat.stk)})</button>`:''}`}
 async function mdHandel(b,art){const{s,n,k,dp}=b.dataset,fest=+b.dataset.stop,ziel=+b.dataset.ziel;b.disabled=true;await mdBereit;b.disabled=false;
@@ -112,4 +115,4 @@ function mdOhneLetzten(l){const t=l[l.length-1];if(!t.auto)return l.slice(0,-1);
  let stk=0,ab=0;l.forEach((x,i)=>{if(x.s!==t.s)return;if(stk<1e-9)ab=i;stk+=x.art==='kauf'?x.stk:-Math.min(x.stk,stk)});return l.filter((x,i)=>x.s!==t.s||i<ab)}
 function mdLoeschen(dp='manuell'){const l=mdLesen(dp);if(!l.length)return;const t=l[l.length-1];
  if(confirm(t.auto?`${t.n} wurde automatisch verkauft. Den ganzen Trade samt Kauf löschen?`:`Letzten Eintrag löschen: ${t.art==='kauf'?'Kauf':'Verkauf'} ${mdStk(t.stk)} × ${t.n}?`)&&mdSchreiben(mdOhneLetzten(l),dp)&&window.nachHandel)window.nachHandel()}
-if(typeof module!=='undefined')module.exports={mdPlan,mdStand,mdStop,mdKerze,mdNachfuehren,mdOhneLetzten,mdBoerse,setzen:h=>{MH=h}};
+if(typeof module!=='undefined')module.exports={mdAmWiderstand,mdPlan,mdStand,mdStop,mdKerze,mdNachfuehren,mdOhneLetzten,mdBoerse,setzen:h=>{MH=h}};

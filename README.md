@@ -53,7 +53,7 @@ Aktie und Kaufzeitpunkt wählt der Nutzer, alles andere folgt den Regeln des Aut
 - `tests/test_handel.py` vergleicht die Rechnung im Browser mit `agent/journal.py`.
 
 ## Trendwechsel-Depot
-Zweites Depot mit Käufen von Hand (`ta_wende` im Browser), für Swing-Trades. `agent/wende.py` füllt bei jedem Scan die Umkehr-Watchlist `docs/wende.json` (DE und US): Umkehrkerze an einer Unterstützung, relative Stärke und Fundamentaldaten wie im Autodepot, Werte in config.yaml unter `wende`. Der erste Stop liegt unter der Unterstützung und wird wie im manuellen Depot nachgezogen. Ziel ist der Widerstand darüber: Die Seite weist darauf hin, verkauft wird von Hand. Test mit alten Kursen: Workflow „scan“, Modus `umkehr` (`umkehr_test` prüft die Signale, `umkehr_ziel` den Ausstieg: Laufenlassen mit nachgezogenem Stop brachte mehr als der Verkauf am Widerstand).
+Zweites Depot mit Käufen von Hand (`ta_wende` im Browser), für Swing-Trades. `agent/wende.py` füllt bei jedem Scan die Umkehr-Watchlist `docs/wende.json` (DE und US): Umkehrkerze an einer Unterstützung, relative Stärke und Fundamentaldaten wie im Autodepot, Werte in config.yaml unter `wende`. Der erste Stop liegt unter der Unterstützung und wird wie im manuellen Depot nachgezogen. Am Widerstand darüber wird nicht verkauft: Start- und Depotseite warnen nur, der Trade läuft weiter. Test mit alten Kursen: Workflow „scan“, Modus `umkehr` (`umkehr_test` prüft die Signale, `umkehr_ziel` den Ausstieg: Laufenlassen mit nachgezogenem Stop brachte mehr als der Verkauf am Widerstand).
 
 ## Aussehen
 - `docs/stil.css` enthält Farben, Schriften und Bausteine für alle Seiten, hell und dunkel. Der Hintergrund heißt `--bg`. Grün und Rot stehen nur für Plus und Minus, der rote Punkt gehört zum Logo.
