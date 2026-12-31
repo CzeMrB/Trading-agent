@@ -68,3 +68,5 @@ Zweites Depot mit Käufen von Hand (`ta_wende` im Browser), für Swing-Trades. `
 
 ## Grenzen
 Fundamental- und Makrofilter sind im Backtest nicht enthalten, und das Universum enthält nur heutige Indexmitglieder, was Backtest-Ergebnisse schönt. Alle Signale sind Filter und Pläne, keine Anlageberatung.
+
+**Momentum-Depot** (`agent/momentum.py`, Werte in config.yaml unter `momentum`): Jeden Monat die bis zu 20 stärksten Aktien über zwölf Monate ohne den letzten. Je Branche und je Aktie gilt beim Kauf eine Obergrenze, ruhige Aktien bekommen mehr Geld als wilde. Gekauft wird nur mit Gewinnwachstum, steigenden Gewinnschätzungen und genug Handelsumsatz. Der Stop wird nachgezogen. Test mit alten Kursen: Workflow scan, Modus `momentum`; Gewinnwachstum und Schätzungen kann er nicht prüfen.

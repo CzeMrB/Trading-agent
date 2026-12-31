@@ -102,3 +102,9 @@ digest:
 momentum:
   anzahl: 20
   start: "2026-12-29"
+  max_branche_pct: 25      # beim Kauf höchstens so viel % des Depots je Branche
+  max_position_pct: 10     # beim Kauf höchstens so viel % des Depots je Aktie
+  vola_tage: 63            # Gewichtung nach Schwankung der letzten drei Monate: ruhige Aktien größer, wilde kleiner
+  min_kauf_eur: 100        # kleinere Käufe lohnen die Gebühr nicht
+  stop_atr: 8              # nachgezogener Stop: höchster Schluss minus so viel ATR (engere kosten im Test viel mehr), leer = keiner
+  qualitaet: true          # nur Aktien mit Gewinnwachstum und steigenden Gewinnschätzungen

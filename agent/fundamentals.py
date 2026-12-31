@@ -122,6 +122,13 @@ def _kennzahlen_yahoo(js):
     beschl = None
     if len(eps) >= 6 and eps[4] and eps[5]:
         beschl = (eps[0] - eps[4]) / abs(eps[4]) > (eps[1] - eps[5]) / abs(eps[5])
+    # Letzter Quartalsgewinn je Aktie und der vom selben Quartal des Vorjahres (nicht alle melden vierteljährlich)
+    eps_paar = None
+    if vergangen:
+        tag = dt.date.fromisoformat(vergangen[0]["date"])
+        vor = [x["act"] for x in vergangen[1:] if 320 <= (tag - dt.date.fromisoformat(x["date"])).days <= 410]
+        if vor:
+            eps_paar = (eps[0], vor[0])
     inc = sorted(js.get("inc") or [], key=lambda x: x["date"], reverse=True)
     marge = None
     if len(inc) >= 5 and inc[0]["rev"] and inc[4]["rev"] and inc[0]["op"] is not None and inc[4]["op"] is not None:
@@ -132,7 +139,7 @@ def _kennzahlen_yahoo(js):
         "name": i.get("longName") or i.get("shortName"), "sektor": i.get("sector"), "branche": i.get("industry"),
         "roe": _num(i.get("returnOnEquity")), "eps_wachstum": _num(i.get("earningsQuarterlyGrowth")),
         "umsatz_wachstum": _num(i.get("revenueGrowth")), "ebitda": _num(i.get("ebitda")),
-        "fwd_kgv": _num(i.get("forwardPE")), "beschleunigung": beschl,
+        "fwd_kgv": _num(i.get("forwardPE")), "beschleunigung": beschl, "eps_paar": eps_paar,
         "ueberraschung": vergangen[0]["surprise"] if vergangen else None,
         "trend_jetzt": tr.get("jetzt"), "trend_vor": tr.get("vor"),
         "netto_schuld": schuld - kasse if schuld is not None and kasse is not None else None,
