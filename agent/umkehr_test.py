@@ -162,7 +162,7 @@ def region_test(cfg, region, uni, trades, kandidaten, jetzt):
                         continue
                     faktor, _ = regime.stufe(sc, cfg)
                     stop, einstieg = stop_fuer(d, i), d["open"].iloc[i + 1]
-                    if faktor == 0 or einstieg <= stop:
+                    if faktor == 0 or einstieg - stop < 0.5 * d["atr"].iloc[i]:   # sonst Kurslücke bis fast an den Stop
                         continue
                     res = journal.simulieren(d, i + 1, stop, None, max_tage, trail)
                     if not res:

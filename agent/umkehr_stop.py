@@ -55,7 +55,7 @@ def region_lauf(cfg, region, uni):
                     faktor, _ = regime.stufe(score.get(d.index[i], 0), cfg)
                     basis = min(x["stuetze"], l[max(0, i - 12):i + 1].min() if name == "Bestätigt" else tief3[i])
                     stop, einstieg = min(basis - p * atr[i], c[i] - 0.5 * atr[i]), d["open"].iloc[i + 1]
-                    if faktor == 0 or einstieg <= stop:
+                    if faktor == 0 or einstieg - stop < 0.5 * atr[i]:
                         continue
                     res = journal.simulieren(d, i + 1, stop, None, max_tage, trail)
                     if not res:
