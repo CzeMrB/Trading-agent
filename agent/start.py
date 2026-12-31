@@ -12,7 +12,7 @@ import pandas as pd
 import requests
 import yaml
 
-from . import data, fx as agent_fx, handel, indicators, universe, web, wende
+from . import branchen, data, fx as agent_fx, handel, indicators, universe, web, wende
 from . import stimmung as kopf
 
 GLOBAL = [ ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
@@ -233,14 +233,20 @@ def lauf():
         kopf.vix(float(df["close"].iloc[-1]), df.index[-1].date())
 
     karten = {i: [] for i in INDIZES}
+    im_index = [u for u in uni if any(t.strip() in karten for t in (u.get("index") or "").split(";"))]
+    try:
+        yb = branchen.ergaenzen([u["symbol"] for u in im_index] + [x[0] for x in europa] + [x[0] for x in asien])
+    except Exception as e:
+        print(f"  Branchen nicht ergänzt ({e.__class__.__name__}: {e})")
+        yb = branchen.laden()
     for u in uni:
         teile = [t.strip() for t in (u.get("index") or "").split(";")]
         if any(t in karten for t in teile):
-            e = karte_eintrag(u["symbol"], u.get("name"), branche(u.get("sector")))
+            e = karte_eintrag(u["symbol"], u.get("name"), branchen.gruppe(u["symbol"], yb, u.get("sector")))
             for t in teile:
                 if e and t in karten:
                     karten[t].append(e)
-    karten["Euro Stoxx 50"] = [e for e in (karte_eintrag(*x) for x in europa) if e]
+    karten["Euro Stoxx 50"] = [e for e in (karte_eintrag(s, n, branchen.gruppe(s, yb)) for s, n, _ in europa) if e]
     devisen = {}
     for ende, sym in DEVISEN.items():
         df = reihe(sym)
@@ -248,8 +254,8 @@ def lauf():
             devisen[ende] = 1 / float(df["close"].iloc[-1])
     # Eurokurs nur für die Anzeige: Asien bleibt aus kurse.json heraus, damit es nicht im manuellen Depot auftaucht
     eur = {k: v / float(kurs_usd["close"].iloc[-1]) for k, v in devisen.items()} if kurs_usd is not None else {}
-    karten["Asien"] = [e for e in (karte_eintrag(s, n, g, devisen[s.rsplit(".", 1)[1]], eur.get(s.rsplit(".", 1)[1]))
-                                   for s, n, g in asien if s.rsplit(".", 1)[1] in devisen) if e]
+    karten["Asien"] = [e for e in (karte_eintrag(s, n, branchen.gruppe(s, yb), devisen[s.rsplit(".", 1)[1]], eur.get(s.rsplit(".", 1)[1]))
+                                   for s, n, _ in asien if s.rsplit(".", 1)[1] in devisen) if e]
     aktien_lang()
     data.meta_speichern()
     # Letzte Kurse in Euro für das manuelle Depot

@@ -1,0 +1,905 @@
+symbol,branche
+000660.KS,Semiconductors
+005380.KS,Auto Manufacturers
+005930.KS,Consumer Electronics
+035420.KS,Internet Content & Information
+0700.HK,Internet Content & Information
+0857.HK,Oil & Gas Integrated
+0883.HK,Oil & Gas E&P
+0939.HK,Banks - Diversified
+0941.HK,Telecom Services
+1211.HK,Auto Manufacturers
+1299.HK,Insurance - Life
+1398.HK,Banks - Diversified
+1810.HK,Consumer Electronics
+1SXP.DE,Medical Instruments & Supplies
+1U1.DE,Telecom Services
+207940.KS,Biotechnology
+2317.TW,Electronic Components
+2318.HK,Insurance - Life
+2330.TW,Semiconductors
+2454.TW,Semiconductors
+2881.TW,Insurance - Life
+3690.HK,Internet Retail
+373220.KS,Electrical Equipment & Parts
+4502.T,Drug Manufacturers - Specialty & Generic
+4568.T,Drug Manufacturers - General
+6098.T,Internet Content & Information
+6501.T,Conglomerates
+6758.T,Consumer Electronics
+6857.T,Semiconductor Equipment & Materials
+6861.T,Scientific & Technical Instruments
+7011.T,Specialty Industrial Machinery
+7203.T,Auto Manufacturers
+7267.T,Auto Manufacturers
+7974.T,Electronic Gaming & Multimedia
+8035.T,Semiconductor Equipment & Materials
+8058.T,Conglomerates
+8306.T,Banks - Diversified
+8316.T,Banks - Diversified
+8TRA.DE,Farm & Heavy Construction Machinery
+9432.T,Telecom Services
+9618.HK,Internet Retail
+9983.T,Apparel Retail
+9984.T,Telecom Services
+9988.HK,Internet Retail
+A,Diagnostics & Research
+A2A.MI,Utilities - Diversified
+AAD.DE,Staffing & Employment Services
+AAPL,Consumer Electronics
+ABBV,Drug Manufacturers - General
+ABI.BR,Beverages - Brewers
+ABN.AS,Banks - Diversified
+ABNB,Travel Services
+ABT,Medical Devices
+AC.PA,Lodging
+ACA.PA,Banks - Diversified
+ACGL,Insurance - Diversified
+ACKB.BR,Engineering & Construction
+ACN,Information Technology Services
+ACS.MC,Engineering & Construction
+ACT0.DE,Specialty Chemicals
+ACX.MC,Steel
+AD.AS,Grocery Stores
+ADBE,Software - Application
+ADI,Semiconductors
+ADM,Farm Products
+ADN1.DE,Information Technology Services
+ADP,Software - Application
+ADS.DE,Footwear & Accessories
+ADSK,Software - Application
+ADV.DE,Communication Equipment
+ADYEN.AS,Software - Infrastructure
+AED.BR,REIT - Healthcare Facilities
+AEE,Utilities - Regulated Electric
+AENA.MC,Airports & Air Services
+AEP,Utilities - Regulated Electric
+AFL,Insurance - Life
+AFX.DE,Medical Instruments & Supplies
+AGN.AS,Insurance - Diversified
+AGS.BR,Insurance - Diversified
+AI.PA,Specialty Chemicals
+AIG,Insurance - Diversified
+AIR.DE,Aerospace & Defense
+AIR.PA,Aerospace & Defense
+AIXA.DE,Semiconductor Equipment & Materials
+AIZ,Insurance - Property & Casualty
+AJG,Insurance Brokers
+AKAM,Software - Infrastructure
+AKZA.AS,Specialty Chemicals
+ALAB,Semiconductors
+ALB,Specialty Chemicals
+ALGN,Medical Instruments & Supplies
+ALL,Insurance - Property & Casualty
+ALLE,Security & Protection Services
+ALTR.LS,Paper & Paper Products
+ALV.DE,Insurance - Diversified
+AMAT,Semiconductor Equipment & Materials
+AMCR,Packaging & Containers
+AMD,Semiconductors
+AME,Specialty Industrial Machinery
+AMGN,Drug Manufacturers - General
+AMP,Asset Management
+AMP.MI,Medical Distribution
+AMS.MC,Information Technology Services
+AMT,REIT - Specialty
+AMZN,Internet Retail
+ANA.MC,Engineering & Construction
+ANE.MC,Utilities - Renewable
+ANET,Computer Hardware
+ANT,Software - Application
+AOF.DE,Software - Application
+AON,Insurance Brokers
+AOS,Specialty Industrial Machinery
+APA,Oil & Gas E&P
+APD,Specialty Chemicals
+APH,Electronic Components
+APO,Asset Management
+APP,Advertising Agencies
+APTV,Auto Parts
+ARES,Asset Management
+ARGX.BR,Biotechnology
+ARM,Semiconductors
+ASM.AS,Semiconductor Equipment & Materials
+ASML,Semiconductor Equipment & Materials
+ASML.AS,Semiconductor Equipment & Materials
+ASRNL.AS,Insurance - Diversified
+AT1.DE,Real Estate Services
+ATO,Utilities - Regulated Gas
+AVGO,Semiconductors
+AVIO.MI,Aerospace & Defense
+AVY,Packaging & Containers
+AWK,Utilities - Regulated Water
+AXON,Aerospace & Defense
+AXP,Credit Services
+AZE.BR,Specialty Chemicals
+AZM.MI,Asset Management
+AZO,Auto Parts
+BA,Aerospace & Defense
+BAC,Banks - Diversified
+BALL,Packaging & Containers
+BAMI.MI,Banks - Regional
+BAS.DE,Chemicals
+BAX,Medical Instruments & Supplies
+BAYN.DE,Drug Manufacturers - General
+BBVA.MC,Banks - Diversified
+BBY,Specialty Retail
+BC.MI,Luxury Goods
+BC8.DE,Information Technology Services
+BCP.LS,Banks - Regional
+BDX,Medical Instruments & Supplies
+BE,Electrical Equipment & Parts
+BEI.DE,Household & Personal Products
+BEN,Asset Management
+BESI.AS,Semiconductor Equipment & Materials
+BF-B,Beverages - Wineries & Distilleries
+BFSA.DE,Waste Management
+BG,Farm Products
+BGN.MI,Banks - Regional
+BHARTIARTL.NS,Telecom Services
+BIIB,Drug Manufacturers - General
+BKNG,Travel Services
+BKR,Oil & Gas Equipment & Services
+BKT.MC,Banks - Regional
+BLK,Asset Management
+BMED.MI,Banks - Regional
+BMPS.MI,Banks - Regional
+BMW.DE,Auto Manufacturers
+BMY,Drug Manufacturers - General
+BN.PA,Packaged Foods
+BNP.PA,Banks - Regional
+BNR.DE,Specialty Chemicals
+BNY,Banks - Diversified
+BOSS.DE,Apparel Manufacturing
+BPE.MI,Banks - Regional
+BR,Information Technology Services
+BRK-B,Insurance - Diversified
+BRO,Insurance Brokers
+BSX,Medical Devices
+BVB.DE,Entertainment
+BVI.PA,Consulting Services
+BX,Asset Management
+BXP,REIT - Office
+BZU.MI,Building Materials
+C,Banks - Diversified
+CA.PA,Grocery Stores
+CABK.MC,Banks - Regional
+CAH,Medical Distribution
+CAP.PA,Information Technology Services
+CARR,Building Products & Equipment
+CASY,Specialty Retail
+CAT,Farm & Heavy Construction Machinery
+CB,Insurance - Property & Casualty
+CBK.DE,Banks - Regional
+CBOE,Financial Data & Stock Exchanges
+CBRE,Real Estate Services
+CCEP,Beverages - Non-Alcoholic
+CCI,REIT - Specialty
+CCL,Travel Services
+CDNS,Software - Application
+CDW,Information Technology Services
+CEG,Utilities - Independent Power Producers
+CF,Agricultural Inputs
+CFG,Banks - Regional
+CHD,Household & Personal Products
+CHRW,Integrated Freight & Logistics
+CHTR,Telecom Services
+CI,Healthcare Plans
+CIEN,Communication Equipment
+CINF,Insurance - Property & Casualty
+CL,Household & Personal Products
+CLNX.MC,Real Estate Services
+CLX,Household & Personal Products
+CMCSA,Telecom Services
+CME,Financial Data & Stock Exchanges
+CMG,Restaurants
+CMI,Specialty Industrial Machinery
+CMS,Utilities - Regulated Electric
+CNC,Healthcare Plans
+CNP,Utilities - Regulated Electric
+COF,Credit Services
+COHR,Scientific & Technical Instruments
+COIN,Financial Data & Stock Exchanges
+COK.DE,Information Technology Services
+COL.MC,REIT - Office
+CON.DE,Auto Parts
+COO,Medical Instruments & Supplies
+COP,Oil & Gas E&P
+COR,Medical Distribution
+COR.LS,Lumber & Wood Production
+COST,Discount Stores
+CPAY,Software - Infrastructure
+CPR.MI,Beverages - Wineries & Distilleries
+CPRT,Specialty Business Services
+CPT,REIT - Residential
+CRH,Building Materials
+CRL,Diagnostics & Research
+CRM,Software - Application
+CRWD,Software - Infrastructure
+CS.PA,Insurance - Diversified
+CSCO,Communication Equipment
+CSGP,Real Estate Services
+CSX,Railroads
+CTAS,Specialty Business Services
+CTSH,Information Technology Services
+CTT.LS,Integrated Freight & Logistics
+CVNA,Auto & Truck Dealerships
+CVS,Healthcare Plans
+CVX,Oil & Gas Integrated
+CWC.DE,Personal Services
+D,Utilities - Regulated Electric
+DAL,Airlines
+DASH,Internet Retail
+DB1.DE,Financial Data & Stock Exchanges
+DBAN.DE,Asset Management
+DBK.DE,Banks - Regional
+DD,Specialty Chemicals
+DDOG,Software - Application
+DE,Farm & Heavy Construction Machinery
+DECK,Footwear & Accessories
+DELL,Computer Hardware
+DEQ.DE,Real Estate Services
+DEZ.DE,Specialty Industrial Machinery
+DG,Discount Stores
+DG.PA,Engineering & Construction
+DGX,Diagnostics & Research
+DHER.DE,Internet Retail
+DHI,Residential Construction
+DHL.DE,Integrated Freight & Logistics
+DHR,Diagnostics & Research
+DIE.BR,Auto & Truck Dealerships
+DIS,Entertainment
+DLR,REIT - Specialty
+DLTR,Discount Stores
+DMP.DE,Drug Manufacturers - Specialty & Generic
+DOC,REIT - Healthcare Facilities
+DOU.DE,Specialty Retail
+DOV,Specialty Industrial Machinery
+DOW,Chemicals
+DPZ,Restaurants
+DRI,Restaurants
+DRW3.DE,Medical Devices
+DSFIR.AS,Specialty Chemicals
+DSY.PA,Software - Application
+DTE,Utilities - Regulated Electric
+DTE.DE,Telecom Services
+DTG.DE,Farm & Heavy Construction Machinery
+DUE.DE,Specialty Industrial Machinery
+DUK,Utilities - Regulated Electric
+DVA,Medical Care Facilities
+DVN,Oil & Gas E&P
+DXCM,Medical Devices
+EBAY,Internet Retail
+ECHO,Telecom Services
+ECL,Specialty Chemicals
+ED,Utilities - Regulated Electric
+EDP.LS,Utilities - Diversified
+EDPR.LS,Utilities - Renewable
+EFX,Consulting Services
+EG,Insurance - Reinsurance
+EGL.LS,Engineering & Construction
+EIX,Utilities - Regulated Electric
+EKT.DE,Utilities - Renewable
+EL,Household & Personal Products
+EL.PA,Medical Instruments & Supplies
+ELE.MC,Utilities - Regulated Electric
+ELG.DE,Semiconductors
+ELI.BR,Utilities - Regulated Electric
+ELISA.HE,Telecom Services
+ELV,Healthcare Plans
+EME,Engineering & Construction
+EMR,Specialty Industrial Machinery
+EN.PA,Engineering & Construction
+ENEL.MI,Utilities - Diversified
+ENG.MC,Utilities - Regulated Gas
+ENGI.PA,Utilities - Diversified
+ENI.MI,Oil & Gas Integrated
+ENR.DE,Specialty Industrial Machinery
+ENX.PA,Financial Data & Stock Exchanges
+EOAN.DE,Utilities - Diversified
+EOG,Oil & Gas E&P
+EQIX,REIT - Specialty
+EQT,Oil & Gas E&P
+ERF.PA,Diagnostics & Research
+ERIE,Insurance Brokers
+ES,Utilities - Regulated Electric
+ESS,REIT - Residential
+ETN,Specialty Industrial Machinery
+ETR,Utilities - Regulated Electric
+EUZ.DE,Medical Devices
+EVD.DE,Entertainment
+EVK.DE,Specialty Chemicals
+EVRG,Utilities - Regulated Electric
+EVT.DE,Drug Manufacturers - Specialty & Generic
+EW,Medical Devices
+EXC,Utilities - Regulated Electric
+EXE,Oil & Gas E&P
+EXO.AS,Asset Management
+EXPD,Integrated Freight & Logistics
+EXPE,Travel Services
+EXR,REIT - Industrial
+F,Auto Manufacturers
+F3C.DE,Electrical Equipment & Parts
+FANG,Oil & Gas E&P
+FAST,Industrial Distribution
+FBK.MI,Banks - Regional
+FCT.MI,Aerospace & Defense
+FCX,Copper
+FDR.MC,Leisure
+FDS,Financial Data & Stock Exchanges
+FDX,Integrated Freight & Logistics
+FDXF,Integrated Freight & Logistics
+FE,Utilities - Regulated Electric
+FER,Engineering & Construction
+FER.MC,Engineering & Construction
+FERG,Industrial Distribution
+FFIV,Software - Infrastructure
+FGR.PA,Engineering & Construction
+FICO,Software - Application
+FIS,Information Technology Services
+FISV,Information Technology Services
+FITB,Banks - Regional
+FIX,Engineering & Construction
+FLEX,Electronic Components
+FME.DE,Medical Care Facilities
+FNTN.DE,Telecom Services
+FORTUM.HE,Utilities - Renewable
+FOX,Entertainment
+FOXA,Entertainment
+FPE3.DE,Specialty Chemicals
+FRA.DE,Airports & Air Services
+FRE.DE,Medical Care Facilities
+FRT,REIT - Retail
+FSLR,Solar
+FTNT,Software - Infrastructure
+FTV,Scientific & Technical Instruments
+FYB.DE,Biotechnology
+G.MI,Insurance - Diversified
+G1A.DE,Specialty Industrial Machinery
+G24.DE,Internet Content & Information
+GALP.LS,Oil & Gas Integrated
+GBF.DE,Engineering & Construction
+GBLB.BR,Asset Management
+GD,Aerospace & Defense
+GDDY,Software - Infrastructure
+GE,Aerospace & Defense
+GEHC,Medical Devices
+GEN,Software - Infrastructure
+GEV,Specialty Industrial Machinery
+GFT.DE,Information Technology Services
+GILD,Drug Manufacturers - General
+GIS,Packaged Foods
+GL,Insurance - Life
+GLE.PA,Banks - Regional
+GLJ.DE,Credit Services
+GLW,Electronic Components
+GM,Auto Manufacturers
+GNRC,Specialty Industrial Machinery
+GOOG,Internet Content & Information
+GOOGL,Internet Content & Information
+GPC,Auto Parts
+GPN,Specialty Business Services
+GRF.MC,Drug Manufacturers - General
+GRMN,Scientific & Technical Instruments
+GS,Capital Markets
+GWW,Industrial Distribution
+GXI.DE,Medical Instruments & Supplies
+GYC.DE,Real Estate Services
+HABA.DE,REIT - Diversified
+HAG.DE,Aerospace & Defense
+HAL,Oil & Gas Equipment & Services
+HAS,Leisure
+HBAN,Banks - Regional
+HBH.DE,Home Improvement Retail
+HCA,Medical Care Facilities
+HD,Home Improvement Retail
+HDD.DE,Specialty Industrial Machinery
+HDFCBANK.NS,Banks - Regional
+HEI.DE,Building Materials
+HEIA.AS,Beverages - Brewers
+HEN3.DE,Household & Personal Products
+HER.MI,Utilities - Diversified
+HFG.DE,Grocery Stores
+HIAB.HE,Farm & Heavy Construction Machinery
+HIG,Insurance - Diversified
+HII,Aerospace & Defense
+HINDUNILVR.NS,Household & Personal Products
+HLE.DE,Auto Parts
+HLT,Lodging
+HNR1.DE,Insurance - Reinsurance
+HO.PA,Aerospace & Defense
+HON,Conglomerates
+HONA,Aerospace & Defense
+HOOD,Capital Markets
+HOT.DE,Engineering & Construction
+HPE,Communication Equipment
+HPQ,Computer Hardware
+HRL,Packaged Foods
+HSIC,Medical Distribution
+HST,REIT - Hotel & Motel
+HSY,Confectioners
+HUBB,Electrical Equipment & Parts
+HUH1V.HE,Packaging & Containers
+HUM,Healthcare Plans
+HWM,Aerospace & Defense
+HYQ.DE,Credit Services
+IAG.MC,Airlines
+IBE.MC,Utilities - Diversified
+IBKR,Capital Markets
+IBM,Information Technology Services
+IBS.LS,Restaurants
+ICE,Financial Data & Stock Exchanges
+ICICIBANK.NS,Banks - Regional
+IDR.MC,Information Technology Services
+IDXX,Diagnostics & Research
+IEX,Specialty Industrial Machinery
+IFF,Specialty Chemicals
+IFX.DE,Semiconductors
+IG.MI,Utilities - Regulated Gas
+ILM1.DE,Medical Distribution
+ILMN,Diagnostics & Research
+IMCD.AS,Specialty Chemicals
+INCY,Biotechnology
+INFY.NS,Information Technology Services
+INGA.AS,Banks - Diversified
+INH.DE,Conglomerates
+INTC,Semiconductors
+INTU,Software - Application
+INVH,REIT - Residential
+INW.MI,Real Estate Services
+IP,Packaging & Containers
+IQV,Diagnostics & Research
+IR,Specialty Industrial Machinery
+IRM,REIT - Specialty
+ISP.MI,Banks - Regional
+ISRG,Medical Instruments & Supplies
+IT,Information Technology Services
+ITC.NS,Tobacco
+ITW,Specialty Industrial Machinery
+ITX.MC,Apparel Retail
+IVZ,Asset Management
+J,Engineering & Construction
+JBHT,Integrated Freight & Logistics
+JBL,Electronic Components
+JCI,Building Products & Equipment
+JEN.DE,Electronic Components
+JKHY,Information Technology Services
+JMT.LS,Food Distribution
+JNJ,Drug Manufacturers - General
+JPM,Banks - Diversified
+JST.DE,Auto Parts
+JUN3.DE,Specialty Industrial Machinery
+KALMAR.HE,Farm & Heavy Construction Machinery
+KBC.BR,Banks - Diversified
+KBX.DE,Auto Parts
+KCO.DE,Steel
+KCR.HE,Farm & Heavy Construction Machinery
+KDP,Beverages - Non-Alcoholic
+KEMIRA.HE,Chemicals
+KER.PA,Luxury Goods
+KESKOB.HE,Grocery Stores
+KEY,Banks - Regional
+KEYS,Scientific & Technical Instruments
+KGX.DE,Farm & Heavy Construction Machinery
+KHC,Packaged Foods
+KIM,REIT - Retail
+KKR,Asset Management
+KLAC,Semiconductor Equipment & Materials
+KMB,Household & Personal Products
+KMI,Oil & Gas Midstream
+KNEBV.HE,Specialty Industrial Machinery
+KO,Beverages - Non-Alcoholic
+KPN.AS,Telecom Services
+KR,Grocery Stores
+KRN.DE,Specialty Industrial Machinery
+KSB.DE,Specialty Industrial Machinery
+KTN.DE,Information Technology Services
+KWS.DE,Agricultural Inputs
+L,Insurance - Property & Casualty
+LDO.MI,Aerospace & Defense
+LDOS,Information Technology Services
+LEG.DE,Real Estate Services
+LEN,Residential Construction
+LH,Diagnostics & Research
+LHA.DE,Airlines
+LHX,Aerospace & Defense
+LII,Building Products & Equipment
+LIN,Specialty Chemicals
+LITE,Communication Equipment
+LLY,Drug Manufacturers - General
+LMT,Aerospace & Defense
+LNG,Oil & Gas Midstream
+LNT,Utilities - Regulated Electric
+LOG.MC,Integrated Freight & Logistics
+LOTB.BR,Packaged Foods
+LOW,Home Improvement Retail
+LPK.DE,Specialty Industrial Machinery
+LR.PA,Electrical Equipment & Parts
+LRCX,Semiconductor Equipment & Materials
+LT.NS,Engineering & Construction
+LTMC.MI,Gambling
+LULU,Apparel Retail
+LUV,Airlines
+LVS,Resorts & Casinos
+LXS.DE,Specialty Chemicals
+LYB,Specialty Chemicals
+LYV,Entertainment
+MA,Credit Services
+MAA,REIT - Residential
+MANTA.HE,Financial Conglomerates
+MAP.MC,Insurance - Diversified
+MAR,Lodging
+MAS,Building Products & Equipment
+MB.MI,Banks - Regional
+MBB.DE,Conglomerates
+MBG.DE,Auto Manufacturers
+MC.PA,Luxury Goods
+MCD,Restaurants
+MCHP,Semiconductors
+MCK,Medical Distribution
+MCO,Financial Data & Stock Exchanges
+MDLN,Medical Instruments & Supplies
+MDLZ,Confectioners
+MDT,Medical Devices
+MELE.BR,Semiconductors
+MELI,Internet Retail
+MET,Insurance - Life
+META,Internet Content & Information
+METSO.HE,Farm & Heavy Construction Machinery
+MGM,Resorts & Casinos
+MKC,Packaged Foods
+ML.PA,Auto Parts
+MLM,Building Materials
+MLP.DE,Asset Management
+MMM,Conglomerates
+MNST,Beverages - Non-Alcoholic
+MO,Tobacco
+MONC.MI,Apparel Manufacturing
+MONT.BR,REIT - Industrial
+MPC,Oil & Gas Refining & Marketing
+MPWR,Semiconductors
+MRK,Drug Manufacturers - General
+MRK.DE,Drug Manufacturers - Specialty & Generic
+MRL.MC,REIT - Office
+MRNA,Biotechnology
+MRSH,Insurance Brokers
+MRVL,Semiconductors
+MS,Capital Markets
+MSCI,Financial Data & Stock Exchanges
+MSFT,Software - Infrastructure
+MSI,Communication Equipment
+MSTR,Software - Application
+MT.AS,Steel
+MTB,Banks - Regional
+MTD,Diagnostics & Research
+MTX.DE,Aerospace & Defense
+MU,Semiconductors
+MUV2.DE,Insurance - Reinsurance
+MUX.DE,Asset Management
+NA9.DE,Information Technology Services
+NBIS,Internet Content & Information
+NCH2.DE,Specialty Industrial Machinery
+NCLH,Travel Services
+NDA-FI.HE,Banks - Regional
+NDA.DE,Metal Fabrication
+NDAQ,Financial Data & Stock Exchanges
+NDSN,Specialty Industrial Machinery
+NDX1.DE,Specialty Industrial Machinery
+NEE,Utilities - Regulated Electric
+NEM,Gold
+NEM.DE,Software - Application
+NESTE.HE,Oil & Gas Refining & Marketing
+NEXI.MI,Software - Infrastructure
+NFLX,Entertainment
+NI,Utilities - Regulated Gas
+NKE,Footwear & Accessories
+NN.AS,Insurance - Diversified
+NOC,Aerospace & Defense
+NOEJ.DE,Tools & Accessories
+NOKIA.HE,Communication Equipment
+NOS.LS,Telecom Services
+NOW,Software - Application
+NRG,Utilities - Independent Power Producers
+NSC,Railroads
+NTAP,Software - Infrastructure
+NTGY.MC,Utilities - Regulated Gas
+NTRS,Asset Management
+NUE,Steel
+NVDA,Semiconductors
+NVG.LS,Paper & Paper Products
+NVR,Residential Construction
+NWS,Entertainment
+NWSA,Entertainment
+NXPI,Semiconductors
+O,REIT - Retail
+ODFL,Trucking
+OKE,Oil & Gas Midstream
+OKTA,Software - Infrastructure
+OMC,Advertising Agencies
+ON,Semiconductors
+OR.PA,Household & Personal Products
+ORA.PA,Telecom Services
+ORCL,Software - Infrastructure
+ORLY,Auto Parts
+ORNBV.HE,Drug Manufacturers - General
+OTIS,Specialty Industrial Machinery
+OUT1V.HE,Steel
+OXY,Oil & Gas E&P
+P,Computer Hardware
+PAH3.DE,Auto Manufacturers
+PANW,Software - Infrastructure
+PAT.DE,Real Estate Services
+PAYX,Software - Application
+PBB.DE,Mortgage Finance
+PCAR,Farm & Heavy Construction Machinery
+PCG,Utilities - Regulated Electric
+PCZ.DE,Banks - Diversified
+PDD,Internet Retail
+PEG,Utilities - Regulated Electric
+PEP,Beverages - Non-Alcoholic
+PFE,Drug Manufacturers - General
+PFG,Asset Management
+PG,Household & Personal Products
+PGR,Insurance - Property & Casualty
+PH,Specialty Industrial Machinery
+PHIA.AS,Medical Devices
+PHM,Residential Construction
+PIRC.MI,Auto Parts
+PKG,Packaging & Containers
+PLD,REIT - Industrial
+PLTR,Software - Infrastructure
+PM,Tobacco
+PNC,Banks - Regional
+PNE3.DE,Utilities - Renewable
+PNR,Specialty Industrial Machinery
+PNW,Utilities - Regulated Electric
+PODD,Medical Devices
+PPG,Specialty Chemicals
+PPL,Utilities - Regulated Electric
+PRU,Insurance - Life
+PRX.AS,Internet Retail
+PRY.MI,Electrical Equipment & Parts
+PSA,REIT - Industrial
+PSM.DE,Broadcasting
+PST.MI,Integrated Freight & Logistics
+PSX,Oil & Gas Refining & Marketing
+PTC,Software - Application
+PUB.PA,Advertising Agencies
+PUIG.MC,Household & Personal Products
+PUM.DE,Footwear & Accessories
+PWR,Engineering & Construction
+PYPL,Credit Services
+Q,Semiconductor Equipment & Materials
+QCOM,Semiconductors
+QIA.DE,Diagnostics & Research
+QTCOM.HE,Software - Application
+RAA.DE,Specialty Industrial Machinery
+RACE.MI,Auto Manufacturers
+RAND.AS,Staffing & Employment Services
+RCL,Travel Services
+RDC.DE,Pharmaceutical Retailers
+RDDT,Internet Content & Information
+RED.MC,Utilities - Regulated Electric
+REG,REIT - Retail
+REGN,Biotechnology
+RELIANCE.NS,Oil & Gas Refining & Marketing
+REN.AS,Specialty Business Services
+RENE.LS,Utilities - Diversified
+REP.MC,Oil & Gas Integrated
+RF,Banks - Regional
+RHM.DE,Aerospace & Defense
+RI.PA,Beverages - Wineries & Distilleries
+RJF,Asset Management
+RKLB,Aerospace & Defense
+RKT,Mortgage Finance
+RL,Apparel Manufacturing
+RMD,Medical Instruments & Supplies
+RMS.PA,Luxury Goods
+RNO.PA,Auto Manufacturers
+ROIV,Biotechnology
+ROK,Specialty Industrial Machinery
+ROL,Personal Services
+ROP,Software - Application
+ROST,Apparel Retail
+ROVI.MC,Drug Manufacturers - Specialty & Generic
+RRTL.DE,Broadcasting
+RSG,Waste Management
+RTX,Aerospace & Defense
+RVTY,Diagnostics & Research
+RWE.DE,Utilities - Diversified
+S92.DE,Solar
+SAB.MC,Banks - Diversified
+SAF.PA,Aerospace & Defense
+SAMPO.HE,Insurance - Diversified
+SAN.MC,Banks - Diversified
+SAN.PA,Drug Manufacturers - General
+SAP.DE,Software - Application
+SAX.DE,Advertising Agencies
+SBAC,REIT - Specialty
+SBS.DE,Medical Devices
+SBUX,Restaurants
+SCHW,Capital Markets
+SCYR.MC,Engineering & Construction
+SDF.DE,Agricultural Inputs
+SEM.LS,Paper & Paper Products
+SFQ.DE,Auto Parts
+SGO.PA,Building Products & Equipment
+SHA0.DE,Auto Parts
+SHELL.AS,Oil & Gas Integrated
+SHL.DE,Medical Devices
+SHOP,Software - Application
+SHW,Specialty Chemicals
+SIE.DE,Specialty Industrial Machinery
+SIX2.DE,Rental & Leasing Services
+SJM,Packaged Foods
+SKYD,Entertainment
+SLB,Oil & Gas Equipment & Services
+SLR.MC,Utilities - Renewable
+SMCI,Computer Hardware
+SN,"Furnishings, Fixtures & Appliances"
+SNA,Tools & Accessories
+SNDK,Computer Hardware
+SNPS,Software - Infrastructure
+SO,Utilities - Regulated Electric
+SOF.BR,Asset Management
+SOLB.BR,Chemicals
+SOLV,Medical Instruments & Supplies
+SON.LS,Grocery Stores
+SPCX,Aerospace & Defense
+SPG,REIT - Retail
+SPG.DE,Publishing
+SPGI,Financial Data & Stock Exchanges
+SPM.MI,Oil & Gas Equipment & Services
+SRE,Utilities - Diversified
+SRG.MI,Utilities - Regulated Gas
+STE,Medical Devices
+STERV.HE,Packaging & Containers
+STLAM.MI,Auto Manufacturers
+STLD,Steel
+STM.DE,Specialty Industrial Machinery
+STMMI.MI,Semiconductors
+STO3.DE,Building Products & Equipment
+STT,Asset Management
+STX,Computer Hardware
+STZ,Beverages - Brewers
+SU.PA,Specialty Industrial Machinery
+SUNPHARMA.NS,Drug Manufacturers - Specialty & Generic
+SW,Packaging & Containers
+SWK,Tools & Accessories
+SWKS,Semiconductors
+SY1.DE,Specialty Chemicals
+SYENS.BR,Chemicals
+SYF,Credit Services
+SYK,Medical Devices
+SYY,Food Distribution
+SZG.DE,Steel
+SZU.DE,Packaged Foods
+T,Telecom Services
+TCS.NS,Information Technology Services
+TDG,Aerospace & Defense
+TDSA.LS,Engineering & Construction
+TDY,Scientific & Technical Instruments
+TEF.MC,Telecom Services
+TEG.DE,Real Estate - Diversified
+TEL,Electronic Components
+TEN.MI,Oil & Gas Equipment & Services
+TER,Semiconductor Equipment & Materials
+TFC,Banks - Regional
+TGT,Discount Stores
+TIETO.HE,Information Technology Services
+TIT.MI,Telecom Services
+TJX,Apparel Retail
+TKA.DE,Conglomerates
+TKO,Entertainment
+TLX.DE,Insurance - Diversified
+TMO,Diagnostics & Research
+TMUS,Telecom Services
+TMV.DE,Software - Application
+TPE.DE,Semiconductor Equipment & Materials
+TPL,Oil & Gas E&P
+TPR,Luxury Goods
+TPRO.MI,Semiconductors
+TRGP,Oil & Gas Midstream
+TRI,Specialty Business Services
+TRMB,Scientific & Technical Instruments
+TRN.MI,Utilities - Regulated Electric
+TROW,Asset Management
+TRV,Insurance - Property & Casualty
+TSCO,Specialty Retail
+TSLA,Auto Manufacturers
+TSN,Farm Products
+TT,Building Products & Equipment
+TTE.PA,Oil & Gas Integrated
+TTWO,Electronic Gaming & Multimedia
+TUI1.DE,Travel Services
+TWLO,Software - Infrastructure
+TXN,Semiconductors
+TXT,Aerospace & Defense
+TYL,Software - Application
+UAL,Airlines
+UBER,Software - Application
+UCG.MI,Banks - Regional
+UDR,REIT - Residential
+UHS,Medical Care Facilities
+ULTA,Specialty Retail
+UNH,Healthcare Plans
+UNP,Railroads
+UPS,Integrated Freight & Logistics
+URI,Rental & Leasing Services
+USB,Banks - Regional
+UTDI.DE,Telecom Services
+V,Credit Services
+VALMT.HE,Specialty Industrial Machinery
+VEEV,Health Information Services
+VICI,REIT - Diversified
+VIE.PA,Waste Management
+VLO,Oil & Gas Refining & Marketing
+VLTO,Pollution & Treatment Controls
+VMC,Building Materials
+VMRK,REIT - Residential
+VNA.DE,Real Estate Services
+VOS.DE,Railroads
+VOW3.DE,Auto Manufacturers
+VRSK,Consulting Services
+VRSN,Software - Infrastructure
+VRT,Electrical Equipment & Parts
+VRTX,Biotechnology
+VRV.DE,Software - Application
+VST,Utilities - Independent Power Producers
+VTR,REIT - Healthcare Facilities
+VTRS,Drug Manufacturers - Specialty & Generic
+VYLR,Shell Companies
+VZ,Telecom Services
+WAB,Railroads
+WAC.DE,Farm & Heavy Construction Machinery
+WAF.DE,Semiconductors
+WAT,Diagnostics & Research
+WCH.DE,Specialty Chemicals
+WDAY,Software - Application
+WDC,Computer Hardware
+WDP.BR,REIT - Industrial
+WEC,Utilities - Regulated Electric
+WELL,REIT - Healthcare Facilities
+WFC,Banks - Diversified
+WKL.AS,Specialty Business Services
+WM,Waste Management
+WMB,Oil & Gas Midstream
+WMT,Discount Stores
+WRB,Insurance - Property & Casualty
+WRT1V.HE,Specialty Industrial Machinery
+WSM,Specialty Retail
+WST,Medical Instruments & Supplies
+WTW,Insurance Brokers
+WUW.DE,Insurance - Life
+WY,REIT - Specialty
+WYNN,Resorts & Casinos
+XEL,Utilities - Regulated Electric
+XOM,Oil & Gas Integrated
+XYL,Specialty Industrial Machinery
+XYZ,Software - Infrastructure
+YSN.DE,Software - Infrastructure
+YUM,Restaurants
+ZAL.DE,Internet Retail
+ZBH,Medical Devices
+ZBRA,Communication Equipment
+ZTS,Drug Manufacturers - Specialty & Generic

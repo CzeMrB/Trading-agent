@@ -117,6 +117,7 @@ function karte(){if(S===null)return;const m=$('#map'),da=n=>REGIONEN[n].filter(i
  LISTE=[...new Map((teil==='Alle'||asien?idx:[teil]).flatMap(i=>S.karten[i]).map(a=>[a.s,a])).values()];if(asien&&teil!=='Alle')LISTE=LISTE.filter(a=>a.s.endsWith('.'+LAENDER[teil]));
  const gr={};LISTE.forEach((a,i)=>(gr[a.b]=gr[a.b]||[]).push({a,i}));
  GRUPPEN=Object.entries(gr).map(([b,l])=>({b,l,t:mittel(l.map(z=>wert(z.a))),v:Math.sqrt(l.reduce((s,z)=>s+z.a.g,0))})).sort((p,q)=>q.v-p.v);
+ {const min=.03*GRUPPEN.reduce((s,x)=>s+x.v,0);GRUPPEN.forEach(x=>x.v=Math.max(x.v,min))}   /* kleine Branchen bleiben lesbar */
  const g=GRUPPEN.find(x=>x.b===offen);if(!g)offen=null;
  const items=g?g.l.map(z=>({...z,v:Math.sqrt(z.a.g)})).sort((p,q)=>q.v-p.v):GRUPPEN.map((x,i)=>({...x,i})),aus=[];teile(items,0,0,m.clientWidth,m.clientHeight,aus);
  m.innerHTML=aus.map(([z,x,y,w,h])=>g?kachel(x,y,w,h,wert(z.a),z.a.k.length>8||/^\d/.test(z.a.k)?z.a.n:z.a.k,`zeig(${z.i})`,z.a.n+' '+pc(wert(z.a),2),z.a.s===gewaehlt)
