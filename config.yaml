@@ -81,6 +81,12 @@ depot:
   max_risiko_sektor_pct: 2   # offenes Risiko je Branche
   max_wert_sektor_pct: 25    # investierter Betrag je Branche, in % des Depots
 
+# Watchlist des Trendwechsel-Depots: Umkehr an einer Unterstützung (nur DE und US, Käufe von Hand)
+wende:
+  stop_atr: 0.75           # Stop so viel ATR unter der Unterstützung, im Schnitt rund 2,5 % vom Kurs
+  max_tage: 10             # so viele Handelstage bleibt eine Umkehrkerze gültig
+  max_abstand_atr: 4       # weiter über der Unterstützung ist die Aktie nicht mehr auf der Liste
+
 alerts:
   repeat_after_days: 5
   max_per_run: 6

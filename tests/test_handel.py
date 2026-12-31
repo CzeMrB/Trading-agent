@@ -125,6 +125,16 @@ class Browser(unittest.TestCase):
         self.assertTrue(any(soll) and not all(soll))
         self.assertTrue(all(x[1:] == [10, 5] for x in ist if x[0]))
 
+    def test_ziel_ist_nur_ein_hinweis(self):
+        """Trendwechsel-Depot: Am Widerstand wird nicht verkauft, nur vermerkt. Ein Split rechnet das Ziel mit um."""
+        aus = node("""M.setzen({nr:0,regeln:E.g,faktor:{DE:[1,'']},werte:{}});
+            const r={stop:90,start:90,hoch:0,tage:0,nr:0,tag:'2026-12-30',ganz:true,sek:'',ziel:110};
+            const l=[{d:'2026-12-30',art:'kauf',s:'A',n:'A',stk:4,kurs:100,r}];
+            M.mdNachfuehren(l,{1:{A:[['2026-12-30',100,109,99,108,2]]},2:{A:[['2026-12-31',108,112,107,111,2]]},
+              3:{A:[['2027-01-04',55,56,54,55,1,.5]]}},3);console.log(JSON.stringify(l))""", {"g": handel.regeln(CFG)})
+        self.assertEqual(len(aus), 1)
+        self.assertEqual((aus[0]["r"]["erreicht"], aus[0]["r"]["ziel"]), ("2026-12-31", 55))
+
     def test_buchungen(self):
         """Alte Einträge ohne Stop bleiben unberührt, Kauftag, Split und Löschen eines automatischen Verkaufs."""
         aus = node("""M.setzen({nr:0,regeln:E.g,faktor:{DE:[1,'']},werte:{}});const r=o=>({stop:90,start:90,hoch:0,tage:0,nr:0,tag:'2026-12-30',ganz:false,sek:'',...o});

@@ -12,7 +12,7 @@ import pandas as pd
 import requests
 import yaml
 
-from . import data, fx as agent_fx, handel, indicators, universe, web
+from . import data, fx as agent_fx, handel, indicators, universe, web, wende
 from . import stimmung as kopf
 
 GLOBAL = [ ("S&P 500", "^GSPC", "", "Index"), ("DAX", "^GDAXI", "", "Index"),
@@ -161,7 +161,12 @@ def aktien_lang():
         regionen = json.load(open(web.PFAD, encoding="utf-8"))["regionen"]
     except Exception:
         return
-    for w in (w for r in regionen for w in r.get("watch", []) if w.get("chart")):
+    liste = [w for r in regionen for w in r.get("watch", []) if w.get("chart")]
+    try:
+        liste += [w for r in json.load(open(wende.PFAD, encoding="utf-8"))["regionen"].values() for w in r["liste"]]
+    except (OSError, ValueError, KeyError):
+        pass
+    for w in {w["symbol"]: w for w in liste}.values():
         try:
             df = reihe(w["symbol"])
             if df is not None:

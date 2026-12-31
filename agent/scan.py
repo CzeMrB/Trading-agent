@@ -17,7 +17,7 @@ import pandas as pd
 import yaml
 
 from . import (alert, data, depot, fundamentals, indicators as ind, journal, macro, markt, plan, regime,
-               signals, texte, universe, web)
+               signals, texte, universe, web, wende)
 
 STATE = "data/state.json"
 
@@ -95,10 +95,18 @@ def region_scan(cfg, region, uni, state, stand_depot):
                      "rs": float(rs_perz[s]), "rs_steigt": rs_up[s], "sektor_perz": sp})
     print(f"  {len(kand)} Werte mit aktivem Setup und ausreichender relativer Stärke")
 
+    # Umkehr an der Unterstützung, eigene Watchlist fürs Trendwechsel-Depot. Darf das Autodepot nicht aufhalten.
+    umkehr = None
+    if cfg.get("wende") and not cfg["regions"][region].get("nur_watchlist"):
+        try:
+            umkehr = wende.kandidaten(frames, bc, cfg)
+        except Exception as e:
+            print(f"::warning::Umkehr-Watchlist {region} fehlgeschlagen ({e.__class__.__name__}: {e})")
+
     # Fundamentaldaten nur für Kandidaten
     fc = cfg["fundamentals"]
     if fc["enabled"]:
-        for k in kand:
+        for k in kand + (umkehr or []):
             js = fundamentals.laden(k["symbol"], fc["refresh_days"])
             k["m"] = fundamentals.kennzahlen(js) if js else None
         kgv = {}
@@ -106,13 +114,18 @@ def region_scan(cfg, region, uni, state, stand_depot):
             m = k.get("m")
             if m and m["fwd_kgv"] and m["fwd_kgv"] > 0:
                 kgv.setdefault(m["sektor"] or k["u"].get("sector"), []).append(m["fwd_kgv"])
-        for k in kand:
+        for k in kand + (umkehr or []):
             m = k.get("m")
             if m:
                 k["fund"], k["fund_details"] = fundamentals.punkte(m, np.median(kgv.get(m["sektor"] or k["u"].get("sector"), [0])) or None)
                 k["zahlen"] = m["naechste_zahlen"]
             else:
                 k["fund"], k["fund_details"], k["zahlen"] = None, ["keine Fundamentaldaten"], None
+
+    if umkehr is not None:
+        umkehr = sorted((k for k in umkehr if k.get("fund") is None or k["fund"] >= fc["min_score"]),
+                        key=lambda k: (k["signaltag"], k["rs"]), reverse=True)
+        print(f"  Umkehr-Watchlist: {len(umkehr)} Werte")
 
     watch = []
     for k in kand:
@@ -172,7 +185,8 @@ def region_scan(cfg, region, uni, state, stand_depot):
     print(f"  Alerts: {len(alerts)}")
     return {"exit": cfg["plan"].get("exit", "ziel"), "trail": cfg["plan"].get("trail_atr", 3.0),
             "region": region, "regime": reg, "breite": (b50, b200), "n": len(frames), "raus": dict(raus),
-            "sektoren": sek_liste, "watch": watch, "alerts": alerts, "frames": frames, "bench": bench_d}
+            "sektoren": sek_liste, "watch": watch, "alerts": alerts, "frames": frames, "bench": bench_d,
+            "umkehr": umkehr}
 
 
 def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
@@ -237,6 +251,11 @@ def lauf(region_arg="ALL", cfg_pfad="config.yaml", uni_pfad="universe.csv"):
         alert.senden(texte.wochenbilanz(jr, stats, papier))
 
     web.schreiben(ergebnisse, jr, stats, regionen, papier, alle_frames, cfg)
+    try:
+        wende.schreiben({r["region"]: (r["bench"].index[-1].strftime("%Y-%m-%d"), r["umkehr"])
+                         for r in ergebnisse if r["umkehr"] is not None})
+    except Exception as e:
+        print(f"::warning::Umkehr-Watchlist nicht gespeichert ({e.__class__.__name__}: {e})")
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     json.dump(state, open(STATE, "w"), indent=1)
     data.meta_speichern()
