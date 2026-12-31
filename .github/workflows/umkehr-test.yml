@@ -2,7 +2,7 @@ name: umkehr-test
 on:
   push:
     branches: [claude/project-thread-qhfp63]
-    paths: [agent/umkehr_test.py, .github/workflows/umkehr-test.yml]
+    paths: [agent/umkehr_stop.py]
 permissions:
   contents: write
 jobs:
@@ -19,8 +19,8 @@ jobs:
           key: cache-keiner
           restore-keys: cache-
       - run: pip install -r requirements.txt
-      - run: python -m agent.umkehr_test
+      - run: python -m agent.umkehr_stop
       - run: |
           git config user.name "trading-agent"
           git config user.email "agent@users.noreply.github.com"
-          git add ergebnis && git commit -m "Ergebnis Umkehr-Test" && git push
+          git add ergebnis && git commit -m "Ergebnis Stop-Test" && git push
