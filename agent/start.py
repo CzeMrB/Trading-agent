@@ -39,6 +39,8 @@ STOXX_URL = "https://en.wikipedia.org/wiki/EURO_STOXX_50"
 # Asien: eigene Auswahl großer Aktien, kein Index. Kürzel wie bei Yahoo.
 # Nur fürs echte Depot auf der Seite (docs/echt.js): Werte, die in keinem Index stehen. Ändert keine Signale.
 ECHT = [("Gold (iShares ETC)", "PPFB.DE"), ("Bitcoin", "BTC-EUR"), ("Solana", "SOL-EUR")]
+# Chart für „Mein Depot“: Welche Werte dort liegen, weiß nur der Browser. Deshalb gibt es ihn für die großen Werte.
+CHART_INDIZES = {"DAX", "Dow Jones", "Nasdaq-100"}
 ASIEN = {
     "Technik": "2330.TW:TSMC 2317.TW:Foxconn 2454.TW:MediaTek 005930.KS:Samsung 000660.KS:SK-Hynix 6758.T:Sony "
                "8035.T:Tokyo-Electron 6857.T:Advantest 6861.T:Keyence INFY.NS:Infosys TCS.NS:TCS 1810.HK:Xiaomi",
@@ -177,6 +179,18 @@ def aktien_lang():
             print(f"  {w['symbol']}: keine langen Daten ({e.__class__.__name__}: {e})")
 
 
+def depot_lang(uni):
+    """Lange Kerzen in Euro für „Mein Depot“."""
+    namen = [u["symbol"] for u in uni if CHART_INDIZES & {t.strip() for t in (u.get("index") or "").split(";")}]
+    for sym in namen + [s for _, s in ECHT]:
+        try:
+            df = reihe(sym)
+            if df is not None:
+                lang_schreiben(sym, agent_fx.in_eur(df, sym))
+        except Exception as e:
+            print(f"  {sym}: keine langen Daten ({e.__class__.__name__}: {e})")
+
+
 def lauf():
     zeit = pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ")     # die Seite vergleicht damit das Alter der Zwischenstände
     cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
@@ -258,6 +272,7 @@ def lauf():
     eur = {k: v / float(kurs_usd["close"].iloc[-1]) for k, v in devisen.items()} if kurs_usd is not None else {}
     karten["Asien"] = [e for e in (karte_eintrag(s, n, branchen.gruppe(s, yb), devisen[s.rsplit(".", 1)[1]], eur.get(s.rsplit(".", 1)[1]))
                                    for s, n, _ in asien if s.rsplit(".", 1)[1] in devisen) if e]
+    depot_lang(uni)
     aktien_lang()
     data.meta_speichern()
     # Letzte Kurse in Euro für das manuelle Depot
