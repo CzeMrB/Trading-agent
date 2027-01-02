@@ -42,10 +42,15 @@ def eintrag(df, tag, usd=None):
     return [round(float(c.iloc[-1]) / (usd or 1), 2), round(float(c.iloc[-1] / c.iloc[-2] - 1), 4)]
 
 
+def krypto():
+    """Coins des echten Depots, die nicht schon bei den globalen Werten stehen."""
+    return [s for _, s in start.ECHT if s.endswith("-EUR") and s not in {g[1] for g in start.GLOBAL}]
+
+
 def welt(kurse, fx, bisher):
     """Indizes, Rohstoffe und Bitcoin. bisher: Kurs je Kürzel aus dem Tageslauf, als Schutz vor falschen Einheiten."""
     out = {}
-    for sym, usd in [(g[1], False) for g in start.GLOBAL] + [(r[1], r[3]) for r in start.ROHSTOFFE]:
+    for sym, usd in [(g[1], False) for g in start.GLOBAL] + [(s, False) for s in krypto()] + [(r[1], r[3]) for r in start.ROHSTOFFE]:
         df = kurse.get(sym)
         if df is None or len(df) < 2 or sym not in bisher or (usd and fx is None):
             continue
@@ -112,8 +117,13 @@ def lauf(pfad="live.json", jetzt=None):
         stand = {}
     seite = json.load(open("docs/start.json", encoding="utf-8"))
     aktien = {a["s"] for l in seite["karten"].values() for a in l} | set(json.load(open("docs/kurse.json", encoding="utf-8")))
+    try:
+        echt = json.load(open("docs/echt.json", encoding="utf-8"))
+    except (OSError, ValueError):
+        echt = {}
+    aktien |= {s for _, s in start.ECHT if not s.endswith("-EUR")}
     symbole = sorted(s for s in aktien if markt(s) in maerkte)
-    global_ = [g[1] for g in start.GLOBAL] + [r[1] for r in start.ROHSTOFFE]
+    global_ = [g[1] for g in start.GLOBAL] + krypto() + [r[1] for r in start.ROHSTOFFE]
     kurse = holen(symbole + global_ + [start.VIX, "EURUSD=X"])
     nachholen(global_ + [start.VIX, "EURUSD=X"], kurse)
     fx = kurse.pop("EURUSD=X", None)
@@ -131,7 +141,7 @@ def lauf(pfad="live.json", jetzt=None):
         print(f"{name}: {len(werte)} von {sum(markt(s) == name for s in symbole)} Werten mit Kurs vom {tag}")
         if werte:
             stand[name] = {"zeit": jetzt.strftime("%Y-%m-%dT%H:%M:%SZ"), "tag": str(tag), "k": werte}
-    werte = welt(kurse, fx, {w["id"]: w["kurs"] for w in seite["welt"] + seite["rohstoffe"]})
+    werte = welt(kurse, fx, {**{s: v[1] for s, v in echt.items()}, **{w["id"]: w["kurs"] for w in seite["welt"] + seite["rohstoffe"]}})
     print(f"Welt: {len(werte)} von {len(global_)} Werten, ohne: {' '.join(s for s in global_ if s not in werte) or '–'}")
     angst = vix(kurse.get(start.VIX))
     print(f"VIX: {angst or 'kein Kurs'}")

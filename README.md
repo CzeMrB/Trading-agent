@@ -55,6 +55,9 @@ Aktie und Kaufzeitpunkt wählt der Nutzer, alles andere folgt den Regeln des Aut
 ## Trendwechsel-Depot
 Zweites Depot mit Käufen von Hand (`ta_wende` im Browser), für Swing-Trades. `agent/wende.py` füllt bei jedem Scan die Umkehr-Watchlist `docs/wende.json` (DE und US): Umkehrkerze an einer Unterstützung, relative Stärke und Fundamentaldaten wie im Autodepot, Werte in config.yaml unter `wende`. Der erste Stop liegt unter der Unterstützung und wird wie im manuellen Depot nachgezogen. Am Widerstand darüber wird nicht verkauft: Start- und Depotseite warnen nur, der Trade läuft weiter. Test mit alten Kursen: Workflow „scan“, Modus `umkehr` (`umkehr_test` prüft die Signale, `umkehr_ziel` den Ausstieg: Laufenlassen mit nachgezogenem Stop brachte mehr als der Verkauf am Widerstand).
 
+## Echtes Depot
+Bildet die Positionen eines echten Kontos nach: Aus Wert und Plus/Minus in Prozent ergeben sich eingesetzter Betrag und Stückzahl, danach läuft der Wert mit den Kursen mit (`docs/echt.js`). Die Bestände liegen nur im Browser (localStorage `ta_echt`); der Link zum Übertragen trägt sie hinter dem `#`, das nie an einen Server geht. Werte außerhalb der Indizes stehen in `ECHT` in `agent/start.py` (Tagesstand in `docs/echt.json`, Zwischenstände im Workflow `live`).
+
 ## Aussehen
 - `docs/stil.css` enthält Farben, Schriften und Bausteine für alle Seiten, hell und dunkel. Der Hintergrund heißt `--bg`. Grün und Rot stehen nur für Plus und Minus, der rote Punkt gehört zum Logo.
 - `agent/branchen.py` teilt die Aktien der Heatmap in 20 Branchen ein, nach der genauen Yahoo-Branche. `branchen.csv` merkt sie sich, neue Aktien werden beim nächsten Lauf ergänzt. Ausnahmen stehen in `SONDER`. Nur Anzeige: Regeln und Depotlimits nutzen weiter die Spalte `sector` aus `universe.csv`.

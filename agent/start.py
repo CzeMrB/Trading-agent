@@ -37,6 +37,8 @@ INDIZES = ["DAX", "MDAX", "SDAX", "S&P 500", "Dow Jones", "Nasdaq-100"]      # a
 STOXX_URL = "https://en.wikipedia.org/wiki/EURO_STOXX_50"
 
 # Asien: eigene Auswahl großer Aktien, kein Index. Kürzel wie bei Yahoo.
+# Nur fürs echte Depot auf der Seite (docs/echt.js): Werte, die in keinem Index stehen. Ändert keine Signale.
+ECHT = [("Gold (iShares ETC)", "PPFB.DE"), ("Bitcoin", "BTC-EUR"), ("Solana", "SOL-EUR")]
 ASIEN = {
     "Technik": "2330.TW:TSMC 2317.TW:Foxconn 2454.TW:MediaTek 005930.KS:Samsung 000660.KS:SK-Hynix 6758.T:Sony "
                "8035.T:Tokyo-Electron 6857.T:Advantest 6861.T:Keyence INFY.NS:Infosys TCS.NS:TCS 1810.HK:Xiaomi",
@@ -186,7 +188,7 @@ def lauf():
         print(f"Euro Stoxx 50 nicht geladen: {e.__class__.__name__} {e}")
         europa = []
     asien = [(t.split(":")[0], t.split(":")[1].replace("-", " "), g) for g, z in ASIEN.items() for t in z.split()]
-    data.vorladen([g[1] for g in GLOBAL] + [g[1] for g in ROHSTOFFE] + ["EURUSD=X", STIMMUNG[1], VIX, *DEVISEN.values()]
+    data.vorladen([g[1] for g in GLOBAL] + [g[1] for g in ROHSTOFFE] + ["EURUSD=X", STIMMUNG[1], VIX, *DEVISEN.values(), *[s for _, s in ECHT]]
                   + [u["symbol"] for u in uni] + [x[0] for x in europa + asien])
     welt, rohstoffe, maerkte = [], [], {}
     for name, sym, einheit, zusatz in GLOBAL:
@@ -272,7 +274,12 @@ def lauf():
         elif sym.rsplit(".", 1)[-1] not in ("XETRA", "DE", "PA", "AS", "BR", "LS", "MI", "MC", "HE", "IR"):
             continue
         kurse[sym] = [name or sym, round(k, 2)]
-    for datei, inhalt in (("docs/maerkte.json", maerkte), ("docs/kurse.json", kurse)):
+    echt = {}
+    for name, sym in ECHT:
+        df = reihe(sym)
+        if df is not None:
+            echt[sym] = [name, round(float(df["close"].iloc[-1]), 2), str(df.index[-1].date())]
+    for datei, inhalt in (("docs/maerkte.json", maerkte), ("docs/kurse.json", kurse), ("docs/echt.json", echt)):
         json.dump(inhalt, open(datei, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     try:
         handel.lauf(cfg, uni, europa, reihe)
