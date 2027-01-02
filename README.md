@@ -58,6 +58,9 @@ Zweites Depot mit Käufen von Hand (`ta_wende` im Browser), für Swing-Trades. `
 ## Mein Depot
 Bildet die Positionen eines echten Kontos nach: Aus Wert und Plus/Minus in Prozent ergeben sich eingesetzter Betrag und Stückzahl, danach läuft der Wert mit den Kursen mit (`docs/echt.js`). Die Bestände liegen nur im Browser (localStorage `ta_echt`); der Link zum Übertragen trägt sie hinter dem `#`, das nie an einen Server geht. Der Chart einer Position nutzt `docs/lang/` (DAX, Dow Jones, Nasdaq-100 und die Werte aus `ECHT`). Werte außerhalb der Indizes stehen in `ECHT` in `agent/start.py` (Tagesstand in `docs/echt.json`, Zwischenstände im Workflow `live`).
 
+## Signale
+`docs/signale.js`: „Mein Depot“ hat je Position einen nachziehenden Stop nach den Regeln der anderen Depots (ab dem Tag des Eintragens), aber keinen Verkauf, nur ein Signal. Dazu ein Backtest (Halten gegen Stop, Wiedereinstieg beim Ausbruch), die Rubrik „Signale“ in den News mit allen Depots und ein Hinweis beim Öffnen. Alles rechnet im Browser.
+
 ## Aussehen
 - `docs/stil.css` enthält Farben, Schriften und Bausteine für alle Seiten, hell und dunkel. Der Hintergrund heißt `--bg`. Grün und Rot stehen nur für Plus und Minus, der rote Punkt gehört zum Logo.
 - `agent/branchen.py` teilt die Aktien der Heatmap in 20 Branchen ein, nach der genauen Yahoo-Branche. `branchen.csv` merkt sie sich, neue Aktien werden beim nächsten Lauf ergänzt. Ausnahmen stehen in `SONDER`. Nur Anzeige: Regeln und Depotlimits nutzen weiter die Spalte `sector` aus `universe.csv`.
