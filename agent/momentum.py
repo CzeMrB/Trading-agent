@@ -272,7 +272,7 @@ def lauf():
     json.dump(st, open(STAND, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump({"stand": str(heute.date()), "start": mc["start"], "startwert": cfg["account"]["size_eur"],
                "wert": gesamt, "kasse": st["kasse"], "sp500": sp_seit, "anzahl": n, "orders": st["orders"],
-               "gekauft_einmal": any(p["gekauft"] for p in st["protokoll"]), "vorschau": vorschau, "verlauf": st["verlauf"],
+               "gekauft_einmal": any(p["gekauft"] for p in st["protokoll"]), "protokoll": st["protokoll"][-12:], "vorschau": vorschau, "verlauf": st["verlauf"],
                "regeln": {"branche": mc["max_branche_pct"], "position": mc["max_position_pct"], "stop_atr": trail},
                "positionen": sorted(positionen, key=lambda p: -p["plus"])},
               open(SEITE, "w", encoding="utf-8"), ensure_ascii=False)

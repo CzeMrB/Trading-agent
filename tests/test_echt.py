@@ -15,7 +15,7 @@ e.echtSchreiben([plus,minus]);
 let m=e.echtStand({'MSFT.US':['Microsoft',66]});ok(m.wert,132+50);ok(m.ein,200);
 m=e.echtStand({'MSFT.US':['Microsoft',66],'SOL-EUR':['Solana',25,'2027-01-02']});ok(m.wert,182);ok(e.echtLesen()[1].stk,2);
 const zurueck=e.echtAusCode('https://x.github.io/y/app.html#echt='+e.echtCode(e.echtLesen()));
-ok(zurueck[0].ein,100);ok(e.echtAusCode('echt='+e.echtCode(e.echtLesen())).length,2);ok(zurueck[1].stk,2);ok(zurueck[1].ein,100);
+ok(zurueck[0].ein,100);if(!/^\d{4}-/.test(zurueck[0].ab))throw new Error('Stichtag fehlt');ok(e.echtAusCode('echt='+e.echtCode(e.echtLesen())).length,2);ok(zurueck[1].stk,2);ok(zurueck[1].ein,100);
 if(e.echtAusCode('kaputt')!==null||e.echtPosition('A',0,5,1)!==null)throw new Error('Unsinn angenommen');
 """
 
