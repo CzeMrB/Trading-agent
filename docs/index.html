@@ -151,8 +151,8 @@ function depots(){if(MD)$('#widerstand').innerHTML=mdWarnungen();const pp=autoJe
   +(!MD?laedt:k('wende','Trendwechsel-Depot',u.start?u.stand:u.offen.length?u.wert:null,u.start,u.offen.length||u.zu?`${u.offen.length} offen, ${u.zu} abgeschlossen`:'noch keine Käufe'))
   +echtKarte();
  linienNach.forEach(([z,w,s])=>linie($('#d-'+z),w,s))}
-/* Echtes Depot nur zeigen, wenn auf diesem Gerät Positionen liegen und die Kurse da sind */
-function echtKarte(){if(!Object.keys(KU).length)return '';const e=echtStand({...KU,...EK});return e.pos.length?`<a class="card dz" href="app.html#echt"><div><b>Echtes Depot</b><div class="mut">${e.pos.length} Positionen, nur auf diesem Gerät</div></div><div class="re"><div class="big">${eur(e.wert)}</div>${pz(e.wert/e.ein-1)}</div></a>`:''}
+/* Mein Depot nur zeigen, wenn auf diesem Gerät Positionen liegen und die Kurse da sind */
+function echtKarte(){if(!Object.keys(KU).length)return '';const e=echtStand({...KU,...EK});return e.pos.length?`<a class="card dz" href="app.html#echt"><div><b>Mein Depot</b><div class="mut">${e.pos.length} Positionen, nur auf diesem Gerät</div></div><div class="re"><div class="big">${eur(e.wert)}</div>${pz(e.wert/e.ein-1)}</div></a>`:''}
 function neuZeichnen(){welt();karte();depots()}
 $('#welt').innerHTML=platz(10,breit()?32:34,breit()?14:16);karte();depots();
 let weite=innerWidth;addEventListener('resize',()=>{if(innerWidth!==weite){weite=innerWidth;neuZeichnen()}});

@@ -1,4 +1,4 @@
-/* Echtes Depot: bildet Positionen eines echten Kontos nach (Wert und Plus/Minus wie beim Broker abgelesen).
+/* Mein Depot: bildet Positionen eines echten Kontos nach (Wert und Plus/Minus wie beim Broker abgelesen).
    Die Bestände liegen nur in diesem Browser (ta_echt), nichts davon steht im Projekt oder auf einem Server.
    Position: {s: Kürzel, n: Name, ein: eingesetzter Betrag in €, stk: Stück oder null, wert: Wert beim Eintragen}.
    stk fehlt nur, solange es noch keinen Kurs gibt; dann gilt der eingetragene Wert. */

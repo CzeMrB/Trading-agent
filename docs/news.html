@@ -27,7 +27,7 @@ const auch=(m,vor='')=>m.auch&&m.auch.length?`${vor}auch bei ${m.auch.map(x=>ext
 const gestoert=l=>l&&l.length?`Zuletzt nicht erreichbar: ${l.map(esc).join(', ')}.`:'';
 let D,id,A;                             // D: news.json, id: gezeigte Rubrik, A: aktien.json (null: nicht zu bekommen)
 
-/* Aktien im echten Depot (ohne Krypto und Gold, dazu gibt es keine Firmenmeldungen) */
+/* Aktien in „Mein Depot“ (ohne Krypto und Gold, dazu gibt es keine Firmenmeldungen) */
 function echtSymbole(){try{return JSON.parse(localStorage.getItem('ta_echt')||'[]').map(p=>p.s)}catch(e){return []}}
 /* Rubrik „Meine Aktien“: Die Datei enthält alle handelbaren Aktien mit Neuigkeiten. Welche in den Depots von Hand liegen, bleibt in diesem Browser. */
 const kern=s=>s.replace(/\.DE$/,'.XETRA');
@@ -35,7 +35,7 @@ function vonHand(key){const n={};try{for(const t of JSON.parse(localStorage.getI
 function aktien(){if(A===undefined){hole('aktien.json').then(d=>{A=d;if(id==='aktien')zeig()});return{liste:platz(5,96,14)}}
  if(!A)return{liste:leer('Noch keine Meldungen geladen.','Sie kommen mit dem nächsten Abruf, fünfmal täglich.')};
  const satz=l=>new Set((l||[]).map(kern)),E=satz(echtSymbole()),M=satz(vonHand('ta_manuell')),T=satz(vonHand('ta_wende')),G=A.gruppen,W=satz(G.watch),U=satz(G.auto),O=satz(G.momentum),alle=new Set([...E,...M,...T,...W,...U,...O]);
- const l=A.firmen.map(f=>{const s=f.s.map(kern),drin=x=>s.some(y=>x.has(y));return{f,wo:[drin(E)&&'Echtes Depot',drin(M)&&'Manuelles Depot',drin(T)&&'Trendwechsel-Depot',drin(U)&&'Autodepot',drin(O)&&'Momentum-Depot',drin(W)&&'Watchlist'].filter(Boolean)}}).filter(x=>x.wo.length);
+ const l=A.firmen.map(f=>{const s=f.s.map(kern),drin=x=>s.some(y=>x.has(y));return{f,wo:[drin(E)&&'Mein Depot',drin(M)&&'Manuelles Depot',drin(T)&&'Trendwechsel-Depot',drin(U)&&'Autodepot',drin(O)&&'Momentum-Depot',drin(W)&&'Watchlist'].filter(Boolean)}}).filter(x=>x.wo.length);
  const dep=x=>x.wo.some(w=>w!=='Watchlist');l.sort((a,b)=>dep(b)-dep(a));
  return{stand:A.stand,fehler:A.fehler,hinweis:`Neues zu den Aktien in deinen Depots und auf der Watchlist, letzte 14 Tage. Von einer KI zusammengefasst, es gilt die verlinkte Meldung. Keine Signale.`,
   liste:l.map(({f,wo})=>`<div class="m"><div class="kopfz"><b class="t">${esc(f.n)}</b><span class="mut re">${wo.join(' · ')}</span></div><div style="margin:3px 0 4px">${esc(f.text)}</div>${f.meldungen.map(m=>`<div class="mut">${extern(m.u,esc(m.t))} · ${esc(m.q)} · ${her(m.z)}</div>`).join('')}</div>`).join('')||leer('Gerade nichts Neues zu deinen Aktien.','Hier stehen Meldungen zu Aktien aus deinen Depots und der Watchlist.'),
